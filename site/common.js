@@ -74,19 +74,32 @@ const CNX_VOICE_KEYS = ["in200_L", "in200_R", "then_L", "then_R", "now_L", "now_
 // Two ways at once, because phones differ: the browser's own screen lock (wakeLock), asked again by itself
 // whenever the phone lets it go (it does that quietly: low battery, heat, a pop-up), and a tiny silent video
 // on a loop, the old trick that also keeps an iPhone awake when the screen lock isn't there or is refused.
+// Chu 11/28 ride 4: locked again from km 34.8 on Red Sands. So (1) the video now plays from the phone's memory
+// (a copy made once), never from the site, so weak signal can't stall it; (2) it's started again by any touch on
+// the screen (iPhone Low Power Mode blocks videos that start by themselves); (3) every step goes in a diary on
+// the phone (cnxLog, open the site with ?awakelog to read it) so the next ride shows which way stopped and when.
 // Anyone can ask (location ON, rain lock); it's on while at least one asks. cnxAwake.state(): "lock" | "video" | "none" | "off".
+const cnxLog = (() => {
+  const KEY = "cnx-awake-log";
+  return ev => { try { const l = JSON.parse(localStorage.getItem(KEY) || "[]"); l.push([Date.now(), ev]); localStorage.setItem(KEY, JSON.stringify(l.slice(-300))); } catch (e) {} };
+})();
 const cnxAwake = (() => {
   const want = new Set();
-  let lock = null, vid = null, timer = 0, refused = false;
-  const log = ev => { try { const l = JSON.parse(localStorage.getItem("cnx-awake-log") || "[]"); l.push([Date.now(), ev]); localStorage.setItem("cnx-awake-log", JSON.stringify(l.slice(-60))); } catch (e) {} };
+  let lock = null, asking = false, vid = null, blobUrl = null, timer = 0, refused = false, lastState = "", askedT = 0;
+  const log = cnxLog;
   const visible = () => document.visibilityState === "visible";
   const getLock = async () => {
-    if (!want.size || lock || !visible() || !("wakeLock" in navigator)) return;
+    if (!want.size || lock || asking || !visible() || !("wakeLock" in navigator)) return;
+    asking = true;
     try {
-      lock = await navigator.wakeLock.request("screen"); refused = false;
-      lock.addEventListener("release", () => { lock = null; log("released"); if (want.size && visible()) setTimeout(getLock, 1000); });
-    } catch (e) { lock = null; if (!refused) log("refused " + e.name); refused = true; }
+      lock = await navigator.wakeLock.request("screen"); refused = false; log("lock on");
+      lock.addEventListener("release", () => { lock = null; log("lock released"); if (want.size && visible()) setTimeout(getLock, 1000); });
+    } catch (e) { lock = null; if (!refused) log("lock refused " + e.name); refused = true; }
+    asking = false;
   };
+  // the video's file, copied into the phone's memory once: plays with no signal and no background helper in between
+  const loadBlob = () => blobUrl ? Promise.resolve(blobUrl) :
+    fetch("audio/awake.mp4").then(r => r.ok ? r.blob() : null).then(b => (blobUrl = b ? URL.createObjectURL(b) : null)).catch(() => null);
   const getVideo = () => {
     if (!want.size) return;
     if (!vid) {
@@ -95,16 +108,34 @@ const cnxAwake = (() => {
       vid.setAttribute("aria-hidden", "true"); vid.src = "audio/awake.mp4";
       vid.style.cssText = "position:fixed;left:0;top:0;width:1px;height:1px;opacity:0.01;pointer-events:none;z-index:-1";
       vid.addEventListener("timeupdate", () => { if (vid.currentTime > 1.5) vid.currentTime = 0.2; });
+      ["playing", "pause", "stalled", "error", "ended"].forEach(ev => vid.addEventListener(ev, () => {
+        log("video " + ev + (ev === "error" && vid.error ? " " + vid.error.code : ""));
+        if (ev !== "playing" && want.size && visible()) setTimeout(getVideo, 1500);
+      }));
       document.body.appendChild(vid);
+      loadBlob().then(u => { if (u && vid && vid.src !== u) { const was = !vid.paused; vid.src = u; if (was || want.size) vid.play().catch(() => {}); } });
     }
-    if (vid.paused) vid.play().catch(() => {});
+    if (vid.paused) vid.play().catch(e => {
+      log("video refused " + (e && e.name));
+      // neither way is on (Low Power Mode blocks the video until a touch): ask for one tap, at most once a minute
+      if (!lock && typeof cnxToast === "function" && Date.now() - askedT > 60000) { askedT = Date.now(); cnxToast("🔆 Tap the map once<small>so the screen stays on</small>", 6000); }
+    });
   };
-  const check = () => { if (want.size && visible()) { getLock(); getVideo(); } };
-  document.addEventListener("visibilitychange", check);
+  const note = () => { const s = !want.size ? "off" : lock ? "lock" : vid && !vid.paused ? "video" : "none"; if (s !== lastState) { lastState = s; log("state " + s); } };
+  const check = () => { if (want.size && visible()) { getLock(); getVideo(); } setTimeout(note, 1500); };
+  document.addEventListener("visibilitychange", () => { log(visible() ? "page shown" : "page hidden"); check(); });
+  // any touch is a "tap": the phone lets the video start from it even in Low Power Mode
+  document.addEventListener("pointerdown", () => { if (want.size && (!lock || (vid && vid.paused))) check(); }, { capture: true, passive: true });
+  window.addEventListener("offline", () => log("no signal")); window.addEventListener("online", () => log("signal back"));
+  if (navigator.getBattery) navigator.getBattery().then(b => {
+    const bl = () => log("battery " + Math.round(b.level * 100) + "%" + (b.charging ? " charging" : ""));
+    b.addEventListener("levelchange", () => { if (Math.round(b.level * 100) % 5 === 0) bl(); }); b.addEventListener("chargingchange", bl);
+  }).catch(() => {});
   return {
     // call from a tap where possible: the video may only start from a tap
-    on: who => { want.add(who); check(); clearInterval(timer); timer = setInterval(check, 20000); },
+    on: who => { if (!want.has(who)) log("on " + who); want.add(who); check(); clearInterval(timer); timer = setInterval(check, 20000); },
     off: who => {
+      if (want.has(who)) log("off " + who);
       want.delete(who); if (want.size) return;
       clearInterval(timer); if (lock) { lock.release().catch(() => {}); lock = null; } if (vid) vid.pause();
     },
@@ -112,6 +143,14 @@ const cnxAwake = (() => {
     log: () => { try { return JSON.parse(localStorage.getItem("cnx-awake-log") || "[]"); } catch (e) { return []; } },
   };
 })();
+// ?awakelog → the phone's keep-awake + sound diary on screen (newest first), for a screenshot after a ride.
+if (/[?&]awakelog\b/.test(location.search)) document.addEventListener("DOMContentLoaded", () => {
+  const l = cnxAwake.log().reverse(), d = document.createElement("pre");
+  const hm = t => new Date(t).toLocaleString("en-GB", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit", second: "2-digit" });
+  d.textContent = "Keep-awake diary (newest first)\n\n" + (l.length ? l.map(([t, e]) => hm(t) + "  " + e).join("\n") : "empty");
+  d.style.cssText = "position:fixed;inset:0;z-index:99999;margin:0;padding:16px;overflow:auto;background:#000;color:#eee;font:13px/1.5 ui-monospace,monospace;white-space:pre-wrap";
+  document.body.appendChild(d);
+});
 
 // "Where am I" button, bottom right: one tap = location ON, next tap = OFF (a small ON/OFF sign shows which).
 // While ON the phone's position shows as a blue dot and the map keeps it in the middle as the rider moves.

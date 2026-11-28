@@ -561,8 +561,21 @@
     // iPhone (Chu 11/27, no voice in Chrome): play a silent sound inside the tap itself — the reliable way iOS lets a page make sound
     const b = beepCtx.createBuffer(1, 1, 22050), s = beepCtx.createBufferSource(); s.buffer = b; s.connect(beepCtx.destination); s.start(0);
   } catch (e) {} };
-  // iPhone: Navigate plays like a music app, so the side silent switch doesn't mute the voice/beeps (as Find my bike does); back after
-  const navSound = on => { try { if (navigator.audioSession) navigator.audioSession.type = on ? "playback" : "auto"; } catch (e) {} };
+  // 🎵 Sound with the rider's music (Chu 11/28 ride 4: starting music stopped the voice for good — Navigate played
+  // "like a music app" ("playback"), which can't share the sound with Music/Spotify). Now, on an iPhone:
+  //   duck (normal): between phrases Navigate shares the sound ("ambient") so the music plays on; for each phrase it
+  //     asks "transient" = the music goes quiet, the voice speaks, then the music comes back.
+  //   mix: never quiets the music, the voice speaks over it.   solo: pauses the music for the phrase.   loud: the old way.
+  // Test switch: open the site once with ?sound=duck|mix|solo|loud (remembered on that phone as "cnx-sound").
+  // Note: duck/mix/solo follow the phone's silent switch (silent = no voice), like other apps' short sounds.
+  const SOUND_MODES = { duck: ["ambient", "transient"], mix: ["ambient", "ambient"], solo: ["ambient", "transient-solo"], loud: ["playback", "playback"] };
+  const soundMode = () => {
+    const m = (location.search.match(/[?&]sound=(\w+)/) || [])[1];
+    try { if (m && SOUND_MODES[m]) localStorage.setItem("cnx-sound", m); return SOUND_MODES[localStorage.getItem("cnx-sound")] ? localStorage.getItem("cnx-sound") : "duck"; } catch (e) { return m && SOUND_MODES[m] ? m : "duck"; }
+  };
+  const setSession = type => { try { if (navigator.audioSession && navigator.audioSession.type !== type) navigator.audioSession.type = type; } catch (e) {} };
+  let navSoundOn = false;
+  const navSound = on => { navSoundOn = on; setSession(on ? SOUND_MODES[soundMode()][0] : "auto"); };
   const beep = (n = 1, hz = 880, len = 0.25, wave = "sine", vol = 0.3) => { try { if (!beepCtx) return; for (let k = 0; k < n; k++) { const o = beepCtx.createOscillator(), v = beepCtx.createGain();
     o.type = wave; o.frequency.value = hz; v.gain.value = vol; o.connect(v); v.connect(beepCtx.destination); o.start(beepCtx.currentTime + k * 0.5); o.stop(beepCtx.currentTime + k * 0.5 + len); } } catch (e) {} };
   map.cnxBeep = beep; map.cnxUnlockSound = unlockSound;
@@ -581,21 +594,33 @@
   const wakeSound = async () => {
     if (!beepCtx) return false;
     if (beepCtx.state !== "running") try { await Promise.race([beepCtx.resume(), new Promise(r => setTimeout(r, 800))]); } catch (e) {}
+    if (beepCtx.state !== "running") cnxLog("sound asleep: " + beepCtx.state);
     return beepCtx.state === "running";
   };
+  // the phone applies a new sound type when the engine starts again: pause it, switch, start it
+  const switchSound = async type => {
+    if (!navigator.audioSession || navigator.audioSession.type === type || !beepCtx) return;
+    try { if (beepCtx.state === "running") await Promise.race([beepCtx.suspend(), new Promise(r => setTimeout(r, 400))]); } catch (e) {}
+    setSession(type);
+  };
+  if (navigator.audioSession) try { navigator.audioSession.addEventListener("statechange", () => cnxLog("sound " + navigator.audioSession.state)); } catch (e) {}
   const sayVoice = (...keys) => { const asked = Date.now(); return (sayQ = sayQ.then(async () => {
     try {
       if (!beepCtx || Date.now() - asked > 8000) return false;
       const bufs = await Promise.all(keys.map(k => voiceBuf[k] || null));
-      if (!bufs.length || bufs.some(b => !b) || !(await wakeSound())) return false;
+      if (!bufs.length || bufs.some(b => !b)) return false;
+      const [calm, talk] = SOUND_MODES[soundMode()];
+      if (navSoundOn && calm !== talk) await switchSound(talk);  // music quiet / paused for the phrase
+      if (!(await wakeSound())) { if (navSoundOn) await switchSound(calm); return false; }
       beep(1, 880, 0.12);
       let t = beepCtx.currentTime + 0.25, last = null;
       for (const b of bufs) { last = beepCtx.createBufferSource(); last.buffer = b; last.connect(beepCtx.destination); last.start(t); t += b.duration + 0.05; }
       if (window.__cnxVoiceLog) window.__cnxVoiceLog.push(keys.join("+"));  // the device tests read this
       const len = (t - beepCtx.currentTime) * 1000;
       await new Promise(r => { last.onended = r; setTimeout(r, len + 1500); });  // really finished (or the engine stalled)
+      if (navSoundOn && calm !== talk) await switchSound(calm);  // music back
       return true;
-    } catch (e) { return false; }
+    } catch (e) { try { if (navSoundOn) setSession(SOUND_MODES[soundMode()][0]); } catch (x) {} return false; }
   })); };
   // 🕐 Tap the arrival box in Navigate = the voice says the time now and the arrival time (Chu 11/28: a hidden voice
   // check, no extra button): "It's fifteen twenty two · You arrive around seventeen oh three". No arrival yet → time only.
