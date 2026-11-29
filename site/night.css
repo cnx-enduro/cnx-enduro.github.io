@@ -271,6 +271,32 @@ html.paper.night .ridewait.quiet { background: #1b1916; color: #a99f8c; border-c
 html.paper.night .navbig,
 html.paper.night .navmini { font-family: "Iowan Old Style", "Palatino", Georgia, serif}
 html.paper.night .navmini { cursor: pointer}
+html.paper.night .recbox.ef,
+html.paper.night .ef-opts button,
+html.paper.night .ef-skip,
+html.paper.night .ef-foot button:not(.recdel),
+html.paper.night .ef-h,
+html.paper.night .ef-card b { font-family: "Iowan Old Style", "Palatino", Georgia, serif; color: #ece4d4}
+html.paper.night .ef-steps span { border-top-color: #38332b; color: #8c8270; font-family: "Iowan Old Style", "Palatino", Georgia, serif}
+html.paper.night .ef-steps span.now { border-top-color: #ffc92e; color: #ece4d4}
+html.paper.night .ef-steps span.now b { background: #ffc92e; color: #ece4d4; border-color: #ece4d4}
+html.paper.night .ef-steps span.done { border-top-color: #ece4d4; color: #ece4d4}
+html.paper.night .ef-steps span.done b { background: #ece4d4; color: #ffc92e; border-color: #ece4d4}
+html.paper.night .ef-sub,
+html.paper.night .ef-small,
+html.paper.night .ef-card small { color: #a99f8c; font-family: "Iowan Old Style", "Palatino", Georgia, serif}
+html.paper.night .ef-opts button { border-color: #ece4d4; background: #1b1916}
+html.paper.night .ef-opts button.on { background: #ffc92e; color: #ece4d4; border-color: #ece4d4}
+html.paper.night .ef-km { border-color: #ece4d4; background: #2a2620; color: #ece4d4}
+html.paper.night .recbox .btn.ef-go { background: #ece4d4; color: #1b1916; border-color: #ece4d4}
+html.paper.night .ef-foot { border-top-color: #38332b}
+html.paper.night .ef-card { border-color: #ece4d4; background: #2a2620}
+html.paper.night .ef-txt { border-color: #ece4d4; background: #2a2620; color: #ece4d4}
+html.paper.night .tn-news .tn-head { color: #a99f8c; font-family: "Iowan Old Style", "Palatino", Georgia, serif}
+html.paper.night .tn-news div { border-color: #ece4d4; background: #1b1916; color: #ece4d4; font-family: "Iowan Old Style", "Palatino", Georgia, serif}
+html.paper.night .tn-news div small { color: #a99f8c}
+html.paper.night .tn-news div.closed { border-color: #e53935; background: #fdecea}
+html.paper.night .homechip { border-color: #ece4d4; background: #1b1916; color: #ece4d4; font-family: "Iowan Old Style", "Palatino", Georgia, serif}
 
 /* ---- Night only (not from Paper) ---- */
 html.paper.night .leaflet-tile-pane { filter: invert(1) hue-rotate(180deg) grayscale(.55) sepia(.2) brightness(.92) contrast(.92) !important; }

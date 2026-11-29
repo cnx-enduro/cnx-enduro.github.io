@@ -14,6 +14,25 @@
           }
         }
       }
+    },
+    "trailnews": {
+      "$track": {
+        ".read": true,
+        ".indexOn": [
+          "t"
+        ],
+        "$id": {
+          ".write": "auth != null && !data.exists()",
+          ".validate": "newData.hasChildren(['n','k','t','uid']) && newData.child('uid').val() === auth.uid && newData.child('n').isString() && newData.child('n').val().length <= 16 && newData.child('k').val().matches(/^(good|muddy|closed|other)$/) && newData.child('t').val() <= now && (!newData.child('km').exists() || (newData.child('km').isNumber() && newData.child('km').val() >= 0 && newData.child('km').val() < 1000)) && (!newData.child('txt').exists() || (newData.child('txt').isString() && newData.child('txt').val().length <= 140)) && $track.length <= 8"
+        }
+      }
+    },
+    "home": {
+      "$id": {
+        ".read": "$id.length >= 16",
+        ".write": "auth != null && $id.length >= 16 && (!data.exists() || data.child('uid').val() === auth.uid)",
+        ".validate": "!newData.exists() || (newData.hasChildren(['uid','n','t']) && newData.child('uid').val() === auth.uid && newData.child('n').isString() && newData.child('n').val().length <= 16)"
+      }
     }
   }
 }

@@ -54,6 +54,8 @@ function startNavigate(o) {
   const kmAt = ll => kmOf(nearestOnLine(line, ll));
   const ahead = [
     ...t.pois.filter(p => p.kind !== "parking").map(p => ({ kind: p.kind === "water" ? "water" : "stop", name: p.name, from: p.km, to: p.kmTo ?? p.km, at: [p.lat, p.lon] })),
+    // 📝 a rider reported it closed (Chu 11/28): warns from 2 km before, like a stop
+    ...(t.news || []).filter(x => x.k === "closed" && x.km != null).map(x => ({ kind: "closed", name: x.n, from: x.km, to: x.km, t: x.t })),
     ...((t.surface && t.surface.laterite) || []).map(l => {
       const a = kmAt(l[0]), b = kmAt(l[l.length - 1]);
       return { kind: "laterite", name: "Laterite", from: Math.min(a, b), to: Math.max(a, b) };
@@ -270,9 +272,10 @@ function startNavigate(o) {
     } else { delete mini.dataset.bat; mini.classList.remove("batlow"); }
     if (now - saveT > 5000) { saveT = now; saveState(); }
     // stops and laterite ahead (nearest one of each kind), from 2 km, in 100 m steps
-    const next = kind => ahead.filter(a => (kind === "laterite" ? a.kind === "laterite" : a.kind !== "laterite") && a.to >= nav.km && a.from - nav.km <= NAV.AHEAD_KM)
+    const next = kind => ahead.filter(a => (kind === "stop" ? !["laterite", "closed"].includes(a.kind) : a.kind === kind) && a.to >= nav.km && a.from - nav.km <= NAV.AHEAD_KM)
       .sort((a, b) => a.from - b.from)[0];
-    const s = next("stop"), l = next("laterite");
+    const s = next("stop"), l = next("laterite"), cl = next("closed");
+    if (cl && !latTold["c" + cl.from]) { latTold["c" + cl.from] = 1; try { navigator.vibrate && navigator.vibrate([300, 200, 300]); } catch (e) {} }  // 📝 closed ahead: a buzz once
     if (l && l.from > nav.km && (l.from - nav.km) * 1000 <= NAV.TURN_BEEP_M && !latTold[l.from]) { latTold[l.from] = 1; speak(["lat200"]); }  // 🗣 laterite ahead
     if (s && s.kind === "water" && s.from > nav.km && (s.from - nav.km) * 1000 <= NAV.TURN_BEEP_M && !latTold["w" + s.from]) { latTold["w" + s.from] = 1; speak(["water200"]); }  // 🗣 water crossing
     if (nav.joined && !nav.saidEnd && t.km - nav.km < 0.08 && nav.km > t.km * 0.5) { nav.saidEnd = true; speak(["finish"]); }  // 🗣 end of the track
@@ -301,7 +304,10 @@ function startNavigate(o) {
     }
     // ↩ riding the track backwards: a steady reminder on top of the list
     const backRow = t.back ? `<div class="na goback"><i>↩</i><span><b>Going back</b><small>to the start</small></span></div>` : "";
-    aheadBox.innerHTML = backRow + turnRow + (s ? row(s, s.kind === "water" ? "≈" : "★", s.kind) : "") + (l ? lat(l) : "");
+    // 🚧 a rider's report: "Closed in 1.2 km · reported by Chu · 2 days ago" (red, on top)
+    const closedRow = cl ? `<div class="na tnwarn"><i>🚧</i><span><b>Closed ${cl.from <= nav.km + 0.03 ? "here" : "in " + step100(cl.from - nav.km)}</b>` +
+      `<small>reported by ${esc(cl.name)} · ${(d => d < 1 ? "today" : d === 1 ? "yesterday" : d + " days ago")(Math.floor((Date.now() - cl.t) / 864e5))}</small></span></div>` : "";
+    aheadBox.innerHTML = closedRow + backRow + turnRow + (s ? row(s, s.kind === "water" ? "≈" : "★", s.kind) : "") + (l ? lat(l) : "");
     if (s && s.at && (!pin || pin._for !== s)) {
       if (pin) pin.remove();
       pin = L.marker(s.at, { interactive: false, zIndexOffset: 900, icon: L.divIcon({ className: "", iconSize: [26, 26], html: `<div class="navpin ${s.kind}">${s.kind === "water" ? "≈" : "★"}</div>` }) }).addTo(map);
@@ -340,5 +346,5 @@ function startNavigate(o) {
     if (fromButton && o.onExit) o.onExit();
   }
   // pause = leave the map view but keep the ride's state (☰ → Back to track page, another page): ▶ Back to Navigate
-  return { stop: () => stop(false), end: () => stop(true), pause: () => { saveState(); stop(false, true); }, _nav: nav, _update: update };
+  return { info: () => ({ km: nav.km, arrive: arriveAt, onTrack: nav.joined && !nav.off }), stop: () => stop(false), end: () => stop(true), pause: () => { saveState(); stop(false, true); }, _nav: nav, _update: update };
 }

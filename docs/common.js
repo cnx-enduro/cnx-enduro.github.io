@@ -70,6 +70,36 @@ const CNX_VOICE_KEYS = ["in200_L", "in200_R", "then_L", "then_R", "now_L", "now_
   ...Array.from({ length: 24 }, (_, h) => "arr_" + String(h).padStart(2, "0")), ...Array.from({ length: 24 }, (_, h) => "clk_" + String(h).padStart(2, "0")),
   ...Array.from({ length: 60 }, (_, m) => "m" + String(m).padStart(2, "0"))];
 
+// 🔥 Firebase for "How was the track?" and "Send home a link" (Chu 11/28): the same free project as Ride together
+// (cnx-enduro-ride), its own named app so the two never clash. Downloaded only when a rider posts or shares.
+// cnxFire() → { D, db, uid, r(path) } or throws (no signal at first use). Reading never needs it (plain web address).
+const CNX_FB_VER = "13.2.0";
+let cnxFireP = null;
+function cnxFire() {
+  return cnxFireP || (cnxFireP = (async () => {
+    const base = `https://www.gstatic.com/firebasejs/${CNX_FB_VER}/`;
+    const [A, U, D] = await Promise.all(["firebase-app.js", "firebase-auth.js", "firebase-database.js"].map(f => import(base + f)));
+    const app = A.getApps().find(a => a.name === "cnx-x") || A.initializeApp(window.CNX_FIREBASE, "cnx-x");
+    const auth = U.getAuth(app);
+    try { await Promise.race([auth.authStateReady(), new Promise(r => setTimeout(r, 4000))]); } catch (e) {}
+    const cred = auth.currentUser ? { user: auth.currentUser } : await U.signInAnonymously(auth);
+    const db = D.getDatabase(app);
+    return { D, db, uid: cred.user.uid, r: p => D.ref(db, p) };
+  })().catch(e => { cnxFireP = null; throw e; }));
+}
+const cnxDbUrl = path => `${window.CNX_FIREBASE ? window.CNX_FIREBASE.databaseURL : ""}/${path}.json`;
+// The rider's first name, remembered on the phone (the same one Report a change and Ride together use).
+const cnxName = {
+  get: () => { try { return localStorage.getItem("cnx-repname") || localStorage.getItem("cnx-ride-name") || ""; } catch (e) { return ""; } },
+  set: v => { try { localStorage.setItem("cnx-repname", v); } catch (e) {} },
+};
+// A link out to the phone's own share window (LINE, WhatsApp, Messages…); no share window → copied + a note.
+async function cnxShareLink(text, url) {
+  try { await navigator.clipboard.writeText(`${text} ${url}`); } catch (e) {}
+  if (navigator.share) { try { await navigator.share({ title: text, text, url }); return "shared"; } catch (e) { if (e.name === "AbortError") return "cancel"; } }
+  cnxToast("✓ Link copied<small>Paste it in a chat</small>", 4500); return "copied";
+}
+
 // 🔆 Keep the screen on (Chu 11/28 ride: after ~3 h the iPhone locked every few minutes, GPS stopped with it, turns missed).
 // Two ways at once, because phones differ: the browser's own screen lock (wakeLock), asked again by itself
 // whenever the phone lets it go (it does that quietly: low battery, heat, a pop-up), and a tiny silent video
@@ -821,36 +851,124 @@ function addRecord(map) {
     return "saved";
   };
   const closeSheet = () => { if (sheet) { sheet.remove(); sheet = null; } };
+  // ⏹ After a ride (Chu 11/28): ONE window, three steps, each with Skip, one at a time:
+  //   1 Save your ride (GPX file) → 2 How was the track? (only after Navigate on a track) → 3 Tell home you're done.
+  // Steps 2 and 3 come from the page (map.cnxEnd, set in app.js): track() → {id, name, km} or null,
+  // post(trackId, report) → Promise, home(ride) → Promise<{ url }>, liveOn() → true when home already follows live.
+  // A ride stopped earlier and not saved yet ("unfinished") shows only step 1, as before.
   const openSheet = unfinished => {
     closeSheet();
     const km = meters(rec.pts) / 1000, climb = climbOf(rec.pts), last = rec.pts[rec.pts.length - 1];
+    const end = map.cnxEnd || {}, trk = !unfinished && end.track ? end.track() : null;
+    const steps = unfinished ? ["save"] : ["save", ...(trk && end.post ? ["track"] : []), ...(end.home ? ["home"] : [])];
+    // what steps 2-3 need, kept before the ride itself is let go
+    const done = { start: rec.start, end: last ? last[3] : Date.now(), km, climb, line: rec.pts.map(p => [p[0], p[1]]), track: trk };
     sheet = document.createElement("div"); sheet.className = "recsheet";
-    sheet.innerHTML = `<div class="recdim"></div><div class="recbox" role="dialog" aria-label="Save your ride">
-      ${unfinished ? `<p class="recnote">Your ride wasn't saved yet</p>` : ""}
-      <div class="recstats"><span><b>${km.toFixed(1)}</b> km</span><span><b>${dur((last ? last[3] : Date.now()) - rec.start)}</b></span>${climb != null ? `<span><b>⛰ ${climb}</b> m</span>` : ""}</div>
-      <label>Name<span class="recname"><input type="text" maxlength="80" autocomplete="off" spellcheck="false"><i>.gpx</i></span></label>
-      ${IOS ? `<button type="button" class="btn primary recsave">📁 Save to Files…</button>
-      <p class="rechint">Next: a list opens. Scroll down and tap <b>📁 Save to Files</b>, then pick a folder and <b>Save</b>.</p>` :
-      `<button type="button" class="btn primary recsave">💾 Save…</button>`}
-      <button type="button" class="btn reckeep">Keep recording</button>
-      <button type="button" class="recdel">Delete ride</button>
-      <p class="recmsg small" role="status"></p></div>`;
+    sheet.innerHTML = `<div class="recdim"></div><div class="recbox ef" role="dialog" aria-label="After your ride"></div>`;
     document.body.appendChild(sheet);
-    const input = sheet.querySelector("input"), msg = sheet.querySelector(".recmsg");
-    input.value = rec.name || defaultName(rec);
-    input.addEventListener("input", () => { rec.name = input.value; store(); });
-    sheet.querySelector(".recsave").onclick = async () => {
-      if (!rec.pts.length) { msg.textContent = "Nothing recorded yet: no GPS fix came in."; return; }
-      const name = (input.value.trim() || defaultName(rec)).replace(/\.gpx$/i, "");
-      const res = await saveFile(gpx(rec, name), name.replace(/[\\/:*?"<>|]+/g, "-") + ".gpx");
-      if (res !== "saved") return;
-      rec = null; forget(); undraw(); closeSheet(); show();
+    const box = sheet.querySelector(".recbox");
+    const LABEL = { save: "Save", track: "Track", home: "Home" };
+    const bar = i => steps.length < 2 ? "" : `<div class="ef-steps">${steps.map((k, j) =>
+      `<span class="${j < i ? "done" : j === i ? "now" : ""}"><b>${j < i ? "✓" : j + 1}</b>${LABEL[k]}</span>`).join("")}</div>`;
+    let i = 0;
+    const next = () => { i++; if (i >= steps.length) { closeSheet(); show(); return; } render(); };
+    const letGo = () => { rec = null; forget(); undraw(); show(); };  // the ride is saved or skipped: off the phone
+    const nameRow = () => cnxName.get() ? "" : `<label>Your first name<span class="recname"><input class="ef-name" type="text" maxlength="16" autocomplete="given-name" placeholder="e.g. Ben"></span></label>`;
+    const takeName = () => { const f = box.querySelector(".ef-name"); if (f && f.value.trim()) cnxName.set(f.value.trim().slice(0, 16)); return cnxName.get(); };
+    const render = () => {
+      const k = steps[i];
+      if (k === "save") {
+        box.innerHTML = `${bar(i)}${unfinished ? `<p class="recnote">Your ride wasn't saved yet</p>` : ""}
+          <h3 class="ef-h">Save your ride</h3><p class="ef-sub">A GPX file of the way you rode, for your phone or another map app</p>
+          <div class="recstats"><span><b>${km.toFixed(1)}</b> km</span><span><b>${dur(done.end - rec.start)}</b></span>${climb != null ? `<span><b>⛰ ${climb}</b> m</span>` : ""}</div>
+          <label>File name<span class="recname"><input class="ef-file" type="text" maxlength="80" autocomplete="off" spellcheck="false"><i>.gpx</i></span></label>
+          ${IOS ? `<button type="button" class="btn primary recsave ef-go">📁 Save GPX to Files…</button>
+          <p class="rechint">Next: a list opens. Scroll down and tap <b>📁 Save to Files</b>, then pick a folder and <b>Save</b>.</p>` :
+          `<button type="button" class="btn primary recsave ef-go">💾 Save GPX file…</button>`}
+          ${steps.length > 1 ? `<button type="button" class="ef-skip">Skip</button>` : ""}
+          <div class="ef-foot"><button type="button" class="reckeep">↩ Keep riding</button><button type="button" class="recdel">Delete ride</button></div>
+          <p class="recmsg small" role="status"></p>`;
+        const input = box.querySelector(".ef-file"), msg = box.querySelector(".recmsg");
+        input.value = rec.name || defaultName(rec);
+        input.addEventListener("input", () => { rec.name = input.value; store(); });
+        box.querySelector(".recsave").onclick = async () => {
+          if (!rec.pts.length) { msg.textContent = "Nothing recorded yet: no GPS fix came in."; return; }
+          const name = (input.value.trim() || defaultName(rec)).replace(/\.gpx$/i, "");
+          const res = await saveFile(gpx(rec, name), name.replace(/[\\/:*?"<>|]+/g, "-") + ".gpx");
+          if (res !== "saved") return;
+          letGo(); next();
+        };
+        const sk = box.querySelector(".ef-skip");
+        if (sk) sk.onclick = () => { letGo(); next(); };
+        box.querySelector(".reckeep").onclick = () => { on = true; if (rec) rec.auto = false; store(); closeSheet(); map.cnxLocate && map.cnxLocate.on(); show(); };
+        box.querySelector(".recdel").onclick = () => {
+          if (!confirm("Delete this ride? It can't be brought back.")) return;
+          letGo(); closeSheet();
+        };
+      } else if (k === "track") {
+        let pick = null;
+        box.innerHTML = `${bar(i)}<h3 class="ef-h">How was the track?</h3><p class="ef-sub">Track ${esc(trk.id)} · ${esc(trk.name)} · today</p>
+          <div class="ef-opts"><button type="button" data-k="good">👍 Good</button><button type="button" data-k="muddy">🟤 Muddy</button>
+          <button type="button" class="wide" data-k="closed">🚧 Closed at km <input class="ef-km" inputmode="decimal" maxlength="5" value="${trk.km != null ? trk.km.toFixed(1) : ""}" aria-label="km"></button>
+          <button type="button" class="wide" data-k="other">✏️ Other… <small>type your own</small></button></div>
+          <textarea class="ef-txt" maxlength="140" rows="2" placeholder="What was it like?" hidden></textarea>
+          ${nameRow()}
+          <button type="button" class="btn primary ef-go" disabled>Post for other riders</button><button type="button" class="ef-skip">Skip</button>
+          <p class="ef-small">Shown on the track page for 14 days, with your first name</p><p class="recmsg small" role="status"></p>`;
+        const go = box.querySelector(".ef-go"), txt = box.querySelector(".ef-txt"), msg = box.querySelector(".recmsg");
+        box.querySelectorAll(".ef-opts [data-k]").forEach(b => b.onclick = () => {
+          pick = b.dataset.k; box.querySelectorAll(".ef-opts [data-k]").forEach(x => x.classList.toggle("on", x === b));
+          txt.hidden = pick !== "other"; if (pick === "other") txt.focus();
+          go.disabled = false; msg.textContent = "";
+        });
+        box.querySelector(".ef-km").addEventListener("click", e => { e.stopPropagation(); box.querySelector("[data-k=closed]").click(); box.querySelector(".ef-km").focus(); });
+        box.querySelector(".ef-skip").onclick = next;
+        go.onclick = async () => {
+          const n = takeName();
+          if (!n) { msg.textContent = "Add your first name, so riders know who saw it."; return; }
+          if (pick === "other" && !txt.value.trim()) { msg.textContent = "Write a few words first."; txt.focus(); return; }
+          const kmv = parseFloat((box.querySelector(".ef-km").value || "").replace(",", "."));
+          const report = { k: pick, n, ...(pick === "closed" && isFinite(kmv) ? { km: Math.round(kmv * 10) / 10 } : {}), ...(pick === "other" ? { txt: txt.value.trim().slice(0, 140) } : {}) };
+          go.disabled = true; go.textContent = "Posting…";
+          const r = await end.post(trk.id, report).catch(() => "later");
+          cnxToast(r === "later" ? "📵 No signal: it posts by itself when you have signal" : "✓ Posted for other riders", 3500);
+          next();
+        };
+      } else if (k === "home") {
+        const live = !!(end.liveOn && end.liveOn());
+        const mini = (() => {  // the ride as a small drawing for the card
+          const L0 = done.line.filter((_, j) => j % Math.max(1, Math.floor(done.line.length / 80)) === 0);
+          if (L0.length < 2) return "";
+          const la = L0.map(p => p[0]), lo = L0.map(p => p[1]), y0 = Math.min(...la), x0 = Math.min(...lo);
+          const sc = Math.max(Math.max(...lo) - x0, (Math.max(...la) - y0) * 1.3) || 1;
+          const P = p => [(6 + (p[1] - x0) / sc * 80).toFixed(1), (64 - (p[0] - y0) * 1.3 / sc * 58).toFixed(1)];
+          const d = L0.map((p, j) => (j ? "L" : "M") + P(p).join(" ")).join(""), a = P(L0[0]), z = P(L0[L0.length - 1]);
+          return `<div class="ef-mini"><svg viewBox="0 0 92 70" aria-hidden="true"><path d="${d}" fill="none" stroke="#1f5fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="${a[0]}" cy="${a[1]}" r="4.5" fill="#16140f"/><circle cx="${z[0]}" cy="${z[1]}" r="4.5" fill="#1e9e4a"/></svg></div>`;
+        })();
+        const hm = new Date(done.end).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
+        const who = cnxName.get() ? esc(cnxName.get()) + "'s" : "Your";
+        box.innerHTML = `${bar(i)}<h3 class="ef-h">Tell home you're done</h3>
+          <p class="ef-sub">${live ? "Home was following you: their page now says ride ended ✓" : "They get your ride on a map"}</p>
+          <div class="ef-card">${mini}<div><b>${who} ride · finished ✓</b><small>${trk ? esc(trk.name) + " · " : ""}${km.toFixed(1)} km · ${hm}</small></div></div>
+          ${live ? `<button type="button" class="btn primary ef-go ef-done">Done</button>` :
+          `${nameRow()}<button type="button" class="btn primary ef-go">🏠 Send to home…</button><button type="button" class="ef-skip">Skip · Done</button>
+          <p class="ef-small">LINE, WhatsApp, Messages… your phone asks which</p>`}<p class="recmsg small" role="status"></p>`;
+        const msg = box.querySelector(".recmsg");
+        if (live) { box.querySelector(".ef-done").onclick = next; return; }
+        box.querySelector(".ef-skip").onclick = next;
+        const go = box.querySelector(".ef-go");
+        go.onclick = async () => {
+          if (!takeName()) { msg.textContent = "Add your first name, so home knows it's you."; return; }
+          go.disabled = true; go.textContent = "Making the link…";
+          let r = null; try { r = await end.home(done); } catch (e) {}
+          go.disabled = false; go.textContent = "🏠 Send to home…";
+          if (!r || !r.url) { msg.textContent = "📵 No signal: try again when you have signal."; return; }
+          const text = `🏠 ${cnxName.get()}: ride finished ✓ ${trk ? trk.name + ", " : ""}${km.toFixed(1)} km`;
+          if (await cnxShareLink(text, r.url) !== "cancel") next();
+        };
+      }
     };
-    sheet.querySelector(".reckeep").onclick = () => { on = true; if (rec) rec.auto = false; store(); closeSheet(); map.cnxLocate && map.cnxLocate.on(); show(); };
-    sheet.querySelector(".recdel").onclick = () => {
-      if (!confirm("Delete this ride? It can't be brought back.")) return;
-      rec = null; forget(); undraw(); closeSheet(); show();
-    };
+    render();
   };
   const ctl = L.control({ position: "bottomleft" });
   ctl.onAdd = () => {
@@ -894,6 +1012,7 @@ function addRecord(map) {
       on = false; store(); show();
       if (rec.pts.length > 1) openSheet(false); else { rec = null; forget(); undraw(); show(); }  // didn't move: nothing to save
     },
+    line: () => rec ? rec.pts.map(q => [q[0], q[1]]) : [],
     gpx: () => rec && rec.pts.length ? { text: gpx(rec, rec.name || defaultName(rec)), file: (rec.name || defaultName(rec)).replace(/[\\/:*?"<>|]+/g, "-") + ".gpx" } : null,
   };
 }

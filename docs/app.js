@@ -643,6 +643,7 @@
       climb: t.descent ?? t.climb, descent: t.climb,
       pois: (t.pois || []).map(p => ({ ...p, km: flip(p.kmTo ?? p.km), kmTo: p.kmTo != null ? flip(p.km) : undefined })),
       turns: (t.turns || []).map(x => ({ ...x, km: flip(x.km), dir: x.dir === "L" ? "R" : "L" })),
+      news: (t.news || []).map(x => x.km != null ? { ...x, km: flip(x.km) } : x),
       profile: (t.profile || []).map(([k, ...r]) => [flip(k), ...r]).reverse() };
   };
   let navTrack = null, navBack = false;
@@ -657,7 +658,11 @@
     setTimeout(() => { if (nav && cnxAwake.state() === "none")  // neither way works on this phone: the one sure fix is the phone's own setting
       cnxToast("🔆 This phone may turn the screen off<small>For the ride: Settings → Display → Auto-Lock → Never</small>", 8000); }, 4000);
     const o = { map, t: nt, kmOf: kmAlong(nt), length: field(t, "length"), youAt, restore, beep, say: sayVoice, sayArrival, onMenu: openMenu, onNavBtn: navChoice,
-      onExit: () => { nav = null; navTrack = null; navBack = false; wrap.style.height = ""; nightNav(); showTrack(t); backBar(); navSound(false); cnxAwake.off("nav");
+      onExit: () => {
+        const nk = nav && nav.info ? nav.info().km : null;  // where the rider stopped (km on the track, its own direction)
+        endTrack = navTrack ? { id: navTrack.id, name: navTrack.name, km: nk == null ? null : navBack ? Math.max(0, navTrack.km - nk) : nk, at: Date.now() } : null;
+        if (homeStore.get()) homeLiveEnd(map.cnxRecord && map.cnxRecord.line ? map.cnxRecord.line() : []);
+        nav = null; navTrack = null; navBack = false; wrap.style.height = ""; nightNav(); showTrack(t); backBar(); navSound(false); cnxAwake.off("nav");
         if (map.cnxRecord) map.cnxRecord.endAuto(); } };  // ■ Stop Navigate also stops the recording → save box
     if (navigator.getBattery) navigator.getBattery().then(b => { o.battery = b; }).catch(() => {});
     if (phone.matches) { window.scrollTo({ top: 0 }); wrap.style.height = "100svh"; }
@@ -670,6 +675,9 @@
     sayVoice(back ? "rideback" : "navon");  // 🗣 so the rider knows the voice reaches the headphones (Chu 11/27)
     if (map.cnxRecord && map.cnxRecord.startAuto() === "waiting") cnxToast("Your last ride isn't saved yet: tap ⏺ to save it", 4500);  // Navigate records by itself
     setTimeout(() => map.invalidateSize(), 260);
+    { const h = homeStore.get();  // 🏠 home was following this track: carry on
+      if (h && h.track === t.id && Date.now() - h.start < 12 * 3600e3) { homeWasLive = true; clearInterval(homeT); homeT = setInterval(homeTick, HOME_MS); setTimeout(() => homeChipShow(true), 50); homeTick(); }
+      else if (h) homeLiveEnd([], true); }
     if (/[?&]cnxtest\b/.test(location.search)) window.__cnx.nav = nav;
     backBar(); armBack();
   }
@@ -757,13 +765,152 @@
     const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(a.href), 10000);
   };
+  // ---- 📝 Riders' reports: "How was the track?" (Chu 11/28) ----
+  // Stored in Firebase trailnews/<track>; read with a plain web address (no sign-in, no download), kept on the phone
+  // so the track page and Navigate show them with no signal. Shown 14 days, newest first, above ▶ Navigate; a
+  // "Closed at km" warns in Navigate from 2 km before. Posting with no signal waits in the phone (cnx-tn-out).
+  const TN_DAYS = 14, TN_KIND = { good: "👍 Good", muddy: "🟤 Muddy", closed: "🚧 Closed", other: "✏️" };
+  const tnCache = id => { try { return JSON.parse(localStorage.getItem("cnx-tn-" + id) || "[]"); } catch (e) { return []; } };
+  const tnFresh = list => list.filter(x => Date.now() - x.t < TN_DAYS * 864e5).sort((a, b) => b.t - a.t);
+  const tnLoad = async id => {
+    try {
+      const since = Date.now() - TN_DAYS * 864e5;
+      const r = await fetch(cnxDbUrl(`trailnews/${encodeURIComponent(id)}`) + `?orderBy=%22t%22&startAt=${since}`, { cache: "no-store" });
+      if (!r.ok) return tnFresh(tnCache(id));
+      const list = tnFresh(Object.values((await r.json()) || {}));
+      try { localStorage.setItem("cnx-tn-" + id, JSON.stringify(list)); } catch (e) {}
+      return list;
+    } catch (e) { return tnFresh(tnCache(id)); }
+  };
+  const ago = t => { const d = Math.floor((Date.now() - t) / 864e5); return d < 1 ? "today" : d === 1 ? "yesterday" : d + " days ago"; };
+  const tnLine = x => x.k === "closed" ? `🚧 Closed${x.km != null ? " at km " + x.km : ""}` : x.k === "other" ? `✏️ ${esc(x.txt || "")}` : TN_KIND[x.k] || "";
+  const tnShow = (t, list) => {
+    const el = document.getElementById("tnNews"); if (!el || !current || current.id !== t.id) return;
+    t.news = list;
+    el.hidden = !list.length;
+    el.innerHTML = list.length ? `<p class="tn-head">Riders' reports · last ${TN_DAYS} days</p>` + list.slice(0, 4).map(x =>
+      `<div class="${x.k === "closed" ? "closed" : ""}"><span>${tnLine(x)}</span><small>${esc(x.n)} · ${ago(x.t)}</small></div>`).join("") : "";
+  };
+  const tnOut = { get: () => { try { return JSON.parse(localStorage.getItem("cnx-tn-out") || "[]"); } catch (e) { return []; } },
+    set: v => { try { v.length ? localStorage.setItem("cnx-tn-out", JSON.stringify(v)) : localStorage.removeItem("cnx-tn-out"); } catch (e) {} } };
+  const tnSend = async (id, rep) => {
+    const f = await Promise.race([cnxFire(), new Promise((_, no) => setTimeout(() => no(new Error("slow")), 8000))]);
+    const at = rep.at || Date.now();
+    const data = { ...rep, uid: f.uid, t: at > Date.now() - 60000 ? f.D.serverTimestamp() : at };
+    delete data.at;
+    if (/[?&]cnxtest\b/.test(location.search)) data.test = true;  // automatic tests: marked, never real news
+    await Promise.race([f.D.set(f.D.push(f.r(`trailnews/${id}`)), data), new Promise((_, no) => setTimeout(() => no(new Error("slow")), 8000))]);
+    const mine = { ...rep, t: at }; delete mine.at;
+    try { localStorage.setItem("cnx-tn-" + id, JSON.stringify(tnFresh([mine, ...tnCache(id)]))); } catch (e) {}
+  };
+  const tnPost = async (id, rep) => {
+    const item = { id, rep: { ...rep, at: Date.now() } };
+    try { await tnSend(id, item.rep); return "posted"; }
+    catch (e) { tnOut.set([...tnOut.get(), item]); throw e; }
+  };
+  const tnFlush = async () => {
+    const q = tnOut.get(); if (!q.length || navigator.onLine === false) return;
+    const left = [];
+    for (const it of q) { try { await tnSend(it.id, it.rep); } catch (e) { left.push(it); } }
+    tnOut.set(left);
+  };
+  window.addEventListener("online", tnFlush); setTimeout(tnFlush, 4000);
+
+  // ---- 🏠 Send home a link (Chu 11/28) ----
+  // Live: ☰ → Send home a live link (during Navigate). The phone makes a long random link (only who has it can open
+  // it), copies it and opens the share window. While Navigate runs it sends where you are about once a minute
+  // (when there's signal) to Firebase home/<id>; the family page (home/?id=…) shows the dot, km, arrival time.
+  // ■ Stop NAV ends it: their page says "Ride ended ✓" with the ride drawn, and nothing more is sent.
+  // After a ride (step 3 of the end window): the same page, sent once, already ended.
+  const HOME_MS = 60000;
+  // Chu 11/29: live link HIDDEN for now — a web page only gets GPS while it's on screen, so switching to Google Maps
+  // (or the drive home) stops it. Built and tested; open the site with ?homelive to try it. Step 3 (finished ride) stays.
+  const HOME_LIVE = /[?&]homelive\b/.test(location.search);
+  const homeStore = { get: () => { try { return JSON.parse(localStorage.getItem("cnx-home") || "null"); } catch (e) { return null; } },
+    set: v => { try { v ? localStorage.setItem("cnx-home", JSON.stringify(v)) : localStorage.removeItem("cnx-home"); } catch (e) {} } };
+  let homeT = null, homeChip = null, homeWasLive = false;
+  const newId = () => { const a = new Uint8Array(15); crypto.getRandomValues(a); return [...a].map(b => "abcdefghijkmnpqrstuvwxyz23456789"[b % 32]).join("") + "x"; };
+  const homeUrl = id => new URL(`home/?id=${id}`, location.href.split("#")[0].replace(/\?.*$/, "")).href;
+  const thin = (line, max) => { const st = Math.max(1, Math.ceil(line.length / max)); const o = line.filter((_, j) => j % st === 0); if (line.length) o.push(line[line.length - 1]);
+    return o.map(p => [+p[0].toFixed(5), +p[1].toFixed(5)]); };
+  const homeWrite = async (id, data) => {
+    const f = await Promise.race([cnxFire(), new Promise((_, no) => setTimeout(() => no(new Error("slow")), 8000))]);
+    const row = { ...data, uid: f.uid, t: f.D.serverTimestamp() };
+    if (/[?&]cnxtest\b/.test(location.search)) row.test = true;
+    await Promise.race([f.D.update(f.r(`home/${id}`), row), new Promise((_, no) => setTimeout(() => no(new Error("slow")), 8000))]);
+  };
+  let homeBat = null; if (navigator.getBattery) navigator.getBattery().then(b => { homeBat = b; }).catch(() => {});
+  const homeNow = () => {
+    const ll = here(), info = nav && nav.info ? nav.info() : {};
+    return { ...(ll ? { lat: +ll.lat.toFixed(5), lng: +ll.lng.toFixed(5) } : {}), done: info.km != null ? +info.km.toFixed(2) : null,
+      arr: info.arrive || null, on: !!info.onTrack, ...(homeBat && homeBat.level != null ? { bat: Math.round(homeBat.level * 100) } : {}) };
+  };
+  const homeTick = () => { const h = homeStore.get(); if (!h || !nav) return; homeWrite(h.id, homeNow()).catch(() => {}); };
+  const homeChipShow = on => {
+    if (!on) { if (homeChip) { homeChip.remove(); homeChip = null; } return; }
+    const ui = document.querySelector(".navui"); if (!ui || (homeChip && homeChip.isConnected)) return;
+    homeChip = document.createElement("button"); homeChip.type = "button"; homeChip.className = "homechip";
+    homeChip.innerHTML = `<i class="dot"></i>🏠<span>Home</span>`; homeChip.setAttribute("aria-label", "Home is following");
+    homeChip.onclick = () => homeSheet(); ui.appendChild(homeChip);
+  };
+  const homeLiveStart = async () => {
+    const t = navTrack; if (!t || !nav) return cnxToast("Start ▶ Navigate first", 3000);
+    let h = homeStore.get();
+    if (!h || h.track !== t.id) {
+      h = { id: newId(), track: t.id, start: Date.now() };
+      try { await homeWrite(h.id, { n: cnxName.get(), track: t.id, tn: t.name, km: t.km, start: h.start, ended: null, line: null, ...homeNow() }); }
+      catch (e) { return cnxToast("📵 No signal<small>Try again when you have signal</small>", 4000); }
+      homeStore.set(h);
+    }
+    homeWasLive = true;
+    clearInterval(homeT); homeT = setInterval(homeTick, HOME_MS); homeChipShow(true);
+    await cnxShareLink(`🏠 ${cnxName.get()} is riding ${t.name}: see where I am`, homeUrl(h.id));
+  };
+  const homeLiveEnd = async (line, ok = true) => {
+    const h = homeStore.get(); clearInterval(homeT); homeT = null; homeChipShow(false);
+    if (!h) return;
+    homeStore.set(null);
+    if (ok) await homeWrite(h.id, { ...homeNow(), ended: Date.now(), line: thin(line || [], 300) }).catch(() => {});
+  };
+  // ask for the name first (the family page says "<name> is riding")
+  const homeAsk = () => {
+    if (cnxName.get()) return homeLiveStart();
+    mbox.innerHTML = `<button class="rs-x" type="button" aria-label="Close">✕</button><h2>🏠 Send home a live link</h2>
+      <label class="rs-l">Your first name</label><input class="rs-name" maxlength="16" autocomplete="given-name" placeholder="e.g. Ben">
+      <button class="rs-b homego" type="button">Make the link</button>`;
+    menu.hidden = false; mbox.querySelector(".rs-x").onclick = closeMenu;
+    mbox.querySelector(".homego").onclick = () => { const v = mbox.querySelector(".rs-name").value.trim(); if (!v) return; cnxName.set(v.slice(0, 16)); closeMenu(); homeLiveStart(); };
+  };
+  const homeSheet = () => {
+    const h = homeStore.get(); if (!h) return;
+    mbox.innerHTML = `<button class="rs-x" type="button" aria-label="Close">✕</button><h2>🏠 Home is following</h2>
+      <p class="rs-small" style="text-align:left">Your spot goes to their page about once a minute while you have signal. It stops by itself when you stop NAV.</p>
+      <button class="rs-b homeagain" type="button">Send the link again</button><button class="rs-b s homestop" type="button">Stop sharing now</button>`;
+    menu.hidden = false; mbox.querySelector(".rs-x").onclick = closeMenu;
+    mbox.querySelector(".homeagain").onclick = () => { closeMenu(); cnxShareLink(`🏠 ${cnxName.get()} is riding: see where I am`, homeUrl(h.id)); };
+    mbox.querySelector(".homestop").onclick = () => { closeMenu(); homeLiveEnd([], true); homeWasLive = false; cnxToast("Sharing stopped", 2500); };
+  };
+  // the end window's steps 2-3 (common.js openSheet)
+  let endTrack = null;
+  map.cnxEnd = {
+    track: () => { const e = endTrack; endTrack = null; return e && Date.now() - e.at < 15000 ? e : null; },  // only the ride that just stopped
+    post: tnPost,
+    liveOn: () => { const w = homeWasLive; homeWasLive = false; return w; },
+    home: async done => {
+      const id = newId();
+      await homeWrite(id, { n: cnxName.get(), ...(done.track ? { track: done.track.id, tn: done.track.name } : {}), km: +done.km.toFixed(1),
+        start: done.start, ended: done.end, done: +done.km.toFixed(2), line: thin(done.line, 300) });
+      return { url: homeUrl(id) };
+    },
+  };
+
   function openMenu() {
     const t = current;
     mbox.innerHTML = `<button class="rs-x" type="button" aria-label="Close">✕</button><h2>☰ Menu</h2>
       <button class="mrow" data-m="page" type="button"><i>⬅</i><span>Back to track page<small>Navigate keeps running</small></span></button>
-      <button class="mrow" data-m="map" type="button"><i>🗂</i><span>Map type<small>${esc(mapTypeNow())}</small></span></button>
       ${nav ? `<button class="mrow" data-m="rep" type="button"><i>📝</i><span>Report a change<small>sign, closed trail, paved… Navigate keeps running</small></span></button>` : ""}
-      <button class="mrow" data-m="cam" type="button"><i>📷</i><span>Photo<small>take one or pick from your photos</small></span></button>
+      ${nav && HOME_LIVE ? `<button class="mrow" data-m="home" type="button"><i>🏠</i><span>${homeStore.get() ? "Home is following" : "Send home a live link"}<small>${homeStore.get() ? "send the link again, or stop sharing" : "family see where you are until you stop NAV"}</small></span></button>` : ""}
+      <button class="mrow" data-m="map" type="button"><i>🗂</i><span>Map type<small>${esc(mapTypeNow())}</small></span></button>
       <button class="mrow" data-m="gpx" type="button"><i>📤</i><span>Share GPX</span></button>
       <button class="mrow" data-m="loc" type="button"><i>📍</i><span>Send my location</span></button>
       <div class="mrow"><i>💬</i><span>Apps</span><span class="mapps"><a href="whatsapp://send" style="background:#25d366">WA</a><a href="fb-messenger://" style="background:#0084ff">M</a><a href="line://" style="background:#06c755">LINE</a></span></div>
@@ -773,7 +920,7 @@
     mbox.querySelector(".rs-x").onclick = closeMenu;
     mbox.querySelector("[data-m=page]").onclick = () => { closeMenu(); const tt = current; pauseNav(); if (tt) showTrack(tt); backBar(); };
     mbox.querySelector("[data-m=map]").onclick = () => mapTypes();
-    mbox.querySelector("[data-m=cam]").onclick = () => { closeMenu(); camIn.value = ""; camIn.click(); };
+    const hm = mbox.querySelector("[data-m=home]"); if (hm) hm.onclick = () => { if (homeStore.get()) homeSheet(); else { closeMenu(); homeAsk(); } };
     const rep = mbox.querySelector("[data-m=rep]"); if (rep) rep.onclick = () => navReport();
     mbox.querySelector("[data-m=loc]").onclick = async () => {
       closeMenu(); const ll = here();
@@ -977,6 +1124,7 @@
         <h2>${esc(t.name)}</h2>
         <div class="chips">${t.flags.filter(f => f.kind !== "card").map(f => `<span class="chip ${f.level}">${flagText(f)}</span>`).join("")}</div>
       </div>
+      <div class="tn-news" id="tnNews" hidden></div>
       <div class="actions">
         ${CNX_BETA ? `<button class="btn navgo" id="navGo" type="button">▶ Navigate</button><button class="btn ridego" id="rideGo" type="button">👥 Ride together</button>` : ""}
         <a class="btn primary dirgo" href="${gmaps}" target="_blank" rel="noopener">${GMAPS_PIN}Directions to start</a>
@@ -1032,6 +1180,7 @@
     $("overview").hidden = true;
     $("detail").hidden = false;
     $("back").onclick = () => go(sectionHash(t.category));
+    tnShow(t, tnFresh(tnCache(t.id))); tnLoad(t.id).then(l => tnShow(t, l));  // 📝 riders' reports
     if ($("navGo")) $("navGo").onclick = () => startNav(t);
     if ($("rideGo")) $("rideGo").onclick = () => ride && ride.open();
     if ($("sendForm")) setupSendForm(t);
