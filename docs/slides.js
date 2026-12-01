@@ -25,7 +25,7 @@
 
   document.querySelectorAll(".deck").forEach(el => {
     const name = el.dataset.deck, n = +el.dataset.n, base = `../slides/${name}/`;
-    const src = i => `${base}${String(i + 1).padStart(2, "0")}.webp`;
+    const src = i => `${base}${String(i + 1).padStart(2, "0")}.webp${el.dataset.v ? "?v=" + el.dataset.v : ""}`;  // data-v: bump when the slides change, so phones fetch the new pictures at once
     el.innerHTML = `<div class="stage" role="img"><img alt=""></div>
 <div class="bar"><button class="prev" aria-label="Previous slide">◀</button><span class="count"></span><button class="next" aria-label="Next slide">▶</button><button class="fsb" aria-label="Full screen">⛶ Full screen</button></div>` +
       (el.dataset.pptx ? `<a class="dl" href="${base}${el.dataset.pptx}" download>PowerPoint file (${el.dataset.mb} MB)</a>` : "");
