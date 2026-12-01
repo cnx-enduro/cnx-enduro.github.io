@@ -461,6 +461,11 @@ def main():
         if tid in site.get("hiddenTracks", []):
             print(f"Track {tid} hidden (site.json hiddenTracks)")
             continue
+        # site.json "testTracks": {"90": {...}} = a track only phones in test mode see (open the site once with ?test,
+        # ?test=0 turns it off). Not in the list for anyone else, not in the zips or the updates list (Chu 12/2:
+        # Pavel's Red Sands v2 for Chu to try). notesFrom = use another track's NOTES.txt section, so NOTES.txt (sent
+        # to riders as IMPORTANT NOTES.txt) never mentions it; name / note / mapLabels override.
+        test_cfg = site.get("testTracks", {}).get(tid)
         pts = read_gpx(os.path.join(TRACKS, fn))
         if len(pts) < 2:
             warn(f"{fn}: no track points found")
@@ -482,8 +487,12 @@ def main():
         if sum(p[2] is not None for p in pts) < len(pts) * 0.8:
             filled = fill_elevation(pts, fn)
         st = track_stats(pts)
-        sec = sections.get(tid)
+        sec = sections.get(tid) or (sections.get(test_cfg.get("notesFrom")) if test_cfg else None)
         fields = sec["fields"] if sec else []
+        if test_cfg:
+            fields = [f for f in fields if f[0].lower() != "map labels"] + ([("Map labels", test_cfg["mapLabels"])] if test_cfg.get("mapLabels") else [])
+            if test_cfg.get("note"):
+                fields = [("Test", test_cfg["note"])] + fields
         if not sec:
             warn(f"{fn}: no section for track {tid} in NOTES.txt")
         fd = {k.lower(): v for k, v in fields}
@@ -496,7 +505,7 @@ def main():
             diff = int(fm.group(1))
         if dm and fm and dm.group(1) != fm.group(1):
             warn(f"{fn}: file name says {fm.group(1)}of5 but NOTES.txt says {dm.group(1)}/5")
-        if sec and os.path.splitext(sec["title"])[0] != os.path.splitext(fn)[0]:
+        if sec and not test_cfg and os.path.splitext(sec["title"])[0] != os.path.splitext(fn)[0]:
             warn(f"NOTES.txt section title '{sec['title']}' doesn't match the file name '{fn}'")
         lm = re.search(r"(\d+)\s*km", fd.get("length", ""))
         if lm and abs(int(lm.group(1)) - st["km"]) > max(5, 0.15 * st["km"]):
@@ -524,7 +533,8 @@ def main():
             "eleFromTerrain": filled,
             "surface": surface,
             "file": fn,
-            "name": track_name(fn),
+            "name": (test_cfg or {}).get("name") or track_name(fn),
+            **({"test": True} if test_cfg else {}),
             "difficulty": diff,
             "fields": [f for f in fields if f[0].lower() not in ("difficulty", "category", "map labels", "tags", "card tags")],
             "labels": labels,
@@ -555,7 +565,10 @@ def main():
         files = [f for f in git("show", "--name-only", "--format=", c["sha"]).split() if not f.endswith("-cache.json")]
         if not any(f.startswith("tracks/") for f in files):
             continue  # only the lookup caches changed: nothing a rider would call an update
-        ids = sorted({m.group(1) for f in files if (m := re.match(r"tracks/(\d+)-", f))})
+        test_ids = set(site.get("testTracks", {}))
+        if all(re.match(r"tracks/(\d+)-", f) and re.match(r"tracks/(\d+)-", f).group(1) in test_ids for f in files if f.startswith("tracks/")):
+            continue  # only a test track changed: not news for riders
+        ids = sorted({m.group(1) for f in files if (m := re.match(r"tracks/(\d+)-", f)) and m.group(1) not in test_ids})
         what = ", ".join(next((t["name"] for t in tracks if t["id"] == i), i) for i in ids)
         if "tracks/NOTES.txt" in files:
             what = (what + ", track notes") if what else "Track notes"
@@ -584,7 +597,8 @@ def main():
     for t in tracks:
         shutil.copy2(os.path.join(TRACKS, t["file"]), os.path.join(OUT, "gpx", t["file"]))
     # one zip per section plus everything together (no button on the site any more; links still work)
-    zips = [("all-tracks.zip", tracks)] + [(f'{sec["id"]}-tracks.zip', [t for t in tracks if t["category"] == sec["id"]])
+    public = [t for t in tracks if not t.get("test")]
+    zips = [("all-tracks.zip", public)] + [(f'{sec["id"]}-tracks.zip', [t for t in public if t["category"] == sec["id"]])
                                            for sec in site.get("sections", [])]
     for name, ts in zips:
         with zipfile.ZipFile(os.path.join(OUT, "gpx", name), "w", zipfile.ZIP_DEFLATED) as z:

@@ -66,3 +66,43 @@ html.paper :is(h1, h2, h3, h4, h5, h6, b, strong, summary, label, button, th, dt
   .cnxtoast, .findbike, .by, .end, .hl, .redline b, .ldwrap > .rule b, .post .by, .post .end, .fut, .og, .thanks, .rl, .how, .key > b,
   .na small, .mrow span, .qrtrack, .nhead, .cmkey span, .rules p) {
   font-family: "Iowan Old Style", "Palatino", Georgia, serif !important; }
+
+/* ── Makeover (Chu 12/2): photos run edge to edge with no fade into paper; words on a photo are white; no numbers, no
+   line icons on the photo cards, bands and tiles. Community rule tiles: no photo at all, just text. ── */
+html.paper .hero { display: block; position: relative; min-height: 0; border-radius: 12px; overflow: hidden; margin: 0 0 14px; }
+html.paper .hero img { display: block; width: 100%; height: clamp(300px, 52vw, 480px); object-fit: cover; -webkit-mask-image: none !important; mask-image: none !important; filter: none; opacity: 1; }
+html.paper .hero::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,0) 35%, rgba(0,0,0,.72) 100%); pointer-events: none; }
+html.paper .hero .q { position: absolute; z-index: 1; left: 0; right: 0; bottom: 0; padding: 0 22px 20px; text-align: left; }
+html.paper .hero .q p { color: #fff !important; font-size: clamp(22px, 4.2vw, 36px); text-shadow: 0 1px 8px rgba(0,0,0,.5); }
+html.paper .hero .q b, html.paper .hero .q small { color: rgba(255,255,255,.92) !important; text-shadow: 0 1px 6px rgba(0,0,0,.5); }
+/* photo cards: the whole photo, a dark foot so the white name reads */
+html.paper .card { padding: 0 10px 16px; background: #222; }
+html.paper .card img { opacity: 1 !important; filter: none !important; }
+html.paper .card::after { background: linear-gradient(180deg, rgba(0,0,0,0) 45%, rgba(0,0,0,.75) 100%) !important; }
+html.paper .card .n, html.paper .card svg { display: none !important; }
+html.paper .card b, html.paper a.card b { color: #fff !important; font-size: 19px !important; text-shadow: 0 1px 6px rgba(0,0,0,.6); }
+html.paper .card.on { border: 3px solid #ffc92e; }
+/* section bands: whole photo, white title, no number */
+html.paper .band img { opacity: 1; filter: none; }
+html.paper .band::after { background: linear-gradient(180deg, rgba(0,0,0,0) 30%, rgba(0,0,0,.7) 100%) !important; }
+html.paper .band h2 { color: #fff !important; text-shadow: 0 1px 6px rgba(0,0,0,.6); }
+html.paper .band .bn { display: none; }
+html.paper .band:not(:has(img)) { height: auto; background: none; border: 0; }
+html.paper .band:not(:has(img))::after { display: none; }
+html.paper .band:not(:has(img)) h2 { color: var(--text) !important; text-shadow: none; padding: 12px 0 0; }
+/* community rule tiles: text only */
+html.paper .rtile { min-height: 0 !important; justify-content: flex-start; align-items: stretch; text-align: left; padding: 18px 20px; background: #fbf8f1 !important; }
+html.paper .rtile img, html.paper .rtile svg, html.paper .rtile .rn, html.paper .rtile::after { display: none !important; }
+html.paper .rtile .rl { font-size: 19px !important; }
+html.paper .rtile .chips { justify-content: flex-start; }
+/* Rules pages (Chu 12/2): the four rule books are buttons on top, in one row with ← All tracks; the page you're on is orange */
+.topbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 8px 0 14px; }
+.topbar .back { margin: 0 !important; }
+html .cards4.topnav { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; grid-template-columns: none; }
+html .topnav .card { aspect-ratio: auto; display: inline-flex; align-items: center; justify-content: center; min-height: 46px; padding: 9px 16px; overflow: visible;
+  background: #fbf8f1 !important; border: 2px solid #16140f !important; border-radius: 10px; color: #16140f !important; box-shadow: 0 2px 6px rgba(40,30,15,.12); }
+html .topnav .card::after { display: none !important; }
+html.paper .topnav a.card b, html .topnav .card b { color: #16140f !important; text-shadow: none !important; font-size: 17px !important; text-transform: none !important; letter-spacing: .01em !important; }
+html .topnav .card.on { background: #e8711c !important; border-color: #16140f !important; }
+html.paper .topnav a.card.on b, html .topnav .card.on b { color: #fff !important; }
+@media (max-width: 560px) { .topbar { gap: 6px; } html .topnav .card, .topbar .back { padding: 8px 12px !important; } html .topnav .card b, .topbar .back { font-size: 16px !important; } }

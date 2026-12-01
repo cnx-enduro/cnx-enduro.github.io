@@ -1073,7 +1073,17 @@ function addNoRideZones(map, opts = {}) {
 async function loadData() {
   const r = await fetch("data/tracks.json", { cache: "no-cache" });
   if (!r.ok) throw new Error("Could not load track data");
-  return r.json();
+  const data = await r.json();
+  // 🧪 Test tracks (site.json testTracks, e.g. Pavel's Red Sands v2 for Chu to try 12/2): only on a phone that opened
+  // the site once with ?test (remembered on that phone; ?test=0 turns it off). Everyone else never sees them.
+  let test = false;
+  try {
+    if (/[?&]test=0\b/.test(location.search)) localStorage.removeItem("cnx-test");
+    else if (/[?&]test\b/.test(location.search)) localStorage.setItem("cnx-test", "1");
+    test = localStorage.getItem("cnx-test") === "1";
+  } catch (e) { test = /[?&]test\b(?!=0)/.test(location.search); }
+  if (!test) data.tracks = data.tracks.filter(t => !t.test);
+  return data;
 }
 
 // Parse a GPX file in the browser into [[lat, lon], ...].
