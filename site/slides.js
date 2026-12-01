@@ -1,5 +1,5 @@
 // Slide player (Pavel 12/1): plays a PowerPoint right in the page, as pictures — no download, no app.
-// Each slide was exported from Pavel's .pptx (Keynote → PDF → 1600 px WebP, ~50 KB each) into slides/<deck>/01.webp …
+// Each slide = Pavel's words redrawn in the Paper look (research/pavel_2026-12-01/paper: gen.py → render.js → 1600 px WebP, ~50 KB each), slides/<deck>/01.webp …
 // Markup: <div class="deck" data-deck="ride-rules" data-n="14" data-pptx="Group-Ride-Rules-v1.pptx" data-mb="1.1"></div>
 // Controls: tap the slide = full screen (then tap right/left side to turn pages), ◀ ▶ buttons, swipe, arrow keys,
 // ⛶ full screen / ✕ Close (iPhone can't do real full screen for a page, so the player fills the window instead).
