@@ -20,14 +20,27 @@
 .deck.fs .bar { margin: 0; padding: 8px 12px 12px; }
 .deck.fs .count { color: #fff; }
 .deck.fs .dl { display: none; }
-.deck:fullscreen { background: #000; }`;
+.deck:fullscreen { background: #000; }
+.deck .turn { display: none; }
+/* Chu 12/2: phone held sideways = slide fills the screen; buttons move to the black edge so nothing covers the slide */
+@media (orientation: landscape) and (max-height: 500px) {
+  .deck.fs .bar { position: absolute; top: 0; right: 0; bottom: 0; flex-direction: column; justify-content: space-between; padding: 10px 8px; pointer-events: none; }
+  .deck.fs .bar > * { pointer-events: auto; }
+  .deck.fs .prev, .deck.fs .next, .deck.fs .fsb .t { display: none; }
+  .deck.fs .fsb { order: -1; margin: 0; min-width: 44px; padding: 0; background: rgba(255,255,255,.14); color: #fff; border-color: rgba(255,255,255,.35); }
+  .deck.fs .count { min-width: 0; font-size: 13px; color: rgba(255,255,255,.75); }
+}
+/* full screen with the phone upright: a hint to turn it */
+@media (orientation: portrait) and (max-width: 600px) {
+  .deck.fs .turn { display: block; position: absolute; top: calc(env(safe-area-inset-top) + 18px); left: 0; right: 0; text-align: center; color: rgba(255,255,255,.8); font-size: 15px; pointer-events: none; }
+}`;
   const st = document.createElement("style"); st.textContent = css; document.head.appendChild(st);
 
   document.querySelectorAll(".deck").forEach(el => {
     const name = el.dataset.deck, n = +el.dataset.n, base = `../slides/${name}/`;
     const src = i => `${base}${String(i + 1).padStart(2, "0")}.webp${el.dataset.v ? "?v=" + el.dataset.v : ""}`;  // data-v: bump when the slides change, so phones fetch the new pictures at once
-    el.innerHTML = `<div class="stage" role="img"><img alt=""></div>
-<div class="bar"><button class="prev" aria-label="Previous slide">◀</button><span class="count"></span><button class="next" aria-label="Next slide">▶</button><button class="fsb" aria-label="Full screen">⛶ Full screen</button></div>` +
+    el.innerHTML = `<div class="stage" role="img"><img alt=""></div><div class="turn">↻ Turn your phone sideways for a bigger slide</div>
+<div class="bar"><button class="prev" aria-label="Previous slide">◀</button><span class="count"></span><button class="next" aria-label="Next slide">▶</button><button class="fsb" aria-label="Full screen">⛶<span class=t> Full screen</span></button></div>` +
       (el.dataset.pptx ? `<a class="dl" href="${base}${el.dataset.pptx}" download>PowerPoint file (${el.dataset.mb} MB)</a>` : "");
     const stage = el.querySelector(".stage"), img = stage.querySelector("img"), count = el.querySelector(".count");
     const prev = el.querySelector(".prev"), next = el.querySelector(".next"), fsb = el.querySelector(".fsb");
@@ -71,12 +84,21 @@
       document.body.style.overflow = on ? "hidden" : "";
     };
     fsb.onclick = () => setFs(!isFs());
-    const label = () => { const on = isFs(); fsb.textContent = on ? "✕ Close" : "⛶ Full screen"; fsb.setAttribute("aria-label", on ? "Close full screen" : "Full screen"); };
+    const label = () => { const on = isFs(); fsb.innerHTML = on ? "✕<span class=t> Close</span>" : "⛶<span class=t> Full screen</span>"; fsb.setAttribute("aria-label", on ? "Close full screen" : "Full screen"); };
     document.addEventListener("fullscreenchange", () => {
       if (document.fullscreenElement === el) el.classList.add("fs");
       // left real full screen (Android Back, Esc): close the player too, unless the browser itself dropped it at once
       else if (!document.fullscreenElement && Date.now() - fsAt > 1000) { el.classList.remove("fs"); document.body.style.overflow = ""; }
     });
+    // turn the phone sideways while the slides are on screen = full screen by itself; turn it back = back to the page
+    let seen = false, byTurn = false;
+    new IntersectionObserver(es => { seen = es[0].intersectionRatio > 0.4; }, { threshold: [0, 0.4, 1] }).observe(stage);
+    const land = matchMedia("(orientation: landscape) and (max-height: 500px)");
+    const onTurn = () => {
+      if (land.matches) { if (!isFs() && seen) { byTurn = true; setFs(true); } }
+      else if (byTurn) { byTurn = false; if (isFs()) setFs(false); }
+    };
+    land.addEventListener ? land.addEventListener("change", onTurn) : land.addListener(onTurn);
     new MutationObserver(label).observe(el, { attributes: true, attributeFilter: ["class"] });
     // arrow keys when the deck is in view (or full screen); Esc closes the iPhone-style full screen
     document.addEventListener("keydown", e => {
