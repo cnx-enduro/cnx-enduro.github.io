@@ -1152,7 +1152,8 @@ function addWalk(map) {
   warn.innerHTML = `⚠ Don't turn the screen off<small>use 🔒 instead, so your steps keep recording</small>`;
   // While Find my bike guides you, iPhone plays the beeps even with the silent switch on (iOS 17+ "playback");
   // back to normal after, so it doesn't stop the rider's music the rest of the time.
-  const loud = on => { try { if (navigator.audioSession) navigator.audioSession.type = on ? "playback" : "auto"; } catch (e) {} };
+  // After it, back to the sound type Navigate uses when it's running (music + voice sharing), else the phone's normal one.
+  const loud = on => { map.cnxLoud = on; try { if (!on && map.cnxSoundBack) map.cnxSoundBack(); else if (navigator.audioSession) navigator.audioSession.type = on ? "playback" : "auto"; } catch (e) {} };
   [status, find, warn].forEach(el => { map.getContainer().appendChild(el); L.DomEvent.disableClickPropagation(el); L.DomEvent.disableScrollPropagation(el); });
   if (navigator.getBattery) navigator.getBattery().then(b => { battery = b; }).catch(() => {});
   const bikeIcon = () => L.divIcon({ className: "", iconSize: [44, 44], iconAnchor: [22, 22], html: `<div class="bikepin">${BIKE_SVG}</div>` });

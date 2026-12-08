@@ -1107,32 +1107,33 @@ html.paper .navmini { cursor: pointer; }
 
 /* 📝 Report while riding (Chu 11/28): a Paper sheet over Navigate, the map shrinks to the top third */
 .vh-file { position: absolute; width: 1px; height: 1px; opacity: 0; overflow: hidden; pointer-events: none; }
-.navrep { position: fixed; z-index: 1300; left: 0; right: 0; bottom: 0; top: 34svh; overflow-y: auto; -webkit-overflow-scrolling: touch;
+html.paper .navrep { position: fixed; z-index: 1300; left: 0; right: 0; bottom: 0; top: 34svh; overflow-y: auto; -webkit-overflow-scrolling: touch;
   display: flex; flex-direction: column; gap: 10px; padding: 12px max(14px, env(safe-area-inset-right, 0px)) calc(16px + env(safe-area-inset-bottom, 0px)) max(14px, env(safe-area-inset-left, 0px));
   background: #fbf8f1; color: #16140f; border-top: 2px solid #16140f; border-radius: 16px 16px 0 0; box-shadow: 0 -4px 18px rgba(60,45,20,.25);
   font-family: "Iowan Old Style", "Palatino", Georgia, serif; }
-.navrep .nr-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-.navrep .nr-head b { font-size: 19px; }
-.navrep .nr-where { font-size: 14px; color: #5e574a; flex: 1; min-width: 0; }
-.navrep .nr-x { margin-left: auto; width: 40px; height: 40px; border-radius: 10px; border: 1.5px solid #cfc4ad; background: #fff; color: #16140f; font-size: 18px; }
-.navrep .nr-kinds { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-.navrep .nr-kind { display: flex; align-items: center; gap: 8px; text-align: left; min-height: 48px; padding: 8px 10px; border-radius: 10px;
+html.paper .navrep > * { flex-shrink: 0; }   /* the sheet scrolls; a squeezed box cut "What you saw" in half */
+html.paper .navrep .nr-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+html.paper .navrep .nr-head b { font-size: 19px; }
+html.paper .navrep .nr-where { font-size: 14px; color: #5e574a; flex: 1; min-width: 0; }
+html.paper .navrep .nr-x { margin-left: auto; width: 40px; height: 40px; border-radius: 10px; border: 1.5px solid #cfc4ad; background: #fff; color: #16140f; font-size: 18px; }
+html.paper .navrep .nr-kinds { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+html.paper .navrep .nr-kind { display: flex; align-items: center; gap: 8px; text-align: left; min-height: 48px; padding: 8px 10px; border-radius: 10px;
   border: 1.5px solid #cfc4ad; background: #fff; color: #16140f; font: 600 15px/1.2 "Iowan Old Style", "Palatino", Georgia, serif; }
-.navrep .nr-kind i { font-style: normal; font-size: 18px; }
-.navrep .nr-kind.on { border: 2px solid #16140f; background: #f2b84b; }
-.navrep textarea, .navrep .nr-name { width: 100%; box-sizing: border-box; padding: 10px 12px; border-radius: 10px; border: 1.5px solid #cfc4ad;
+html.paper .navrep .nr-kind i { font-style: normal; font-size: 18px; }
+html.paper .navrep .nr-kind.on { border: 2px solid #16140f; background: #f2b84b; }
+html.paper .navrep textarea, html.paper .navrep .nr-name { width: 100%; box-sizing: border-box; padding: 10px 12px; border-radius: 10px; border: 1.5px solid #cfc4ad;
   background: #fff; color: #16140f; font: 16px/1.3 "Iowan Old Style", "Palatino", Georgia, serif; }
-.nr-photo { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-.nr-pbtn { display: inline-flex; align-items: center; min-height: 48px; padding: 0 16px; border-radius: 10px; border: 2px solid #16140f;
+html.paper .nr-photo { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+html.paper .nr-pbtn { display: inline-flex; align-items: center; min-height: 48px; padding: 0 16px; border-radius: 10px; border: 2px solid #16140f;
   background: #fff; color: #16140f; font: 600 16px "Iowan Old Style", "Palatino", Georgia, serif; cursor: pointer; position: relative; }
-.nr-pbtn small { font-weight: 400; color: #5e574a; margin-left: 4px; }
-.nr-photo img { width: 64px; height: 64px; object-fit: cover; border-radius: 8px; border: 1.5px solid #cfc4ad; }
-.nr-pdel { border: 0; background: none; color: #a33; font: 15px "Iowan Old Style", "Palatino", Georgia, serif; text-decoration: underline; }
-.navrep .nr-send { min-height: 52px; border-radius: 12px; border: 2px solid #16140f; background: #16140f; color: #fbf8f1;
+html.paper .nr-pbtn small { font-weight: 400; color: #5e574a; margin-left: 4px; }
+html.paper .nr-photo img { width: 64px; height: 64px; object-fit: cover; border-radius: 8px; border: 1.5px solid #cfc4ad; }
+html.paper .nr-pdel { border: 0; background: none; color: #a33; font: 15px "Iowan Old Style", "Palatino", Georgia, serif; text-decoration: underline; }
+html.paper .navrep .nr-send { min-height: 52px; border-radius: 12px; border: 2px solid #16140f; background: #16140f; color: #fbf8f1;
   font: 700 18px "Iowan Old Style", "Palatino", Georgia, serif; }
-.navrep .nr-send:disabled { opacity: .55; }
-.navrep .nr-msg { margin: 0; font-size: 15px; min-height: 1.2em; }
-.navrep .nr-msg.warn { color: #b3261e; }
+html.paper .navrep .nr-send:disabled { opacity: .55; }
+html.paper .navrep .nr-msg { margin: 0; font-size: 15px; min-height: 1.2em; }
+html.paper .navrep .nr-msg.warn { color: #b3261e; }
 body.reporting .navahead, body.reporting .navoff, body.reporting .ridewait { display: none !important; }
 
 /* ⏹ After a ride: one window, 3 steps (Chu 11/28) — Save · Track · Home, each with Skip */
@@ -1184,3 +1185,35 @@ html.paper .tn-news div small { color: #5e574a; } html.paper .tn-news div.closed
 .homechip .dot { width: 9px; height: 9px; border-radius: 50%; background: #22c55e; animation: hcblink 1.6s infinite; } @keyframes hcblink { 50% { opacity: .3; } }
 html.paper .homechip { border-color: #16140f; background: #fbf8f1; color: #16140f; font-family: "Iowan Old Style", "Palatino", Georgia, serif; }
 .navbig:not([hidden]) ~ .homechip { display: none; }
+/* ✋ First open: the "Read before you ride" points one at a time, then "I agree" (Chu 12/8). Paper look; night.py makes Night. */
+html.agreeing, html.agreeing body { overflow: hidden; }
+.agree { position: fixed; inset: 0; z-index: 9500; display: flex; align-items: center; justify-content: center; padding: 16px;
+  background: rgba(22,20,15,.55); animation: agin .25s ease; }
+.agree.bye { opacity: 0; transition: opacity .25s ease; }
+@keyframes agin { from { opacity: 0; } }
+.ag-box { width: 100%; max-width: 420px; box-sizing: border-box; padding: 22px 20px 18px; border-radius: 16px; }
+.ag-card { min-height: 226px; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; text-align: center; padding: 18px 6px 8px; }
+.ag-card.pop { animation: agpop .32s cubic-bezier(.2,1.3,.4,1); }
+@keyframes agpop { from { opacity: 0; transform: translateY(14px) scale(.94); } }
+.ag-ic { font-size: 46px; line-height: 1; margin-bottom: 14px; }
+.ag-ic .sw { display: inline-block; width: 52px; height: 38px; border: 4px solid #ff2a2a; box-sizing: border-box;
+  background: repeating-linear-gradient(0deg, rgba(255,42,42,.15) 0 6px, #ff2a2a 6px 9px); }
+.ag-card b { display: block; font-size: 22px; line-height: 1.25; }
+.ag-card span { display: block; font-size: 16px; line-height: 1.45; margin-top: 8px; }
+.ag-dots { display: flex; gap: 8px; justify-content: center; margin-top: 14px; }
+.ag-dots i { width: 9px; height: 9px; border-radius: 50%; }
+.ag-btns { display: flex; gap: 10px; margin-top: 14px; }
+.ag-btns button { min-height: 54px; border-radius: 12px; font-size: 18px; font-weight: 700; cursor: pointer; }
+.ag-back { flex: 0 0 auto; padding: 0 16px; }
+.ag-next { flex: 1; }
+html.paper .ag-box { background: #fbf8f1; color: #16140f; border: 2px solid #16140f; box-shadow: 0 6px 24px rgba(40,30,15,.35); }
+html.paper .ag-head { font-family: "Iowan Old Style", "Palatino", Georgia, serif; font-size: 20px; font-weight: 700; margin: 0; text-align: center; }
+html.paper .ag-sub { font-size: 14px; color: #5e574a; margin: 2px 0 0; text-align: center; }
+html.paper .ag-card { border-top: 1px solid #d9cfbb; margin-top: 12px; }
+html.paper .ag-card b { font-family: "Iowan Old Style", "Palatino", Georgia, serif; color: #16140f; }
+html.paper .ag-card.red b { color: #c62828; }
+html.paper .ag-card span { color: #5e574a; }
+html.paper .ag-dots i { background: #d9cfbb; }
+html.paper .ag-dots i.on { background: #8a5a00; }
+html.paper .ag-btns button { font-family: "Iowan Old Style", "Palatino", Georgia, serif; background: #fbf8f1; color: #16140f; border: 2px solid #16140f; }
+html.paper .ag-btns button.ok { background: #16140f; color: #fbf8f1; }

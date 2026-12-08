@@ -137,6 +137,9 @@ html.paper.night .leaflet-tooltip-top:before { border-top-color: #1b1916; }
 html.paper.night .back, html.paper.night .back:hover { color: #16140f !important; }
 html.paper.night .navmenusheet .mchoice.navturn, html.paper.night .navmenusheet .mchoice.navturn * { color: #16140f !important; }
 html.paper.night .navmenusheet .mchoice.navturn { border-color: #16140f !important; }
+/* 📝 Report sheet: the picked kind is gold, so its words stay dark ink; warning reds lifted to read on dark */
+html.paper.night .navrep .nr-kind.on, html.paper.night .navrep .nr-kind.on * { color: #16140f; }
+html.paper.night .navrep .nr-msg.warn, html.paper.night .nr-pdel { color: #ef4b47; }
 html.paper.night .leaflet-popup-content-wrapper, html.paper.night .leaflet-popup-tip { background: #1b1916; color: #ece4d4; }
 """ % MAP_FILTER
 

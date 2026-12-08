@@ -20,6 +20,44 @@
       n.rows.map(r => `<div class="nrow${r.red ? " red" : ""}"><span class="nic" aria-hidden="true">${icon(r)}</span><span><b>${esc(r.bold)}</b>${r.text ? `<span>${esc(r.text)}</span>` : ""}</span></div>`).join("");
     $("noticeRows").hidden = false;
     document.querySelector(".notice").classList.add("rowsmode");
+    firstRun(n, icon);
+  }
+  // ✋ First open (Chu 12/8, for the Play app and the site alike): the "Read before you ride" points pop up one at a
+  // time, the last one has "I agree", and only then the tracks page can be used. Once per phone. The saved key is
+  // made from the rules' words, so changing a rule in site.json shows it to everyone again once.
+  // ?firstrun = show it again. Test browsers (navigator.webdriver) skip it, so the device tests aren't blocked.
+  function firstRun(n, icon) {
+    const words = n.rows.map(r => r.bold + "|" + (r.text || "")).join("||");
+    let h = 0; for (let i = 0; i < words.length; i++) h = (h * 31 + words.charCodeAt(i)) | 0;
+    const KEY = "cnx-agreed", val = String(h >>> 0), force = /[?&]firstrun\b/.test(location.search);
+    let seen = ""; try { seen = localStorage.getItem(KEY) || ""; } catch (e) {}
+    if (!force && (seen === val || navigator.webdriver)) return;
+    const box = document.createElement("div");
+    box.className = "agree"; box.setAttribute("role", "dialog"); box.setAttribute("aria-modal", "true"); box.setAttribute("aria-labelledby", "agHead");
+    box.innerHTML = `<div class="ag-box"><p class="ag-head" id="agHead">${esc(n.title)}</p>${n.sub ? `<p class="ag-sub">${esc(n.sub)}</p>` : ""}` +
+      `<div class="ag-dots" aria-hidden="true">${n.rows.map(() => "<i></i>").join("")}</div><div class="ag-card"></div>` +
+      `<div class="ag-btns"><button type="button" class="ag-back">← Back</button><button type="button" class="ag-next"></button></div></div>`;
+    document.body.appendChild(box); document.documentElement.classList.add("agreeing");
+    const card = box.querySelector(".ag-card"), next = box.querySelector(".ag-next"), back = box.querySelector(".ag-back");
+    let step = 0;
+    const show = () => {
+      const r = n.rows[step], last = step === n.rows.length - 1;
+      card.className = "ag-card" + (r.red ? " red" : "");
+      card.innerHTML = `<div class="ag-ic" aria-hidden="true">${icon(r)}</div><b>${esc(r.bold)}</b>${r.text ? `<span>${esc(r.text)}</span>` : ""}`;
+      void card.offsetWidth; card.classList.add("pop");  // the card pops in each step
+      box.querySelectorAll(".ag-dots i").forEach((d, i) => d.classList.toggle("on", i <= step));
+      next.textContent = last ? "I agree" : "Next →"; next.classList.toggle("ok", last);
+      back.style.visibility = step ? "visible" : "hidden";
+      next.focus({ preventScroll: true });
+    };
+    next.onclick = () => {
+      if (step < n.rows.length - 1) { step++; show(); return; }
+      try { localStorage.setItem(KEY, val); } catch (e) {}
+      box.classList.add("bye"); document.documentElement.classList.remove("agreeing");
+      setTimeout(() => box.remove(), 250);
+    };
+    back.onclick = () => { if (step) { step--; show(); } };
+    show();
   }
   for (const k of ["shareNotice", "riskNotice"]) if (site[k]) { $(k).textContent = site[k]; $(k).hidden = false; }
   $("contribute").textContent = site.contribute;
@@ -576,6 +614,7 @@
   const setSession = type => { try { if (navigator.audioSession && navigator.audioSession.type !== type) navigator.audioSession.type = type; } catch (e) {} };
   let navSoundOn = false;
   const navSound = on => { navSoundOn = on; setSession(on ? SOUND_MODES[soundMode()][0] : "auto"); };
+  map.cnxSoundBack = () => setSession(navSoundOn ? SOUND_MODES[soundMode()][0] : "auto");  // Find my bike's loud beeps end (common.js)
   const beep = (n = 1, hz = 880, len = 0.25, wave = "sine", vol = 0.3) => { try { if (!beepCtx) return; for (let k = 0; k < n; k++) { const o = beepCtx.createOscillator(), v = beepCtx.createGain();
     o.type = wave; o.frequency.value = hz; v.gain.value = vol; o.connect(v); v.connect(beepCtx.destination); o.start(beepCtx.currentTime + k * 0.5); o.stop(beepCtx.currentTime + k * 0.5 + len); } } catch (e) {} };
   map.cnxBeep = beep; map.cnxUnlockSound = unlockSound;
@@ -610,17 +649,18 @@
       const bufs = await Promise.all(keys.map(k => voiceBuf[k] || null));
       if (!bufs.length || bufs.some(b => !b)) return false;
       const [calm, talk] = SOUND_MODES[soundMode()];
-      if (navSoundOn && calm !== talk) await switchSound(talk);  // music quiet / paused for the phrase
-      if (!(await wakeSound())) { if (navSoundOn) await switchSound(calm); return false; }
+      const duck = navSoundOn && calm !== talk && !map.cnxLoud;  // not while Find my bike holds the loud sound
+      if (duck) await switchSound(talk);  // music quiet / paused for the phrase
+      if (!(await wakeSound())) { if (duck) await switchSound(calm); return false; }
       beep(1, 880, 0.12);
       let t = beepCtx.currentTime + 0.25, last = null;
       for (const b of bufs) { last = beepCtx.createBufferSource(); last.buffer = b; last.connect(beepCtx.destination); last.start(t); t += b.duration + 0.05; }
       if (window.__cnxVoiceLog) window.__cnxVoiceLog.push(keys.join("+"));  // the device tests read this
       const len = (t - beepCtx.currentTime) * 1000;
       await new Promise(r => { last.onended = r; setTimeout(r, len + 1500); });  // really finished (or the engine stalled)
-      if (navSoundOn && calm !== talk) await switchSound(calm);  // music back
+      if (duck) await switchSound(calm);  // music back
       return true;
-    } catch (e) { try { if (navSoundOn) setSession(SOUND_MODES[soundMode()][0]); } catch (x) {} return false; }
+    } catch (e) { try { if (navSoundOn && !map.cnxLoud) setSession(SOUND_MODES[soundMode()][0]); } catch (x) {} return false; }
   })); };
   // 🕐 Tap the arrival box in Navigate = the voice says the time now and the arrival time (Chu 11/28: a hidden voice
   // check, no extra button): "It's fifteen twenty two · You arrive around seventeen oh three". No arrival yet → time only.
@@ -655,8 +695,10 @@
     loadVoice(); navSound(true);
     if (navBus) navBus.postMessage("navstart");
     cnxAwake.on("nav");  // 🔆 straight from the tap (the backup video may only start from a tap)
-    setTimeout(() => { if (nav && cnxAwake.state() === "none")  // neither way works on this phone: the one sure fix is the phone's own setting
-      cnxToast("🔆 This phone may turn the screen off<small>For the ride: Settings → Display → Auto-Lock → Never</small>", 8000); }, 4000);
+    // Not in the Android app (it keeps the screen on itself). Android phones have their own wording (Chu 12/8).
+    setTimeout(() => { if (nav && !window.CNXApp && cnxAwake.state() === "none")  // neither way works on this phone: the one sure fix is the phone's own setting
+      cnxToast("🔆 This phone may turn the screen off<small>For the ride: " + (/Android/i.test(navigator.userAgent)
+        ? "Settings → Display → Screen timeout → longest" : "Settings → Display → Auto-Lock → Never") + "</small>", 8000); }, 4000);
     const o = { map, t: nt, kmOf: kmAlong(nt), length: field(t, "length"), youAt, restore, beep, say: sayVoice, sayArrival, onMenu: openMenu, onNavBtn: navChoice,
       onExit: () => {
         const nk = nav && nav.info ? nav.info().km : null;  // where the rider stopped (km on the track, its own direction)
