@@ -632,6 +632,13 @@ def main():
             t["turns"] = [{"km": x["km"], "dir": x["dir"], "deg": x["deg"]} for x in tt["turns"]]
         else:
             warn(f"Track {t['id']} has no turn alerts for its current line: run `python3 tools/turns.py`, then build again")
+        # Side trails at every split (Chu 12/8), made by tools/sidetrails.py: site/offline/side/<id>.json. Navigate
+        # loads the file only when it was made for this exact track line.
+        side_path = os.path.join(SRC, "offline", "side", f"{t['id']}.json")
+        if os.path.exists(side_path) and json.load(open(side_path)).get("sig") == s:
+            t["side"] = True
+        else:
+            warn(f"Track {t['id']} has no side trails for its current line: run `python3 tools/sidetrails.py`, then build again")
     data = {
         "site": site,
         "rules": rules,

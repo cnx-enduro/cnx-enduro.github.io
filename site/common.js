@@ -644,7 +644,7 @@ function addOffline(map, o) {
   map.on("whererefresh", refresh);  // a track opened, or back to the list
   const shellUrls = t => {
     const u = ["./", "data/tracks.json", "offline/tracks.json", "areas/doi-suthep-pui.geojson", "vendor/protomaps-leaflet.js",
-      "vendor/images/layers.png", "vendor/images/layers-2x.png", `gpx/${t.file}`,
+      "vendor/images/layers.png", "vendor/images/layers-2x.png", `gpx/${t.file}`, ...(t.side ? [`offline/side/${t.id}.json`] : []),
       ...CNX_VOICE_KEYS.map(k => `audio/voice/${k}.mp3`), "audio/awake.mp4"];  // 🗣 voice works with no signal
     document.querySelectorAll("script[src], link[rel=stylesheet][href]").forEach(e => u.push(e.getAttribute("src") || e.getAttribute("href")));
     return [...new Set(u)].filter(x => !/^https?:/.test(x));

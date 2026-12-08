@@ -130,6 +130,31 @@ function startNavigate(o) {
   const aLine = L.polyline(sm, { color: "#1a73ff", weight: 8, opacity: 1, interactive: false, lineJoin: "round" }).addTo(g);
   const chev = L.featureGroup().addTo(g);
   const stray = L.polyline([], { color: "#ff2d2d", weight: 4, opacity: 1, dashArray: "1 9", lineCap: "round", interactive: false }).addTo(g);
+  // ---- side trails at every split (Chu 12/8): the other dirt tracks and paths near the track, as bold dots UNDER the
+  // blue line, so a 2- or 3-way split shows the ways that are not ours. From the offline map (tools/sidetrails.py);
+  // the file is kept by the background helper and by 💾, so it shows with no signal too. Night: light dots, dark edge.
+  const side = L.featureGroup(), sideR = L.canvas({ pane: "navside" });
+  const sideOff = () => { side.remove(); sideR.remove(); };   // the drawing surface too, or its last picture stays
+  const sideLook = () => {
+    const n = document.documentElement.classList.contains("night");
+    side.eachLayer(l => l.setStyle(l.options.cnxEdge ? { color: n ? "#000" : "#fff" } : { color: n ? "#e8e2d4" : "#16140f" }));
+  };
+  if (t.side) {
+    const pane = map.getPane("navside") || map.createPane("navside", map.getPane("rotatePane") || undefined);
+    pane.style.zIndex = 395; pane.style.pointerEvents = "none";   // under the route (overlay pane = 400)
+    fetch(`offline/side/${t.id}.json`).then(r => r.json()).then(d => {
+      if (!g._map) return;   // Navigate already stopped
+      d.w.forEach(w => {
+        L.polyline(w, { renderer: sideR, cnxEdge: true, weight: 10, opacity: 0.9, lineCap: "round", interactive: false }).addTo(side);
+        L.polyline(w, { renderer: sideR, weight: 5, opacity: 1, dashArray: "0.1 11", lineCap: "round", interactive: false }).addTo(side);
+      });
+      sideLook(); sideZoom();
+    }).catch(() => {});
+    addEventListener("cnxnight", sideLook);
+  }
+  // zoomed far out the dots would cover the map: only from zoom 15 (about 300 m across the screen and closer)
+  function sideZoom() { if (!g._map) return; const on = map.getZoom() >= 15 && side.getLayers().length; if (on && !map.hasLayer(side)) side.addTo(map); else if (!on) sideOff(); }
+  map.on("zoomend", sideZoom);
   let pin = null;
   const mpp = () => 156543.03 * Math.cos(map.getCenter().lat * R) / Math.pow(2, map.getZoom());
   let chevAt = -1;
@@ -341,7 +366,7 @@ function startNavigate(o) {
     map.off("whereupdate", onWhere); map.off("zoomend", drawChevrons); map.off("click", closeSun);
     clearTimeout(smallT); clearTimeout(toastT); clearInterval(mapRetry);
     if (keep) saveState(); else try { localStorage.removeItem("cnx-nav"); } catch (e) {}
-    g.remove(); if (pin) pin.remove(); ui.remove();
+    g.remove(); sideOff(); removeEventListener("cnxnight", sideLook); map.off("zoomend", sideZoom); if (pin) pin.remove(); ui.remove();
     document.body.classList.remove("navmode"); map.cnxLead = 0;
     if (fromButton && o.onExit) o.onExit();
   }
