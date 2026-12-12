@@ -128,18 +128,24 @@
     document.head.appendChild(s);
   }
   // The total at the very end of the footer, kept quiet: tiny grey text that appears only once the total reaches 100
-  // (Chu 11/24: no tiny numbers). GoatCounter refreshes the total every few hours. If it's slow or down, nothing shows.
+  // (Chu 11/24: no tiny numbers). GoatCounter refreshes the total every few hours.
+  // Two sources (Chu 12/12: no count on his iPhone, whose browser blocks counters): the site's own copy,
+  // visits.json, refreshed once a day by GitHub (.github/workflows/visits.yml), which no blocker stops; then
+  // GoatCounter itself, fresher, where the browser allows it. The bigger number wins.
   if (site.footer) (async () => {
-    const stop = new AbortController(); setTimeout(() => stop.abort(), 20000);
-    try {
-      const r = await fetch("https://cnx-enduro.goatcounter.com/counter/TOTAL.json", { signal: stop.signal });
-      const v = Number(String((await r.json()).count).replace(/\D/g, ""));
-      if (v >= 100) {
-        const el = document.createElement("span");
-        el.className = "visits"; el.textContent = `${v.toLocaleString("en-US")} visit${v === 1 ? "" : "s"}`;
-        $("siteFoot").append(document.createElement("br"), el);
-      }
-    } catch (e) {}
+    let el = null, best = 0;
+    const show = v => {
+      if (!(v >= 100) || v <= best) return;
+      best = v;
+      if (!el) { el = document.createElement("span"); el.className = "visits"; $("siteFoot").append(document.createElement("br"), el); }
+      el.textContent = `${v.toLocaleString("en-US")} visit${v === 1 ? "" : "s"}`;
+    };
+    const get = async (url, opts) => {
+      const stop = new AbortController(); setTimeout(() => stop.abort(), 20000);
+      try { const r = await fetch(url, { ...opts, signal: stop.signal }); show(Number(String((await r.json()).count).replace(/\D/g, ""))); } catch (e) {}
+    };
+    await get("visits.json", { cache: "no-cache" });
+    get("https://cnx-enduro.goatcounter.com/counter/TOTAL.json");
   })();
 
   // "QR code" in the header: a code for the page that's open (the list or one track), so a rider looking at

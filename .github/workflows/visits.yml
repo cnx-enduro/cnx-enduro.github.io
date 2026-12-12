@@ -1,0 +1,36 @@
+# Once a day, copies the GoatCounter visit total onto the site itself (visits.json), so the count in the
+# footer shows on phones whose browser blocks counters (Chu 12/12: "no count" on his iPhone).
+# It writes site/visits.json (kept by every build) and docs/visits.json (served now). Pushes made here
+# don't start the "Build site" workflow, so this never rebuilds the site.
+name: Visit count
+
+on:
+  schedule:
+    - cron: "0 23 * * *"   # 06:00 in Chiang Mai
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: build
+  cancel-in-progress: false
+
+jobs:
+  visits:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch the total
+        run: |
+          n=$(curl -sf --max-time 30 https://cnx-enduro.goatcounter.com/counter/TOTAL.json \
+              | python3 -c "import json,sys,re; print(int(re.sub(r'\D','',str(json.load(sys.stdin)['count']))))")
+          echo "{\"count\": $n}" > site/visits.json
+          cp site/visits.json docs/visits.json
+      - name: Commit
+        run: |
+          git config user.name "site-builder"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add site/visits.json docs/visits.json
+          git diff --cached --quiet || git commit -m "Visit count" -m "Skip-Version: yes"
+          git pull --rebase -q && git push
