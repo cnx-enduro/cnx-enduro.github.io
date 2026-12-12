@@ -826,7 +826,13 @@
       return list;
     } catch (e) { return tnFresh(tnCache(id)); }
   };
-  const ago = t => { const d = Math.floor((Date.now() - t) / 864e5); return d < 1 ? "today" : d === 1 ? "yesterday" : d + " days ago"; };
+  // By the calendar, not 24-hour blocks (Chu 12/12: a note from yesterday afternoon must not still say "today"):
+  // today, yesterday, then the date ("10 Dec").
+  const ago = t => {
+    const day = x => { const d = new Date(x); return Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5; };
+    const n = day(Date.now()) - day(t);
+    return n <= 0 ? "today" : n === 1 ? "yesterday" : new Date(t).toLocaleDateString("en-GB", { day: "numeric", month: "short" });
+  };
   const tnLine = x => x.k === "closed" ? `🚧 Closed${x.km != null ? " at km " + x.km : ""}` : x.k === "other" ? `✏️ ${esc(x.txt || "")}` : TN_KIND[x.k] || "";
   const tnShow = (t, list) => {
     const el = document.getElementById("tnNews"); if (!el || !current || current.id !== t.id) return;
