@@ -406,7 +406,7 @@
   const latest = t => t.history[t.history.length - 1];
   const verLine = t => {
     const h = latest(t);
-    return h ? `v${h.version} · ${fmtDate(h.date)}` : "";
+    return h ? `Map v${h.version} · ${fmtDate(h.date)}${h.by ? ` · by ${esc(h.by)}` : ""}` : "";  // who made the map (Chu 12/12)
   };
   const field = (t, key) => (t.fields.find(f => f[0].toLowerCase() === key) || [])[1];
   const hours = t => (field(t, "length") || "").match(/\(([^)]*)\)/)?.[1];
@@ -445,6 +445,7 @@
         </span>
         <span class="chips">${surfaceChip(t)}${t.flags.filter(f => f.kind === "legal" || f.kind === "card").map(f => `<span class="chip ${f.level}">${flagText(f)}</span>`).join("")}</span>
         <span class="ver" style="display:block">${verLine(t)}</span>
+        <span class="card-news" data-news="${t.id}" hidden></span>
       </span>
     </button></li>`;
   // Switch the page to one section: header, menu, intro, rules, list, updates and which tracks are on the map.
@@ -472,6 +473,7 @@
     if (site.beforeRide && site.beforeRide.levels) { $("levelsBox").innerHTML = isMain ? levelsHtml(site.beforeRide) : ""; $("levelsBox").hidden = !isMain; }
 
     const others = sections.filter(s => s.id !== id && s.id !== main.id && tracks.some(t => t.category === s.id));
+    setTimeout(() => { try { cardNews(); } catch (e) {} }, 0);  // newest rider's report on each card
     $("list").innerHTML = tracks.filter(t => t.category === id).map(card).join("") +
       (isMain ? others.map(s => `
         <li><a class="card seclink" href="#${s.id}">
@@ -833,6 +835,19 @@
     el.innerHTML = list.length ? `<p class="tn-head">Riders' reports · last ${TN_DAYS} days</p>` + list.slice(0, 4).map(x =>
       `<div class="${x.k === "closed" ? "closed" : ""}"><span>${tnLine(x)}</span><small>${esc(x.n)} · ${ago(x.t)}</small></div>`).join("") : "";
   };
+  // The newest report (last 14 days) also sits on the track's card in the list: what, who, when (Chu 12/12:
+  // "latest update, who wrote it, and what did he say").
+  function cardNews() {
+    document.querySelectorAll(".card-news[data-news]").forEach(el => {
+      const id = el.dataset.news;
+      const put = list => {
+        const x = list[0]; el.hidden = !x; if (!x) return;
+        el.className = "card-news" + (x.k === "closed" ? " closed" : "");
+        el.innerHTML = `<span>${tnLine(x)}</span> <small>Rider's note · ${esc(x.n)} · ${ago(x.t)}</small>`;
+      };
+      put(tnFresh(tnCache(id))); tnLoad(id).then(put);
+    });
+  }
   const tnOut = { get: () => { try { return JSON.parse(localStorage.getItem("cnx-tn-out") || "[]"); } catch (e) { return []; } },
     set: v => { try { v.length ? localStorage.setItem("cnx-tn-out", JSON.stringify(v)) : localStorage.removeItem("cnx-tn-out"); } catch (e) {} } };
   const tnSend = async (id, rep) => {

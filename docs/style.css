@@ -1217,3 +1217,11 @@ html.paper .ag-dots i { background: #d9cfbb; }
 html.paper .ag-dots i.on { background: #8a5a00; }
 html.paper .ag-btns button { font-family: "Iowan Old Style", "Palatino", Georgia, serif; background: #fbf8f1; color: #16140f; border: 2px solid #16140f; }
 html.paper .ag-btns button.ok { background: #16140f; color: #fbf8f1; }
+
+/* Newest rider's report on a track card (Chu 12/12), and the version line readable on the Paper look */
+.card-news { display: block; margin-top: 4px; font-size: 13px; line-height: 1.35; color: var(--text); }
+.card-news[hidden] { display: none; }
+.card-news small { color: var(--muted); font-size: 12px; white-space: nowrap; }
+.card-news.closed > span { color: #e5484d; font-weight: 600; }
+html.paper .ver { color: var(--muted); }
+html.paper .card-news.closed > span { color: #b42318; }

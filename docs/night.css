@@ -336,6 +336,8 @@ html.paper.night .ag-dots i { background: #38332b}
 html.paper.night .ag-dots i.on { background: #e3ab4d}
 html.paper.night .ag-btns button { font-family: "Iowan Old Style", "Palatino", Georgia, serif; background: #1b1916; color: #ece4d4; border: 2px solid #ece4d4}
 html.paper.night .ag-btns button.ok { background: #ece4d4; color: #1b1916}
+html.paper.night .ver { color: var(--muted)}
+html.paper.night .card-news.closed > span { color: #b42318}
 
 /* ---- Night only (not from Paper) ---- */
 html.paper.night .leaflet-tile-pane { filter: invert(1) hue-rotate(180deg) grayscale(.55) sepia(.2) brightness(.92) contrast(.92) !important; }

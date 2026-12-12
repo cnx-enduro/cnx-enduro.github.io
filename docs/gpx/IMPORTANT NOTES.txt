@@ -88,7 +88,7 @@ Terrain: 10% paved (concrete), 60% double (easy dirt), 30% single (easy gravel).
 Wet conditions: potentially problematic, some pig skin (laterite).
 Up/downhills: mostly flat.
 Shaded: 90% shaded.
-Map labels: km 14.3: Watch tower; km 38.5: Sticky Waterfall turn-off (700 m off track, touristy); km 46.8-51.5: 3 stream crossings; km 52.7: Pan-Din-Vid Viewpoint (end)
+Map labels: km 14.3: Watch tower; km 38.3: Sticky Waterfall turn-off (700 m off track, touristy); km 46.6-51.3: 3 stream crossings; km 52.5: Pan-Din-Vid Viewpoint (end)
 
 
 ----------------------------------------------------
