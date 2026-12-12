@@ -244,16 +244,8 @@
     "06": "L2",
     "07": "L1",
     "08": "L1",
-    "09": "L1",
-    "90": "L1"
+    "09": "L1"
   },
   "colorBy": "level",
-  "testTracks": {
-    "90": {
-      "notesFrom": "05",
-      "name": "Red Sands v2 (TEST)",
-      "note": "Pavel's new way around km 14–18 (12/1). Not ridden yet: only phones in test mode see this track.",
-      "mapLabels": "km 14.3: Watch tower; km 14.3-17.6: Pavel's new way (not ridden yet); km 38.3: Sticky Waterfall turn-off (700 m off track, touristy); km 46.6-51.3: 3 stream crossings; km 52.5: Pan-Din-Vid Viewpoint (end)"
-    }
-  }
+  "testTracks": {}
 }
