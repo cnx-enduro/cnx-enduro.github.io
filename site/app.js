@@ -117,16 +117,24 @@
   const liveSite = location.hostname === "cnx-enduro.github.io" && !navigator.webdriver;
   if (liveSite) {
     const page = () => location.pathname + location.hash;
+    // The row's title line names the track (Chu 12/13: names, not numbers). The path stays "/#06" so past counts stay on one row.
+    const title = () => { const t = tracks.find(x => "#" + x.id === location.hash); return t ? t.name : location.hash ? location.hash.slice(1) : "All tracks"; };
     window.goatcounter = { no_onload: true };
     const s = document.createElement("script");
     s.async = true; s.src = "https://gc.zgo.at/count.js";
     s.dataset.goatcounter = "https://cnx-enduro.goatcounter.com/count";
     s.onload = () => {
-      try { window.goatcounter.count({ path: page() }); } catch (e) {}
-      window.addEventListener("hashchange", () => { try { window.goatcounter.count({ path: page() }); } catch (e) {} });
+      try { window.goatcounter.count({ path: page(), title: title() }); } catch (e) {}
+      window.addEventListener("hashchange", () => { try { window.goatcounter.count({ path: page(), title: title() }); } catch (e) {} });
     };
     document.head.appendChild(s);
   }
+  // 📊 Who uses Navigate and Ride together, counted per track and per day (Chu 12/13: "how many people use Navigate,
+  // what day", the two kept apart). No place, no rider name: only "Navigate: Mae Wang" or "Ride together: Mae Wang". Navigate = the
+  // ▶ Navigate button, a fresh start only (a resume after a reload or the ride-back flip isn't a new ride). Ride together
+  // = each rider who starts or joins a ride (ride.js). Shows as event rows on cnx-enduro.goatcounter.com.
+  const countUse = (kind, id) => { if (liveSite) try { const t = tracks.find(x => x.id === id);
+    window.goatcounter.count({ path: kind + ": " + (t ? t.name : id), title: "Track " + id, event: true }); } catch (e) {} };
   // The total at the very end of the footer, kept quiet: tiny grey text that appears only once the total reaches 100
   // (Chu 11/24: no tiny numbers). GoatCounter refreshes the total every few hours.
   // Two sources (Chu 12/12: no count on his iPhone, whose browser blocks counters): the site's own copy,
@@ -1250,7 +1258,7 @@
     $("detail").hidden = false;
     $("back").onclick = () => go(sectionHash(t.category));
     tnShow(t, tnFresh(tnCache(t.id))); tnLoad(t.id).then(l => tnShow(t, l));  // 📝 riders' reports
-    if ($("navGo")) $("navGo").onclick = () => startNav(t);
+    if ($("navGo")) $("navGo").onclick = () => { if (!nav) countUse("Navigate", t.id); startNav(t); };
     if ($("rideGo")) $("rideGo").onclick = () => ride && ride.open();
     if ($("sendForm")) setupSendForm(t);
     document.querySelectorAll(".poirow").forEach(b => b.onclick = () => {  // a stop in the list → show it on the map
@@ -1504,7 +1512,7 @@
   // 👥 Ride together (ride.js): needs the track page's map, Navigate and the km-along helper.
   const kmCache = {};
   const ride = CNX_BETA && window.CNX_FIREBASE && typeof setupRide === "function" ? setupRide({
-    map, current: () => current, navOn: () => !!nav, startNav: () => { if (current) startNav(current); }, beep, unlockSound, say: sayVoice,
+    map, current: () => current, navOn: () => !!nav, startNav: () => { if (current) startNav(current); }, count: id => countUse("Ride together", id), beep, unlockSound, say: sayVoice,
     kmAt: (t, ll) => (kmCache[t.id] || (kmCache[t.id] = kmAlong(t)))(nearestOnLine(t.line, ll)),
     loadQr, siteUrl: () => site.siteUrl || location.origin + location.pathname,
   }) : null;

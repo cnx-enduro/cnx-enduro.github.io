@@ -21,7 +21,7 @@
 const RIDE = { SEND_MS: 10000, STALE_MS: 120000, SPREAD_M: 2000, SPREAD_OK_M: 1500, HOURS: 8, FB: "13.2.0" };
 const RIDE_COLORS = ["#f5a524", "#22c55e", "#ec4899", "#06b6d4", "#ef4444", "#a855f7", "#eab308", "#14b8a6", "#f97316", "#84cc16"];
 
-function setupRide(h) {  // h: { map, current(), startNav(), navOn(), kmAt(t, [lat, lng]), loadQr(), siteUrl }
+function setupRide(h) {  // h: { map, current(), startNav(), navOn(), count(trackId), kmAt(t, [lat, lng]), loadQr(), siteUrl }
   const $ = id => document.getElementById(id);
   let fb = null, me = null, g = null;  // g = the group we're in: { code, track, leader, ends }
   let riders = {}, marks = {}, mode = "all", last = null, lastSent = 0, sendT = null, online = false, sosMine = false;  // online: until the server says so
@@ -120,6 +120,7 @@ function setupRide(h) {  // h: { map, current(), startNav(), navOn(), kmAt(t, [l
       }
       if (!code) throw new Error("no code");
       await enter({ code, track: t.id, leader: me, ends }, name, "lead");
+      if (h.count) h.count(t.id);  // 📊 one Ride together use (app.js countUse)
       showCode();
       saveMap(t);
     } catch (e) { say("Couldn't start. Check your signal and try again.", true); }
@@ -134,6 +135,7 @@ function setupRide(h) {  // h: { map, current(), startNav(), navOn(), kmAt(t, [l
       const m = s && s.val();
       if (!m || m.ends < Date.now()) return say("No ride with this code today. Check the numbers with your leader.", true);
       await enter({ code, track: m.track, leader: m.leader, ends: m.ends }, name, m.leader === me ? "lead" : "");
+      if (h.count) h.count(m.track);  // 📊 one Ride together use (app.js countUse)
       close();
       if (h.current()?.id !== m.track) { location.hash = "#" + m.track; await new Promise(r => setTimeout(r, 400)); }
       if (!h.navOn()) h.startNav();
