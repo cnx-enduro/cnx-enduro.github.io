@@ -1086,7 +1086,7 @@
       } catch (e) { q(".nr-send").disabled = false; msg.className = "nr-msg warn"; return (msg.textContent = "Couldn't read that photo. Try another one."); }
       const r = await queueReport(payload);
       if (r === "fail") { q(".nr-send").disabled = false; msg.className = "nr-msg warn"; return (msg.textContent = "Couldn't send. Try again where there's signal."); }
-      close(); cnxToast(r === "sent" ? "✓ Report sent. Thank you!" : "📤 Saved on your phone<small>It sends by itself when there's signal.</small>", 4000);
+      close(); cnxToast(r === "sent" ? "✓ Report sent. Thank you!" : "📤 Saved<small>Sends when there's signal.</small>", 4000);
     };
   }
   // keep it in the phone, then send; "sent" | "saved" (sends later by itself) | "fail"
@@ -1353,8 +1353,8 @@
     const gpx = f.get("gpx"), photo = f.get("photo");
     const hasGpx = gpx && gpx.size;
     status.style.color = "var(--warn)";
-    if (!spot && !hasGpx) { status.textContent = "Please mark the spot on the map or add your GPX recording."; return; }
-    if (hasGpx && gpx.size > 10 * 1024 * 1024) { status.textContent = "That GPX is over 10 MB. Please trim it or send a shorter recording."; return; }
+    if (!spot && !hasGpx) { status.textContent = "Mark the spot on the map, or add your GPX."; return; }
+    if (hasGpx && gpx.size > 10 * 1024 * 1024) { status.textContent = "GPX over 10 MB. Send a shorter one."; return; }
     btn.disabled = true;
     status.style.color = "";
     status.textContent = "Sending…";
@@ -1376,20 +1376,20 @@
       status.style.color = color; status.textContent = msg;
       const v = navState(); if (v && v.paused && !nav) setTimeout(resumeNav, 2000);  // reporting from Navigate: back riding
     };
-    if (navigator.onLine === false && kept) { done("📤 Saved on your phone. It sends by itself when there's signal.", "var(--ok)"); savedNote(); outboxBadge(); return; }
+    if (navigator.onLine === false && kept) { done("📤 Saved. Sends when there's signal.", "var(--ok)"); savedNote(); outboxBadge(); return; }
     const sending = postReport(payload).then(async () => { await outbox.del(payload.rid).catch(() => {}); return "sent"; }, () => "fail");
     const first = await Promise.race([sending, new Promise(r => setTimeout(r, 3000, "slow"))]);
-    if (first === "sent") { done("Sent. Thank you! We'll take a look.", "var(--ok)"); outboxBadge(); return; }
+    if (first === "sent") { done("Sent. Thanks!", "var(--ok)"); outboxBadge(); return; }
     if (!kept) {  // this phone can't keep it: the old way, say it failed
       const r = first === "slow" ? await sending : first;
-      if (r === "sent") return done("Sent. Thank you! We'll take a look.", "var(--ok)");
+      if (r === "sent") return done("Sent. Thanks!", "var(--ok)");
       btn.disabled = false; status.style.color = "var(--warn)"; status.textContent = "Couldn't send. Please try again where there's signal.";
       return;
     }
-    done("📤 Saved on your phone. It sends by itself when there's signal.", "var(--ok)"); savedNote(); outboxBadge();
+    done("📤 Saved. Sends when there's signal.", "var(--ok)"); savedNote(); outboxBadge();
     sending.then(r => { if (r === "sent") { cnxToast("✓ Report sent", 3000); outboxBadge(); } });
   }
-  const savedNote = () => cnxToast("📤 Saved on your phone<small>No signal. It sends by itself when there's signal.</small>", 4000);
+  const savedNote = () => cnxToast("📤 Saved<small>No signal. Sends when there's signal.</small>", 4000);
   async function postReport(payload) {
     // automatic device tests (?cnxtest): always marked test, so the server sends them to the setup inbox, never to the
     // reviewer (Chu 11/28: a test run's reports reached the real inbox when the offline worker bypassed the test's fake server)

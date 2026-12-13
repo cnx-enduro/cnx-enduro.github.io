@@ -68,7 +68,7 @@ function setupRide(h) {  // h: { map, current(), startNav(), navOn(), kmAt(t, [l
   const close = () => { sheet.hidden = true; box.innerHTML = ""; };
   const nameField = () => `<label class="rs-l">Your name on the map</label>
     <input class="rs-name" maxlength="16" autocomplete="nickname" placeholder="e.g. Ben" value="${esc(myName.get())}">`;
-  const tip = `<p class="rs-tip">No phone mount? Tap 👥 at the top → 👖 Pocket screen, then put the phone in your pocket. Bring a power bank: the screen stays on.</p>`;
+  const tip = `<p class="rs-tip">No phone mount? 👥 → 👖 Pocket screen, phone in pocket. Bring a power bank: the screen stays on.</p>`;
   const say = (msg, bad) => { const p = box.querySelector(".rs-msg"); if (p) { p.textContent = msg; p.classList.toggle("bad", !!bad); } };
   const readName = () => {
     const v = (box.querySelector(".rs-name").value || "").trim().slice(0, 16);

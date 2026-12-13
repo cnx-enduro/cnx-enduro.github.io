@@ -424,7 +424,7 @@ function addRainLock(map) {
     if (!on) document.body.classList.remove("pocket");
     cover.hidden = !on;
     btn.classList.toggle("on", on);
-    const t = on ? "Screen locked. Drag to unlock: the tab on the left, to the middle of the screen" : "Lock the screen (rain)";
+    const t = on ? "Locked. Drag the left tab to the middle." : "Lock the screen (rain)";
     btn.title = t; btn.setAttribute("aria-label", t); btn.setAttribute("aria-pressed", String(on));
     if (on) {
       holdScreen();
