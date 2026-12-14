@@ -362,3 +362,5 @@ html:root.paper:not(.night) #profile .pl2 { display: inline; fill: #5fae3e; }
 html:root.paper:not(.night) #profile .pl3 { display: inline; fill: #3f8a2e; }
 html:root.paper:not(.night) #profile .pline { stroke: #2f7a26; stroke-width: 1.5; }
 html:root.paper:not(.night) #profile svg line[stroke="var(--line)"] { stroke: #e2d3a4; }
+/* the dotted way back to the route: light on the Night map (the one Night rule in this file) */
+html.night path.navbackway { stroke: #f3ead0; } html.night path.navbackbead { stroke: #1b1916; }

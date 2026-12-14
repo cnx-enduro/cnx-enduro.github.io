@@ -130,6 +130,12 @@ function startNavigate(o) {
   const aLine = L.polyline(sm, { color: "#1a73ff", weight: 8, opacity: 1, interactive: false, lineJoin: "round" }).addTo(g);
   const chev = L.featureGroup().addTo(g);
   const stray = L.polyline([], { color: "#ff2d2d", weight: 4, opacity: 1, dashArray: "1 9", lineCap: "round", interactive: false }).addTo(g);
+  // off the track (or riding to it): a dotted line from you straight to the nearest point of the route (gpt_F1_offtrack)
+  // cream beads with a dark rim on a thin dark line, as in the mockup
+  const bw = [L.polyline([], { color: "#133d24", weight: 2.5, opacity: 0.9, interactive: false, className: "navbackway" }),
+    L.polyline([], { color: "#133d24", weight: 13, opacity: 1, dashArray: "0 18", lineCap: "round", interactive: false, className: "navbackway" }),
+    L.polyline([], { color: "#fbf3d6", weight: 8, opacity: 1, dashArray: "0 18", lineCap: "round", interactive: false, className: "navbackbead" })].map(l => l.addTo(g));
+  const backWay = { setLatLngs: ll => bw.forEach(l => l.setLatLngs(ll)) };
   // ---- side trails at every split (Chu 12/8): the other dirt tracks and paths near the track, as bold dots UNDER the
   // blue line, so a 2- or 3-way split shows the ways that are not ours. From the offline map (tools/sidetrails.py);
   // the file is kept by the background helper and by 💾, so it shows with no signal too. Night: light dots, dark edge.
@@ -248,7 +254,8 @@ function startNavigate(o) {
       offBox.innerHTML = (nav.off ? `<span class="no-lbl">⚠ OFF TRACK</span>` : "") +
         `<span class="no-go">${ARROW(left)}<span><b>${dist(n.dist)}</b><small>${nav.off ? "back to the track" : "to the track"}</small></span></span>`;
       offBox.className = "navoff " + (left ? "left" : "right"); offBox.hidden = false;  // on the track's side (Chu 11/27): left under the time box, right under ☰
-    } else offBox.hidden = true;
+      backWay.setLatLngs([ll, [n.lat, n.lon]]);
+    } else { offBox.hidden = true; backWay.setLatLngs([]); }
     glow.hidden = !nav.off;
     // progress + arrival time + sun
     const pct = Math.max(0, Math.min(100, Math.round(nav.km / t.km * 100)));
