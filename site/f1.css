@@ -354,3 +354,11 @@ html:root.paper:not(.night) .ef-mini svg { padding: 10px; box-sizing: border-box
 html:root.paper:not(.night) .ef-card b { font-size: 21px !important; font-weight: 900; color: var(--f1-ink); }
 html:root.paper:not(.night) .ef-card small { color: var(--f1-ink) !important; font-weight: 800; font-size: 15px !important; }
 html:root.paper:not(.night) .recbox.ef .ef-steps span.done b { font-family: system-ui, sans-serif !important; }  /* the ✓ isn't in the rounded font */
+
+/* ===== F1: height profile as paper hills (gpt_F1_track): three green layers, no line ===== */
+#profile .pl2, #profile .pl3 { display: none; }
+html:root.paper:not(.night) #profile .pl1 { fill: #8fd05a; fill-opacity: 1; }
+html:root.paper:not(.night) #profile .pl2 { display: inline; fill: #5fae3e; }
+html:root.paper:not(.night) #profile .pl3 { display: inline; fill: #3f8a2e; }
+html:root.paper:not(.night) #profile .pline { stroke: #2f7a26; stroke-width: 1.5; }
+html:root.paper:not(.night) #profile svg line[stroke="var(--line)"] { stroke: #e2d3a4; }

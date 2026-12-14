@@ -1466,14 +1466,21 @@
     const x = km => (km / maxKm) * W;
     const y = e => padT + (1 - (e - lo) / (hi - lo)) * (H - padT - padB);
     const pts = p.map(q => `${x(q[0]).toFixed(1)},${y(q[1]).toFixed(1)}`).join(" ");
+    // paper look: two lower paper layers under the profile, smoothed and pressed toward the base (gpt_F1_track; CSS shows them)
+    const base = H - padB, layer = (f, w) => p.map((q, j) => {
+      let s = 0, n = 0; for (let k = Math.max(0, j - w); k <= Math.min(p.length - 1, j + w); k++) { s += p[k][1]; n++; }
+      return `${x(q[0]).toFixed(1)},${(base - (base - y(s / n)) * f).toFixed(1)}`; }).join(" ");
+    const sm = Math.max(1, Math.round(p.length / 120));
     const ticks = [];
     const step = maxKm > 80 ? 20 : maxKm > 30 ? 10 : 5;
     for (let k = step; k < maxKm; k += step) ticks.push(k);
     box.innerHTML = `
       <svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-label="Elevation profile">
         ${yTicks.map(v => `<line x1="0" x2="${W}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)" stroke-width="1" vector-effect="non-scaling-stroke"/>`).join("")}
-        <polygon points="0,${H - padB} ${pts} ${W},${H - padB}" fill="${t.color}" fill-opacity="0.22"/>
-        <polyline points="${pts}" fill="none" stroke="${t.color}" stroke-width="2" vector-effect="non-scaling-stroke"/>
+        <polygon class="pl1" points="0,${H - padB} ${pts} ${W},${H - padB}" fill="${t.color}" fill-opacity="0.22"/>
+        <polygon class="pl2" points="0,${base} ${layer(0.68, sm * 2)} ${W},${base}"/>
+        <polygon class="pl3" points="0,${base} ${layer(0.36, sm * 4)} ${W},${base}"/>
+        <polyline class="pline" points="${pts}" fill="none" stroke="${t.color}" stroke-width="2" vector-effect="non-scaling-stroke"/>
         ${ticks.map(k => `<line x1="${x(k)}" x2="${x(k)}" y1="${H - padB}" y2="${H - padB + 4}" stroke="var(--muted)" vector-effect="non-scaling-stroke"/>`).join("")}
         <line id="cursor" y1="0" y2="${H - padB}" stroke="var(--text)" stroke-width="1" vector-effect="non-scaling-stroke" visibility="hidden"/>
       </svg>
