@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
 <title>Paper hills map (test)</title>
+<link rel="icon" href="data:,">
 <link rel="stylesheet" href="vendor/leaflet.min.css">
 <style>
   @font-face { font-family: "Nunito F1"; src: url("fonts/nunito-800.woff2") format("woff2"); font-weight: 800; }
@@ -29,19 +30,13 @@
 <div id="map"></div>
 <div class="bar"><b>Map test</b><select id="pick"></select></div>
 <script src="vendor/leaflet.min.js"></script>
-<script src="vendor/protomaps-leaflet.js"></script>
-<script src="f1map.js"></script>
+<script src="common.js"></script>
 <script>
 (async () => {
-  // Outside the saved strip there's no map piece: read a missing piece as an empty one (same as the real map does).
-  const P = window.protomapsL, get = P.ZxySource.prototype.get;
-  P.ZxySource.prototype.get = async function (c, s) { try { return await get.call(this, c, s); } catch (e) { if (e && e.name === "AbortError") throw e; return new Map(); } };
-
   const q = new URLSearchParams(location.search);
   const map = L.map("map", { zoomControl: false, attributionControl: true }).setView([18.9, 98.9], 13);
   L.control.zoom({ position: "bottomright" }).addTo(map);
-  const hills = new F1Map.PaperHills(), roads = F1Map.paperRoads(P);
-  const paper = L.layerGroup([hills, roads]).addTo(map);
+  const paper = cnxPaperMap().addTo(map);  // the same map Navigate uses (common.js + f1map.js)
   const osm = L.tileLayer("https://tile.openstreetmap.de/{z}/{x}/{y}.png", { maxZoom: 19, maxNativeZoom: 18,
     attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors' });
   L.control.layers({ "Paper hills (test)": paper, "Today's map": osm }, null, { position: "topright" }).addTo(map);

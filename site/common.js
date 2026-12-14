@@ -57,6 +57,8 @@ function baseMap(el, opts = {}) {
     });
   const layersCtl = opts.layersControl !== false ? L.control.layers(bases, null, { position: "topright" }).addTo(map) : null;
   map.cnxLayersCtl = layersCtl;  // Navigate shows the map types inside ☰ instead (app.js, Chu 11/27)
+  map.cnxPaper = cnxPaperMap();  // 🗺 Paper hills: Navigate's map (nav.js); the others stay in the menu
+  if (layersCtl) layersCtl.addBaseLayer(map.cnxPaper, "Paper hills");
   L.control.scale({ imperial: false }).addTo(map);
   if (opts.locate !== false) addLocate(map, opts.whereText, turns ? opts.routeBearing : null);
   if (opts.locate !== false) addRainLock(map);
@@ -514,14 +516,72 @@ function addRainLock(map) {
 // menu as "Saved map (offline)". It's a simpler map: roads, villages, rivers, green forest, and dirt tracks and
 // paths as brown dashed lines like on the OSM map.
 const OFFLINE_TILES = "cnx-offline-v1", OFFLINE_SHELL = "cnx-shell-v1";
+// Which map pieces exist (site/offline/tracks.json): "tiles" = the saved map's pieces, "elev" = hill heights for the
+// paper-hills map. A piece outside these isn't asked for at all (it doesn't exist: no "not found" errors).
+let cnxOffIdx = null;
+function cnxOfflineIndex() {
+  const saved = () => caches.open(OFFLINE_SHELL).then(c => c.match("offline/tracks.json")).then(r => { if (!r) throw 0; return r.json(); });
+  return cnxOffIdx || (cnxOffIdx = fetch("offline/tracks.json", { cache: "no-cache" }).then(r => r.json()).catch(saved).then(idx => {
+    const tiles = new Set(), elev = new Set();
+    Object.values(idx.tracks).forEach(t => { t.tiles.forEach(k => tiles.add(k)); (t.elev || []).forEach(k => elev.add(k)); });
+    return { idx, tiles, elev };
+  }).catch(() => { cnxOffIdx = null; return null; }));
+}
+// The map drawing library (loaded only when a saved or paper map is first shown), set up to read saved pieces.
+let cnxPM = null;
+function cnxLoadPM() {
+  return cnxPM || (cnxPM = new Promise((ok, bad) => {
+    if (window.protomapsL) return ok();
+    const sc = document.createElement("script"); sc.src = "vendor/protomaps-leaflet.js"; sc.onload = ok;
+    sc.onerror = () => { cnxPM = null; bad(); }; document.head.appendChild(sc);
+  }).then(() => {
+    const P = window.protomapsL;
+    if (P.ZxySource.prototype.__cnxSafe) return;
+    // A piece that can't be read (no signal, not saved) is drawn as an empty piece.
+    const get = P.ZxySource.prototype.get;
+    P.ZxySource.prototype.get = async function (c, size) {
+      try { return await get.call(this, c, size); } catch (e) { if (e && e.name === "AbortError") throw e; return new Map(); }
+    };
+    P.ZxySource.prototype.__cnxSafe = true;
+    // Saved pieces are read straight from the phone's store, so the map works with no signal even when the
+    // background helper (sw.js) isn't running yet (first visit, or a phone that stopped it).
+    const f0 = window.fetch.bind(window);
+    window.fetch = async (u, opt) => {
+      const url = typeof u === "string" ? u : (u && u.url) || "";
+      const m = url.match(/offline\/(tiles|elev)\/(\d+\/\d+\/\d+)\./);
+      if (m) {
+        const ix = await cnxOfflineIndex();
+        if (ix && !ix[m[1]].has(m[2])) return new Response(new ArrayBuffer(0));  // outside the saved strip: an empty piece
+        try { const hit = await (await caches.open(OFFLINE_TILES)).match(new URL(url, location.href).href); if (hit) return hit; } catch (e) {}
+      }
+      return f0(u, opt);
+    };
+  }));
+}
+// 🗺 Paper hills (F1 look, Chu 12/14): real hill heights as stacked green paper, cream roads and name chips (f1map.js).
+// The map while navigating (nav.js); in the map menu for everyone else. Works with no signal for a saved track.
+function cnxPaperMap() {
+  const g = L.layerGroup();
+  let on = null;  // the map it's on: .cnx-paper drops the colour tint the street maps get (f1.css)
+  g.on("remove", () => { if (on) on.getContainer().classList.remove("cnx-paper"); on = null; });
+  g.on("add", async () => {
+    on = g._map; on.getContainer().classList.add("cnx-paper");
+    try {
+      await cnxLoadPM();
+      if (!window.F1Map) await new Promise((ok, bad) => {
+        const sc = document.createElement("script"); sc.src = "f1map.js"; sc.onload = ok; sc.onerror = bad; document.head.appendChild(sc);
+      });
+      if (!g.cnxParts) g.cnxParts = [new F1Map.PaperHills(), F1Map.paperRoads(window.protomapsL)];
+      if (g._map) g.cnxParts.forEach(l => { if (!g.hasLayer(l)) g.addLayer(l); });
+    } catch (e) {}
+  });
+  return g;
+}
 function addOffline(map, o) {
   if (!("caches" in window)) return;
-  let index = null, lib = null, pm = null, auto = false, before = null, busy = false, btn = null, sign = null, signT = null;
+  let index = null, pm = null, auto = false, before = null, busy = false, btn = null, sign = null, signT = null;
   const getIndex = async () => index || (index = await (await fetch("offline/tracks.json", { cache: "no-cache" })).json());
-  const loadLib = () => lib || (lib = new Promise((ok, bad) => {
-    if (window.protomapsL) return ok();
-    const sc = document.createElement("script"); sc.src = "vendor/protomaps-leaflet.js"; sc.onload = ok; sc.onerror = bad; document.head.appendChild(sc);
-  }));
+  const loadLib = cnxLoadPM;
   // The map layer itself, made the first time it's needed (the drawing library loads only then).
   const group = L.layerGroup();
   group.on("add", async () => {
@@ -529,25 +589,6 @@ function addOffline(map, o) {
       await loadLib();
       if (!pm) {
         const P = window.protomapsL, brown = "#8a4b14";
-        // Outside the saved strip there's no map piece: the server answers "not found" (a web page), which the
-        // reader would try to read as map data. Treat any piece that can't be read as an empty piece.
-        if (!P.ZxySource.prototype.__cnxSafe) {
-          const get = P.ZxySource.prototype.get;
-          P.ZxySource.prototype.get = async function (c, size) {
-            try { return await get.call(this, c, size); } catch (e) { if (e && e.name === "AbortError") throw e; return new Map(); }
-          };
-          P.ZxySource.prototype.__cnxSafe = true;
-          // Saved pieces are read straight from the phone's store, so the map works with no signal even when the
-          // background helper (sw.js) isn't running yet (first visit, or a phone that stopped it).
-          const f0 = window.fetch.bind(window);
-          window.fetch = async (u, opt) => {
-            const url = typeof u === "string" ? u : (u && u.url) || "";
-            if (url.includes("offline/tiles/")) {
-              try { const hit = await (await caches.open(OFFLINE_TILES)).match(new URL(url, location.href).href); if (hit) return hit; } catch (e) {}
-            }
-            return f0(u, opt);
-          };
-        }
         pm = P.leafletLayer({ url: "offline/tiles/{z}/{x}/{y}.mvt", flavor: "light", lang: "en", maxDataZoom: 15, maxZoom: 19,
           attribution: '<a href="https://protomaps.com">Protomaps</a> &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors' });
         const line = (w, dash, test) => ({ dataLayer: "roads", filter: (z, f) => f.props.kind === "path" && test(f.props.kind_detail),
@@ -566,7 +607,7 @@ function addOffline(map, o) {
   if (o.layersCtl) o.layersCtl.addBaseLayer(group, "Saved map (offline)");
   const baseOn = () => Object.values(o.bases).find(b => map.hasLayer(b));
   const toSaved = why => {
-    if (map.hasLayer(group)) return;
+    if (map.hasLayer(group) || (map.cnxPaper && map.hasLayer(map.cnxPaper))) return;  // the paper map works with no signal itself
     before = baseOn() || before; auto = true;
     Object.values(o.bases).forEach(b => map.removeLayer(b));
     map.addLayer(group);
@@ -647,7 +688,8 @@ function addOffline(map, o) {
   const shellUrls = t => {
     const u = ["./", "data/tracks.json", "offline/tracks.json", "areas/doi-suthep-pui.geojson", "vendor/protomaps-leaflet.js",
       "vendor/images/layers.png", "vendor/images/layers-2x.png", `gpx/${t.file}`, ...(t.side ? [`offline/side/${t.id}.json`] : []),
-      ...CNX_VOICE_KEYS.map(k => `audio/voice/${k}.mp3`), "audio/awake.mp4"];  // 🗣 voice works with no signal
+      ...CNX_VOICE_KEYS.map(k => `audio/voice/${k}.mp3`), "audio/awake.mp4",  // 🗣 voice works with no signal
+      "f1map.js", ...[1, 2, 3, 4, 5].map(i => `img/f1/map/tex${i}.webp`)];  // 🗺 the paper-hills map
     document.querySelectorAll("script[src], link[rel=stylesheet][href]").forEach(e => u.push(e.getAttribute("src") || e.getAttribute("href")));
     return [...new Set(u)].filter(x => !/^https?:/.test(x));
   };
@@ -661,7 +703,8 @@ function addOffline(map, o) {
       const idx = await getIndex(), list = (idx.tracks[t.id] || {}).tiles || [];
       if (!list.length) throw new Error("no map for this track");
       const shell = await caches.open(OFFLINE_SHELL), tiles = await caches.open(OFFLINE_TILES);
-      const jobs = [...shellUrls(t).map(u => [shell, u]), ...list.map(k => [tiles, `offline/tiles/${k}.mvt`])];
+      const jobs = [...shellUrls(t).map(u => [shell, u]), ...list.map(k => [tiles, `offline/tiles/${k}.mvt`]),
+        ...(idx.tracks[t.id].elev || []).map(k => [tiles, `offline/elev/${k}.webp`])];  // hill heights for the paper-hills map
       let done = 0, next = 0;
       const worker = async () => {
         while (next < jobs.length) {
@@ -692,6 +735,9 @@ function addOffline(map, o) {
       const keep = new Set();
       for (const id of Object.keys(idx.tracks)) if (id !== t.id && (await tiles.match(marker(id)))) idx.tracks[id].tiles.forEach(k => keep.add(k));
       await Promise.all((idx.tracks[t.id] || { tiles: [] }).tiles.filter(k => !keep.has(k)).map(k => tiles.delete(`offline/tiles/${k}.mvt`)));
+      const keepE = new Set();
+      for (const id of Object.keys(idx.tracks)) if (id !== t.id && (await tiles.match(marker(id)))) (idx.tracks[id].elev || []).forEach(k => keepE.add(k));
+      await Promise.all(((idx.tracks[t.id] || {}).elev || []).filter(k => !keepE.has(k)).map(k => tiles.delete(`offline/elev/${k}.webp`)));
     }
     await refresh(); say("Removed from the phone", 3000);
   };

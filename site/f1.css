@@ -68,6 +68,8 @@ html:root.paper:not(.night) #topLinks a[href="rules/"] { color: var(--f1-ink); }
 
 /* ---------- map: Latin place names (German OSM style, see common.js) with a soft green paper tint ---------- */
 html:root.paper:not(.night) .leaflet-tile-pane { filter: sepia(.25) hue-rotate(50deg) saturate(1.35) brightness(1.02) contrast(1.03) !important; }
+/* the paper-hills map has its own colours: no tint */
+html:root.paper:not(.night) .leaflet-container.cnx-paper .leaflet-tile-pane { filter: none !important; }
 html:root.paper:not(.night) .leaflet-container, html:root.paper:not(.night) #map { background: #e3f0dc; }
 /* cream strip under the map: scale bar on the left; the no-ride warning and the credit on the right (not while navigating) */
 html:root.paper:not(.night) body:not(.navmode) #map .leaflet-control-container::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 40px;

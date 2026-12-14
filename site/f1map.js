@@ -21,23 +21,31 @@
   })));
 
   // ---- elevation tiles, decoded once ----
+  // A track's heights are saved with its offline map (site/offline/elev, tools/offline-tiles/elev.py): read those first
+  // (with no signal they come from the phone), anything else straight from AWS. A failed piece is tried again later.
   const cache = new Map();
+  const decode = url => fetch(url).then(r => { if (!r.ok) throw 0; return r.blob(); })
+    .then(b => { if (!b.size) throw 0; return createImageBitmap(b, { premultiplyAlpha: "none", colorSpaceConversion: "none" }); })
+    .then(bm => {
+      const c = document.createElement("canvas"); c.width = c.height = 256;
+      const g = c.getContext("2d", { willReadFrequently: true }); g.drawImage(bm, 0, 0);
+      const d = g.getImageData(0, 0, 256, 256).data, e = new Float32Array(65536);
+      for (let i = 0; i < 65536; i++) e[i] = d[i * 4] * 256 + d[i * 4 + 1] + d[i * 4 + 2] / 256 - 32768;
+      return e;
+    });
   const elevTile = (z, x, y) => {
     const n = 2 ** z; x = ((x % n) + n) % n;
     const k = `${z}/${x}/${y}`;
-    if (!cache.has(k)) cache.set(k, fetch(ELEV.replace("{z}", z).replace("{x}", x).replace("{y}", y))
-      .then(r => { if (!r.ok) throw 0; return r.blob(); }).then(createImageBitmap).then(bm => {
-        const c = document.createElement("canvas"); c.width = c.height = 256;
-        const g = c.getContext("2d"); g.drawImage(bm, 0, 0);
-        const d = g.getImageData(0, 0, 256, 256).data, e = new Float32Array(65536);
-        for (let i = 0; i < 65536; i++) e[i] = d[i * 4] * 256 + d[i * 4 + 1] + d[i * 4 + 2] / 256 - 32768;
-        return e;
-      }).catch(() => new Float32Array(65536)));
+    if (!cache.has(k)) cache.set(k, (async () => {
+      const ix = window.cnxOfflineIndex ? await window.cnxOfflineIndex() : null;
+      if (ix && ix.elev.has(k)) try { return await decode(`offline/elev/${k}.webp`); } catch (e) {}
+      return await decode(ELEV.replace("{z}", z).replace("{x}", x).replace("{y}", y));
+    })().catch(() => { setTimeout(() => cache.delete(k), 30000); return new Float32Array(65536); }));
     return cache.get(k);
   };
 
   // height step between paper layers, by zoom: ~8-12 layers across a phone screen in the hills
-  const stepFor = z => z >= 16 ? 15 : z >= 15 ? 20 : z >= 14 ? 40 : z >= 13 ? 75 : z >= 12 ? 120 : z >= 11 ? 180 : z >= 10 ? 250 : 350;
+  const stepFor = z => z >= 17 ? 10 : z >= 16 ? 15 : z >= 15 ? 20 : z >= 14 ? 40 : z >= 13 ? 75 : z >= 12 ? 120 : z >= 11 ? 180 : z >= 10 ? 250 : 350;
   // shade order: valley → top, then back down, so neighbouring layers always differ (the mockup's stripes)
   const SHADE = [0, 1, 2, 3, 4, 3, 2, 1];
 
@@ -115,7 +123,7 @@
     ];
     // village / town names in cream rounded chips
     const font = (z, f) => `800 ${f.props.kind === "locality" && f.props.population > 50000 ? 14 : 12}px "Nunito F1", ui-rounded, sans-serif`;
-    const text = new P.CenteredTextSymbolizer({ labelProps: ["name:en", "name"], font, fill: PAL.chipText });
+    const text = new P.CenteredTextSymbolizer({ labelProps: ["name:en", "name"], font, fill: PAL.chipText, maxLineChars: 40 });
     const chip = {
       place(layout, geom, feature) {
         const r = text.place(layout, geom, feature);

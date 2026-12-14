@@ -1,6 +1,7 @@
 // Offline map pieces for every track, cut from a Protomaps world map build (OpenStreetMap data, ODbL).
 // Run on a computer (not in CI) after a track is added or changed:
 //   cd tools/offline-tiles && npm install && node cut.mjs
+// Then run tools/offline-tiles/elev.py (hill heights for the paper-hills map; it adds to tracks.json).
 // Reads docs/data/tracks.json (run build.py first), writes:
 //   site/offline/tiles/{z}/{x}/{y}.mvt   one file per map piece (vector tile, not zipped), shared by tracks
 //   site/offline/tracks.json             which pieces each track needs + the total size

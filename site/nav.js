@@ -345,6 +345,24 @@ function startNavigate(o) {
 
   // ---- go ----
   document.body.classList.add("navmode");
+  // 🗺 Paper hills while navigating (F1 look, Chu 12/14); the map from before comes back when Navigate stops.
+  // Not in the Night look (its dark map stays); Night coming on mid-ride swaps back too. Picking a map in ☰ wins.
+  const root = document.documentElement;
+  let mapBefore = null;
+  const baseOn = () => ((map.cnxLayersCtl && map.cnxLayersCtl._layers) || []).filter(l => !l.overlay && map.hasLayer(l.layer)).map(l => l.layer);
+  const paperBack = () => {
+    if (mapBefore && map.hasLayer(map.cnxPaper)) { map.removeLayer(map.cnxPaper); mapBefore.forEach(l => map.addLayer(l)); }
+    mapBefore = null;
+  };
+  if (map.cnxPaper && !map.hasLayer(map.cnxPaper) && root.classList.contains("paper") && !root.classList.contains("night")) {
+    mapBefore = baseOn();
+    mapBefore.forEach(l => map.removeLayer(l));
+    map.addLayer(map.cnxPaper);
+  }
+  const paperPicked = e => { if (e.layer !== map.cnxPaper) mapBefore = null; };  // the rider chose a map: keep it after
+  const paperNight = () => { if (root.classList.contains("night")) paperBack(); };
+  map.on("baselayerchange", paperPicked);
+  addEventListener("cnxnight", paperNight);
   map.cnxLead = 0.29;  // your dot 79% down the screen: more of the way ahead (Chu 11/21)
   loc.on(); loc.routeUp();
   // Offline map: saved by itself, no question (Chu 11/21). "✓ Offline map saved" for 3 s; a failure stays up
@@ -367,6 +385,7 @@ function startNavigate(o) {
     clearTimeout(smallT); clearTimeout(toastT); clearInterval(mapRetry);
     if (keep) saveState(); else try { localStorage.removeItem("cnx-nav"); } catch (e) {}
     g.remove(); sideOff(); removeEventListener("cnxnight", sideLook); map.off("zoomend", sideZoom); if (pin) pin.remove(); ui.remove();
+    map.off("baselayerchange", paperPicked); removeEventListener("cnxnight", paperNight); paperBack();
     document.body.classList.remove("navmode"); map.cnxLead = 0;
     if (fromButton && o.onExit) o.onExit();
   }
