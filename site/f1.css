@@ -312,3 +312,45 @@ html:root.paper:not(.night) .qrbox #qrSend { background: #fffdf6 !important; col
   font-family: "Nunito F1", system-ui, sans-serif; font-weight: 800; }
 html:root.paper:not(.night) .qrbox #qrClose { background: none !important; border: 0 !important; box-shadow: none !important; color: var(--f1-ink) !important; text-decoration: underline;
   font-family: "Nunito F1", system-ui, sans-serif; font-weight: 800; }
+
+/* ===== F1: after a ride (Save · Track · Home: gpt_F1_aftersave / review / tellhome) ===== */
+html:root.paper:not(.night) .recbox.ef { background: var(--f1-grain), #fbf3d6 !important; color: var(--f1-ink) !important; border-radius: 26px 26px 0 0 !important; text-align: center;
+  box-shadow: 0 -6px 24px rgba(19,61,36,.25) !important; padding: 20px 18px 24px !important; }
+html:root.paper:not(.night) .recbox.ef, html:root.paper:not(.night) .recbox.ef :is(h3, button, label, small, p, b, span, input, textarea) { font-family: "Nunito F1", ui-rounded, system-ui, sans-serif !important; }
+/* steps: round badges joined by a line */
+html:root.paper:not(.night) .ef-steps { position: relative; gap: 0; margin: 0 4px 16px; }
+html:root.paper:not(.night) .ef-steps span { flex: 1; flex-direction: column; gap: 4px; border: 0 !important; padding: 0; position: relative; color: var(--f1-ink) !important; font-weight: 900; font-size: 16px; }
+html:root.paper:not(.night) .ef-steps span + span::before { content: ""; position: absolute; top: 22px; right: 50%; width: 100%; height: 8px; margin-top: -4px; background: #b9dcb0; z-index: 0; }
+html:root.paper:not(.night) .ef-steps span b { position: relative; z-index: 1; width: 44px !important; height: 44px !important; border: 0 !important; font-size: 22px !important; font-weight: 900; background: #b9dcb0 !important; color: var(--f1-ink) !important; }
+html:root.paper:not(.night) .ef-steps span.now b { background: #1f5f2e !important; color: #fffdf6 !important; box-shadow: 0 3px 0 #0f4a22; }
+html:root.paper:not(.night) .ef-steps span.done b { background: #b9dcb0 !important; color: var(--f1-ink) !important; }
+html:root.paper:not(.night) .ef-h { font-size: 30px !important; font-weight: 900; line-height: 1.1; color: var(--f1-ink) !important; }
+html:root.paper:not(.night) .ef-sub { color: var(--f1-ink) !important; font-weight: 800; margin: 6px 0 14px !important; }
+html:root.paper:not(.night) .recbox.ef .recstats { justify-content: center; gap: 8px; flex-wrap: wrap; }
+html:root.paper:not(.night) .recbox.ef .recstats span { background: #fffaf0; border-radius: 14px; padding: 8px 12px; font-weight: 900; box-shadow: 0 3px 0 #e2d3a4, 0 4px 10px rgba(19,61,36,.08); }
+html:root.paper:not(.night) .recbox.ef .recstats b { font-size: 18px; }
+html:root.paper:not(.night) .recbox.ef label { display: block; text-align: left; color: var(--f1-ink) !important; font-size: 16px !important; font-weight: 900; }
+html:root.paper:not(.night) .recbox.ef .recname { background: #fffdf6 !important; border: 2px solid #e2d3a4 !important; border-radius: 14px; height: 52px; }
+html:root.paper:not(.night) .recbox.ef .recname input { font-weight: 800; color: var(--f1-ink) !important; }
+html:root.paper:not(.night) .recbox .btn.ef-go { background: #1f5f2e !important; color: #fffdf6 !important; border: 0 !important; border-radius: 999px !important; height: 60px !important; font-size: 21px !important;
+  font-weight: 900; box-shadow: 0 4px 0 #0f4a22 !important; }
+html:root.paper:not(.night) .recbox .btn.ef-go:disabled { opacity: .5; }
+html:root.paper:not(.night) .ef-skip { text-decoration: none !important; font-size: 20px !important; font-weight: 900 !important; color: var(--f1-ink) !important; }
+html:root.paper:not(.night) .ef-small, html:root.paper:not(.night) .recbox.ef .rechint { color: var(--f1-ink) !important; font-weight: 800; }
+html:root.paper:not(.night) .recbox.ef .rechint { background: #fbf2a6; border-radius: 12px; padding: 8px 10px; text-align: left; }
+html:root.paper:not(.night) .ef-opts button { background: #fffaf0 !important; border: 0 !important; border-radius: 999px !important; min-height: 56px; font-weight: 900; color: var(--f1-ink) !important;
+  box-shadow: 0 3px 0 #e2d3a4, 0 4px 10px rgba(19,61,36,.08); }
+html:root.paper:not(.night) .ef-opts button.on { background: #fffaf0 !important; box-shadow: 0 0 0 3px #6fd35a, 0 3px 0 #e2d3a4 !important; }
+html:root.paper:not(.night) .ef-km { border: 2px solid #e2d3a4 !important; border-radius: 10px !important; background: #fffdf6 !important; color: var(--f1-ink) !important; }
+html:root.paper:not(.night) .ef-txt { border: 2px solid #e2d3a4 !important; border-radius: 14px !important; background: #fffdf6 !important; }
+html:root.paper:not(.night) .ef-foot { border-top: 2px dashed #e2d3a4 !important; }
+html:root.paper:not(.night) .ef-foot button { font-weight: 800; color: var(--f1-ink); } html:root.paper:not(.night) .ef-foot .recdel { color: #c62828 !important; }
+/* Home: the ride on a paper-hills card */
+html:root.paper:not(.night) .ef-card { flex-direction: column; gap: 10px; background: #fffaf0 !important; border: 0 !important; border-radius: 20px; padding: 12px 12px 14px;
+  box-shadow: 0 3px 0 #e2d3a4, 0 6px 14px rgba(19,61,36,.1); }
+html:root.paper:not(.night) .ef-mini { width: 100%; height: 150px; border-radius: 14px; background: url("img/f1/ride-card.webp") center / cover, #4f9a35; }
+html:root.paper:not(.night) .ef-mini path { stroke: #f39a1e !important; stroke-width: 4.5px; filter: drop-shadow(0 1px 0 #7a4a0a); }
+html:root.paper:not(.night) .ef-mini svg { padding: 10px; box-sizing: border-box; }
+html:root.paper:not(.night) .ef-card b { font-size: 21px !important; font-weight: 900; color: var(--f1-ink); }
+html:root.paper:not(.night) .ef-card small { color: var(--f1-ink) !important; font-weight: 800; font-size: 15px !important; }
+html:root.paper:not(.night) .recbox.ef .ef-steps span.done b { font-family: system-ui, sans-serif !important; }  /* the ✓ isn't in the rounded font */
