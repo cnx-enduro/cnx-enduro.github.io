@@ -48,6 +48,24 @@ header { padding: 12px 16px 10px; background: var(--card); border-bottom: 1px so
   .chip { background: #24211c; } .bar { background: #2e2a23; } .leaflet-tile-pane { filter: grayscale(.6) invert(.9) hue-rotate(180deg) brightness(.85); }
   .lostbox, .live.lost { background: #2a2213; color: #ebc97c; } .tag { background: #1b1916; } .btn { color: #16140f; border-color: #ffc92e; }
 }
+
+/* F1 Paper Hills look (Chu 12/14): mint paper, cream cards, dark-green rounded type, green buttons. Light only; dark mode keeps its colours. */
+@font-face { font-family: "Nunito F1"; src: url("../fonts/nunito-800.woff2") format("woff2"); font-weight: 600 900; font-display: swap; }
+@media (prefers-color-scheme: light) {
+  :root { --paper: #dff3df; --card: #fbf3d6; --ink: #133d24; --muted: #4c6b55; --line: #e2d3a4; --serif: "Nunito F1", ui-rounded, system-ui, sans-serif; }
+  html, body { font-family: "Nunito F1", ui-rounded, system-ui, sans-serif; font-weight: 800; }
+  header { background: #bef3d0; border: 0; box-shadow: 0 3px 0 rgba(19,61,36,.08); }
+  .ava { border: 0; background: #1f7a3a; color: #fffdf6; border-radius: 50%; }
+  .live { border: 0; border-radius: 999px; padding: 6px 12px; }
+  .live.ended { background: #fbf3d6; }
+  .card { border: 0; border-radius: 22px 22px 0 0; box-shadow: 0 -4px 16px rgba(19,61,36,.12); margin-top: -14px; position: relative; z-index: 500; }
+  .bar { background: #efe3bd; }
+  .chip { border: 0; background: #fffdf6; border-radius: 999px; padding: 4px 11px; box-shadow: 0 2px 0 #e2d3a4; }
+  .btn { border: 0; border-radius: 999px; background: #1f7a3a; color: #fffdf6; box-shadow: 0 4px 0 #0f4a22; min-height: 54px; font-size: 18px; }
+  .lostbox { border-radius: 16px; }
+  .tag { border: 0; border-radius: 999px; background: #fffdf6; box-shadow: 0 2px 4px rgba(19,61,36,.25); }
+  .leaflet-tile-pane { filter: saturate(1.1) hue-rotate(-8deg) brightness(1.02); }
+}
 </style></head><body>
 <header><div class="who"><div class="ava" id="ava">·</div><div><h1 id="h1">Loading…</h1><div class="sub" id="sub"></div></div><span class="live" id="live" hidden></span></div></header>
 <div id="map"></div>
