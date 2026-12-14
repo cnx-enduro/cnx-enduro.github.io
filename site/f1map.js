@@ -48,12 +48,13 @@
 
   // ---- three looks by zoom, as in the ChatGPT mockups (Chu 12/14), blended in between ----
   // overview (home map, zoom 10 and out): pale, narrow greens, few wide layers, light shadows
-  // whole track (track page, ~12.5): deep forest greens, many thin layers, strong contrast
+  // whole track (track page, ~12.5): forest greens, many thin layers, medium contrast
   // close-up (Navigate, Ride together, Walk, 14.5 and in): bright lime, cream cut edges, mid contrast
   const LOOKS = [
     // overview: mid greens only, a few steps apart (sampled from gpt_phone_F1_paperhills), soft shadows, grain showing
     { z: 10,   shades: ["#9ccf56", "#8dc34e", "#7eb848", "#6fac42", "#61a13a"], shadow: 0.14, rim: [244, 240, 196, 0.24], edge: 0.91, grain: 1.7 },
-    { z: 12.5, shades: ["#9bd454", "#6eb640", "#4f9a35", "#2f7a26", "#1d5f1c"], shadow: 0.32, rim: [190, 230, 120, 0.22], edge: 0.88, grain: 1 },
+    // whole track: a little softer (Chu 12/14): darkest greens lifted so flat valley floors don't read as water or holes
+    { z: 12.5, shades: ["#9ed656", "#84c64b", "#6bb444", "#56a238", "#418c2f"], shadow: 0.25, rim: [200, 236, 130, 0.22], edge: 0.89, grain: 1.2 },
     { z: 14.5, shades: ["#c2dc45", "#a1c934", "#74b72b", "#46a227", "#25801d"], shadow: 0.26, rim: [246, 237, 192, 0.55], edge: 0.86, grain: 1 },
   ];
   const hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
@@ -71,7 +72,7 @@
   const SHADE = [0, 1, 2, 3, 4, 3, 2, 1];
 
   const PaperHills = L.GridLayer.extend({
-    options: { tileSize: 256, maxZoom: 19, updateWhenZooming: false, keepBuffer: 2 },
+    options: { tileSize: 256, maxZoom: 19, updateWhenZooming: false, keepBuffer: 2, className: "f1hills" },
     createTile(coords, done) {
       const c = document.createElement("canvas");
       this._draw(c, coords).then(() => done(null, c), e => done(e, c));
@@ -139,12 +140,12 @@
   });
 
   // ---- what town chips must not cover when zoomed out (Chu 12/14): track pins, track lines, no-ride zones ----
-  // set by the page: F1Map.avoid({ pins: [[lat,lng]…], lines: [[[lat,lng]…]…], zones: [[[lat,lng]…]…] })
-  const AV = Object.assign({ pins: [], lines: [], zones: [] }, window.cnxAvoid || {}), roadLayers = new Set(), projCache = new Map();
+  // set by the page: F1Map.avoid({ pins: [[lat,lng]…], pois: [[lat,lng]…], lines: [[[lat,lng]…]…], zones: [[[lat,lng]…]…] })
+  const AV = Object.assign({ pins: [], pois: [], lines: [], zones: [] }, window.cnxAvoid || {}), roadLayers = new Set(), projCache = new Map();
   const proj = (ll, z) => { const p = L.CRS.EPSG3857.latLngToPoint(L.latLng(ll[0], ll[1]), z); return [p.x, p.y]; };
   const projected = z => {
     if (!projCache.has(z)) projCache.set(z, {
-      pins: AV.pins.map(p => proj(p, z)),
+      pins: AV.pins.concat(AV.pois).map(p => proj(p, z)),
       lines: AV.lines.map(l => l.map(p => proj(p, z))),
       zones: AV.zones.map(l => l.map(p => proj(p, z))),
     });
@@ -152,15 +153,16 @@
   };
   const inRing = (x, y, r) => { let c = false; for (let i = 0, j = r.length - 1; i < r.length; j = i++) {
     const [xi, yi] = r[i], [xj, yj] = r[j]; if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) c = !c; } return c; };
-  function clash(b, z) {
+  function clash(b, z, all) {  // all: lines and zones too, not only pins and stops
     const P = projected(z), near = (x, y, r) => x > b.minX - r && x < b.maxX + r && y > b.minY - r && y < b.maxY + r;
     if (P.pins.some(([x, y]) => near(x, y, 15))) return true;
+    if (!all) return false;
     for (const l of P.lines) for (let i = 1; i < l.length; i++) {  // the segment's sample points, every few px
       const [x0, y0] = l[i - 1], [x1, y1] = l[i], n = Math.max(1, Math.ceil(Math.hypot(x1 - x0, y1 - y0) / 4));
       for (let k = 0; k <= n; k++) if (near(x0 + (x1 - x0) * k / n, y0 + (y1 - y0) * k / n, 4)) return true;
     }
     const cx = (b.minX + b.maxX) / 2, cy = (b.minY + b.maxY) / 2;
-    for (const r of P.zones) {
+    for (const r of z <= 11 ? P.zones : []) {  // closer in, village names inside the park stay
       if ([[b.minX, b.minY], [b.maxX, b.minY], [b.minX, b.maxY], [b.maxX, b.maxY], [cx, cy]].some(([x, y]) => inRing(x, y, r))) return true;
       if (r.some(([x, y]) => near(x, y, 0))) return true;
     }
@@ -196,11 +198,14 @@
         const r = text.place(layout, geom, feature);
         if (!r) return r;
         return r.map(l => {
-          // zoomed out: keep the chip clear of track pins, track lines and the no-ride zone; nudge it, else leave it out
-          if (layout.zoom <= 11) {
+          // keep the chip clear of track pins, stops, track lines and the no-ride zone; nudge it, else leave it out
+          {
             const bb = l.bboxes[0], pad = 4, h = bb.maxY - bb.minY, w = bb.maxX - bb.minX;
             const tries = [[0, 0], [0, -(h + 10)], [0, h + 10], [w / 2 + 16, 0], [-(w / 2 + 16), 0], [0, -(2 * h + 16)], [0, 2 * h + 16]];
-            const hit = tries.find(([dx, dy]) => !clash({ minX: bb.minX + dx - pad, minY: bb.minY + dy - pad, maxX: bb.maxX + dx + pad, maxY: bb.maxY + dy + pad }, layout.zoom));
+            const box = ([dx, dy]) => ({ minX: bb.minX + dx - pad, minY: bb.minY + dy - pad, maxX: bb.maxX + dx + pad, maxY: bb.maxY + dy + pad });
+            // zoomed out a town name may go; closer in a village name stays (riders use them): off pins and stops if it can
+            const hit = tries.find(t => !clash(box(t), layout.zoom, true)) ||
+              (layout.zoom > 11 && (tries.find(t => !clash(box(t), layout.zoom, false)) || [0, 0]));
             if (!hit) return null;
             const [dx, dy] = hit;
             if (dx || dy) { const d0 = l.draw; l = { ...l, anchor: new l.anchor.constructor(l.anchor.x + dx, l.anchor.y + dy), draw: d0,
@@ -227,5 +232,23 @@
     return layer;
   }
 
-  window.F1Map = { PaperHills, paperRoads, avoid };
+  // ---- big lakes and reservoirs (areas/water.geojson, tools/water/make_water.py) ----
+  // The saved map pieces miss some big water surfaces (Mae Kuang Udom Thara reservoir showed as flat green land),
+  // so these are drawn on top of the paper, in their own layer under the tracks.
+  let waterP = null;
+  function bigWater() {
+    const grp = L.layerGroup();
+    grp.on("add", () => {
+      const m = grp._map;
+      if (!m.getPane("f1water")) m.createPane("f1water", m.getPane("rotatePane") || undefined).style.zIndex = 250;
+      (waterP = waterP || fetch("areas/water.geojson").then(r => r.json())).then(d => {
+        if (grp.cnxDone || !grp._map) return; grp.cnxDone = true;
+        grp.addLayer(L.geoJSON(d, { pane: "f1water", interactive: false, renderer: L.svg({ pane: "f1water" }),
+          style: { color: "#3f8f8c", weight: 1.2, opacity: 1, fillColor: PAL.water, fillOpacity: 1 } }));
+      }).catch(() => { waterP = null; });
+    });
+    return grp;
+  }
+
+  window.F1Map = { PaperHills, paperRoads, bigWater, avoid };
 })();

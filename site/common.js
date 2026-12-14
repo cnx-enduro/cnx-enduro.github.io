@@ -580,7 +580,7 @@ function cnxPaperMap() {
       if (!window.F1Map) await new Promise((ok, bad) => {
         const sc = document.createElement("script"); sc.src = "f1map.js"; sc.onload = ok; sc.onerror = bad; document.head.appendChild(sc);
       });
-      if (!g.cnxParts) g.cnxParts = [new F1Map.PaperHills(), F1Map.paperRoads(window.protomapsL)];
+      if (!g.cnxParts) g.cnxParts = [new F1Map.PaperHills(), F1Map.bigWater(), F1Map.paperRoads(window.protomapsL)];
       if (g._map) g.cnxParts.forEach(l => { if (!g.hasLayer(l)) g.addLayer(l); });
     } catch (e) {}
   });
@@ -603,7 +603,7 @@ function addOffline(map, o) {
         if (!window.F1Map) await new Promise((ok, bad) => {
           const sc = document.createElement("script"); sc.src = "f1map.js"; sc.onload = ok; sc.onerror = bad; document.head.appendChild(sc);
         });
-        pm = L.layerGroup([new F1Map.PaperHills(), F1Map.paperRoads(window.protomapsL)]);
+        pm = L.layerGroup([new F1Map.PaperHills(), F1Map.bigWater(), F1Map.paperRoads(window.protomapsL)]);
       }
       if (map.hasLayer(group) && !group.hasLayer(pm)) group.addLayer(pm);
     } catch (e) { say("The saved map couldn't load", 4000); }
@@ -690,7 +690,7 @@ function addOffline(map, o) {
   };
   map.on("whererefresh", refresh);  // a track opened, or back to the list
   const shellUrls = t => {
-    const u = ["./", "data/tracks.json", "offline/tracks.json", "areas/doi-suthep-pui.geojson", "vendor/protomaps-leaflet.js",
+    const u = ["./", "data/tracks.json", "offline/tracks.json", "areas/doi-suthep-pui.geojson", "areas/water.geojson", "vendor/protomaps-leaflet.js",
       "vendor/images/layers.png", "vendor/images/layers-2x.png", `gpx/${t.file}`, ...(t.side ? [`offline/side/${t.id}.json`] : []),
       ...CNX_VOICE_KEYS.map(k => `audio/voice/${k}.mp3`), "audio/awake.mp4",  // 🗣 voice works with no signal
       "f1map.js", ...[1, 2, 3, 4, 5].map(i => `img/f1/map/tex${i}.webp`)];  // 🗺 the paper-hills map

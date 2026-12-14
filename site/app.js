@@ -1194,6 +1194,9 @@
       // a label opened from the Stops list stays up until its own pin is left; close it when another pin is hovered
       poiLayer.on("mouseover", e => poiLayer.eachLayer(l => { if (l !== e.layer) l.closeTooltip(); }));
     }
+    // village names on the paper map stay off this track's stops (★, water…) too
+    window.cnxAvoid = Object.assign(window.cnxAvoid || {}, { pois: t.pois.map(p => [p.lat, p.lon]) });
+    if (window.F1Map && F1Map.avoid) F1Map.avoid(window.cnxAvoid);
 
     const h = latest(t);
     const legalIdx = t.fields.findIndex(f => f[0].toLowerCase() === "legal");

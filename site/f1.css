@@ -280,3 +280,8 @@ html:root.paper:not(.night) .ridesheet .rs-name:focus, html:root.paper:not(.nigh
 html:root.paper:not(.night) .ridesheet .rs-code { height: 84px; font-size: 52px; font-weight: 900; letter-spacing: 30px; padding-left: 38px;
   box-shadow: inset 0 3px 0 rgba(0,0,0,.04); }
 html:root.paper:not(.night) .ridesheet .rs-l, html:root.paper:not(.night) .ridesheet .rs-tip { color: var(--f1-ink) !important; font-family: "Nunito F1", system-ui, sans-serif; }
+
+/* Paper hills: tiles overlap by 1 px, so in-between zooms show no hairline seams at tile edges (Chu 12/14);
+   the map behind is mid green, so any gap left reads as paper, not a light line */
+.f1hills .leaflet-tile { width: 257px !important; height: 257px !important; }
+.leaflet-container.cnx-paper { background: #7cb848 !important; }
