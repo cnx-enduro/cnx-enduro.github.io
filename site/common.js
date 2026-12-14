@@ -14,6 +14,22 @@ function cnxToast(html, ms = 3000) {
   if (!t) { t = document.createElement("div"); t.className = "cnxtoast"; t.setAttribute("role", "status"); document.body.appendChild(t); }
   t.innerHTML = html; t.hidden = false; clearTimeout(t._t); t._t = setTimeout(() => { t.hidden = true; }, ms);
 }
+// An in-page "are you sure?" card instead of the phone's grey confirm() (which some browsers and in-app views never
+// show, so nothing happened). Same words; nothing is done until the person taps yes. → Promise<boolean>
+function cnxAsk(title, text, yes, no = "Cancel") {
+  return new Promise(done => {
+    const w = document.createElement("div"); w.className = "cnxask"; w.setAttribute("role", "alertdialog"); w.setAttribute("aria-modal", "true");
+    w.innerHTML = `<div class="ca-card"><h3>${esc(title)}</h3>${text ? `<p>${esc(text)}</p>` : ""}` +
+      `<div class="ca-btns"><button type="button" class="ca-no">${esc(no)}</button><button type="button" class="ca-yes">${esc(yes)}</button></div></div>`;
+    const bye = v => { w.remove(); document.removeEventListener("keydown", key); done(v); };
+    const key = e => { if (e.key === "Escape") bye(false); };
+    w.onclick = e => { if (e.target === w) bye(false); };
+    w.querySelector(".ca-no").onclick = () => bye(false);
+    w.querySelector(".ca-yes").onclick = () => bye(true);
+    document.addEventListener("keydown", key);
+    document.body.appendChild(w); w.querySelector(".ca-no").focus();
+  });
+}
 function colorFor(i) { return COLORS[i % COLORS.length]; }
 
 function esc(s) {
@@ -766,7 +782,7 @@ function addOffline(map, o) {
       const t = o.track();
       if (!t) return say("Open a track, then tap here to save its map", 4000);
       const rec = await savedRec(t.id).catch(() => null);
-      if (rec && btn.className !== "update") { if (confirm(`Remove the saved map of ${t.name} from this phone?`)) remove(t); return; }
+      if (rec && btn.className !== "update") { if (await cnxAsk(`Remove the saved map of ${t.name} from this phone?`, "", "Remove")) remove(t); return; }
       save(t);
     });
     show("", "Save a track's map for no signal: open a track first");
@@ -953,8 +969,8 @@ function addRecord(map) {
         const sk = box.querySelector(".ef-skip");
         if (sk) sk.onclick = () => { letGo(); next(); };
         box.querySelector(".reckeep").onclick = () => { on = true; if (rec) rec.auto = false; store(); closeSheet(); map.cnxLocate && map.cnxLocate.on(); show(); };
-        box.querySelector(".recdel").onclick = () => {
-          if (!confirm("Delete this ride? It can't be brought back.")) return;
+        box.querySelector(".recdel").onclick = async () => {
+          if (!await cnxAsk("Delete this ride?", "It can't be brought back.", "Delete ride")) return;
           letGo(); closeSheet();
         };
       } else if (k === "track") {
@@ -1231,10 +1247,10 @@ function addWalk(map) {
   };
   const draw = () => {
     if (!layers) return;
-    const solid = [[ll(W.bike)]], dashed = [];
+    const solid = [W.bike ? [ll(W.bike)] : []], dashed = [];
     W.pts.forEach(p => {
       const cur = solid[solid.length - 1];
-      if (p[3]) { dashed.push([cur[cur.length - 1], ll(p)]); solid.push([ll(p)]); } else cur.push(ll(p));
+      if (p[3] && cur.length) { dashed.push([cur[cur.length - 1], ll(p)]); solid.push([ll(p)]); } else cur.push(ll(p));
     });
     layers.steps.setLatLngs(solid); layers.gaps.setLatLngs(dashed);
     layers.feet.clearLayers();
@@ -1337,7 +1353,7 @@ function addWalk(map) {
     guiding = !guiding; loud(guiding);
     if (!guiding) { clearTimeout(buzzT); buzzT = null; layers.guide.setLatLngs([]); layers.guideEdge.setLatLngs([]); }
     const here = map.cnxLocate && map.cnxLocate.where && map.cnxLocate.where();
-    if (here) { update(here); if (guiding) map.fitBounds(L.latLngBounds([here, ll(W.bike)]).pad(0.3), { animate: true }); }
+    if (here && W.bike) { update(here); if (guiding) map.fitBounds(L.latLngBounds([here, ll(W.bike)]).pad(0.3), { animate: true }); }
     paintStatus();
   };
   const ctl = L.control({ position: "bottomleft" });
@@ -1352,8 +1368,9 @@ function addWalk(map) {
     btn.addEventListener("click", e => {
       e.preventDefault();
       if (!W) return start();
-      if (Date.now() - endAsk < 3000) { end(); if (typeof cnxToast === "function") cnxToast("🚶 Walk ended", 2500); return; }
-      endAsk = Date.now(); if (typeof cnxToast === "function") cnxToast("Tap 🚶 again to end Walk", 3000);
+      const walker = `<span class="twalk">${btn.querySelector(".wink").outerHTML}</span>`;
+      if (Date.now() - endAsk < 6000) { endAsk = 0; end(); if (typeof cnxToast === "function") cnxToast(`${walker} Walk ended`, 2500); return; }
+      endAsk = Date.now(); if (typeof cnxToast === "function") cnxToast(`Tap ${walker} again to end Walk`, 6000);
     });
     return box;
   };

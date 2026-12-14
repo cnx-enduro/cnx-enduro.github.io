@@ -297,7 +297,7 @@
     return (Math.atan2(y, x) * 180 / Math.PI + 360) % 360;
   };
   const map = baseMap("map", { satelliteKey: site.satelliteKey, routeBearing, record: true,
-    offlineTrack: () => current && { id: current.id, name: current.name, file: current.file }, whereText: ll => {
+    offlineTrack: () => { try { return current && { id: current.id, name: current.name, file: current.file }; } catch (e) { return null; } }, whereText: ll => {
     if (!current) return "";
     const n = nearestOnLine(current.line, [ll.lat, ll.lng]);
     const km = kmAlong(current)(n).toFixed(1);
