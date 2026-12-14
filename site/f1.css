@@ -211,3 +211,32 @@ html:root.paper:not(.night) #detail .actions .btn:not(.navgo):not(.ridego) { fle
 html:root.paper:not(.night) #detail .actions .btn.dirgo .gpin { width: 14px; height: 14px; }
 html:root.paper:not(.night) #detail .back { background: #fbf3d6 !important; border: 0 !important; box-shadow: 0 3px 0 #cdbf8e, 0 4px 10px rgba(19,61,36,.12) !important; font-size: 19px; }
 html:root.paper:not(.night) .fact { background: #fbf3d6; border-color: #e2d3a4; box-shadow: 0 3px 0 #cdbf8e; }
+
+
+/* ---------- F1 button layout in Navigate (gpt_F1_navigating2, Chu 12/14: "the location of buttons") ----------
+   Same buttons, same words, new places: the turn card on top, the arrival bar and a full-width NAV (stop) at the
+   bottom, the side buttons lifted above them. Off with ?layout=old (html.f1lay, index.html). */
+html.f1lay body.navmode .navahead { top: 8px; left: 8px; right: 62px; }
+html.f1lay body.navmode .navahead .na.turn { width: auto; padding: 8px 14px 8px 8px; border-radius: 18px; gap: 12px; }
+html.f1lay body.navmode .navahead .na.turn b { font-size: 30px; line-height: 1; }
+html.f1lay body.navmode .navahead .na.turn small { font-size: 15px; font-weight: 800; max-width: none; }
+html.f1lay body.navmode .navahead .na.turn svg { width: 46px; height: 46px; }
+html.f1lay body.navmode .navui .navmenu { top: 8px; }
+html.f1lay body.navmode .navmini { top: auto; bottom: 74px; left: 10px; right: 10px; width: auto; min-height: 0; max-width: 520px;
+  display: flex; align-items: center; gap: 12px; padding: 8px 14px; border-radius: 16px; }
+html.f1lay body.navmode .navmini b { font-size: 20px; white-space: nowrap; }
+html.f1lay body.navmode .navmini .nm-row { flex: 1; margin-top: 0; }
+html.f1lay body.navmode .navmini .nm-bar { height: 9px; border-radius: 5px; }
+html.f1lay body.navmode .navmini[data-bat]::after { margin-top: 0; white-space: nowrap; }
+html.f1lay body.navmode .navstop { top: auto; bottom: 12px; left: 10px; right: 10px; width: auto; height: 54px; max-width: 520px;
+  flex-direction: row; gap: 10px; border-radius: 18px; }
+html.f1lay body.navmode .navstop span { font-size: 20px; letter-spacing: .12em; }
+html.f1lay body.navmode .navstop i { width: 18px; height: 18px; }
+html.f1lay body.navmode .ridechip { top: auto; bottom: 136px; left: 10px; }
+html.f1lay body.navmode .navbig { top: auto; bottom: 74px; }
+html.f1lay body.navmode .navbig:not([hidden]) ~ .navahead { top: 8px; }
+html.f1lay body.navmode .navsun { top: auto; bottom: 200px; }
+html.f1lay body.navmode .navtoast, html.f1lay body.navmode .navui .navtoast { bottom: 140px; }
+html.f1lay body.navmode .navdark { bottom: 200px; }
+html.f1lay body.navmode .navmapmsg { bottom: 140px; left: 10px; }
+html.f1lay body.navmode .leaflet-bottom { bottom: 126px; }

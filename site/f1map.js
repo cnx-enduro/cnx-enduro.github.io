@@ -51,7 +51,7 @@
   // whole track (track page, ~12.5): deep forest greens, many thin layers, strong contrast
   // close-up (Navigate, Ride together, Walk, 14.5 and in): bright lime, cream cut edges, mid contrast
   const LOOKS = [
-    { z: 10,   shades: ["#b5dd78", "#a3d263", "#93c955", "#86c04c", "#78b544"], shadow: 0.17, rim: [251, 246, 214, 0.16], edge: 0.95 },
+    { z: 10,   shades: ["#b9e07c", "#98cd52", "#78b947", "#5aa63c", "#3f8b33"], shadow: 0.30, rim: [236, 246, 200, 0.28], edge: 0.84 },
     { z: 12.5, shades: ["#9bd454", "#6eb640", "#4f9a35", "#2f7a26", "#1d5f1c"], shadow: 0.32, rim: [190, 230, 120, 0.22], edge: 0.88 },
     { z: 14.5, shades: ["#c2dc45", "#a1c934", "#74b72b", "#46a227", "#25801d"], shadow: 0.26, rim: [246, 237, 192, 0.55], edge: 0.86 },
   ];
@@ -65,7 +65,7 @@
       rim: a.rim.map((v, k) => m(v, b.rim[k])), edge: m(a.edge, b.edge) };
   };
   // height step between paper layers, by zoom: few wide layers zoomed out, thin wavy ones from the track page in
-  const stepFor = z => z >= 17 ? 10 : z >= 16 ? 15 : z >= 15 ? 20 : z >= 14 ? 30 : z >= 13 ? 40 : z >= 12 ? 60 : z >= 11 ? 140 : z >= 10 ? 220 : z >= 9 ? 300 : 400;
+  const stepFor = z => z >= 17 ? 10 : z >= 16 ? 15 : z >= 15 ? 20 : z >= 14 ? 30 : z >= 13 ? 40 : z >= 12 ? 60 : z >= 11 ? 90 : z >= 10 ? 120 : z >= 9 ? 160 : 220;
   // shade order: valley → top, then back down, so neighbouring layers always differ (the mockup's stripes)
   const SHADE = [0, 1, 2, 3, 4, 3, 2, 1];
 
@@ -96,6 +96,12 @@
         const ox = (k % cols) * 256, oy = Math.floor(k / cols) * 256;
         for (let r = 0; r < 256; r++) mos.set(e.subarray(r * 256, r * 256 + 256), (oy + r) * MW + ox);
       });
+      // soften the heights (two light blurs): smooth paper curves instead of steps, most needed zoomed out
+      const H = rows * 256, tmp = new Float32Array(mos.length);
+      for (let pass = 0; pass < (z < 12 ? 3 : 1); pass++) {
+        for (let r = 0; r < H; r++) { const o = r * MW; for (let i = 1; i < MW - 1; i++) tmp[o + i] = (mos[o + i - 1] + 2 * mos[o + i] + mos[o + i + 1]) / 4; tmp[o] = mos[o]; tmp[o + MW - 1] = mos[o + MW - 1]; }
+        for (let r = 1; r < H - 1; r++) { const o = r * MW; for (let i = 0; i < MW; i++) mos[o + i] = (tmp[o + i - MW] + 2 * tmp[o + i] + tmp[o + i + MW]) / 4; }
+      }
       const step = stepFor(z), N = T + PAD * 2, band = new Int16Array(N * N);
       for (let j = 0; j < N; j++) {
         const sy = (y * 256 + (j - PAD + 0.5) / D) / sc - ty0 * 256 - 0.5;
