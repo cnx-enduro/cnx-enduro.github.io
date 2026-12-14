@@ -16,8 +16,41 @@ function cnxToast(html, ms = 3000) {
 }
 // F1 drawn icons instead of emoji (f1.css draws them; other looks keep the emoji): the emoji → a key put on the icon's box
 const F1_ICONS = { "🏍️": "bike", "🏍": "bike", "🛞": "tyre", "🦺": "vest", "⛽": "fuel", "👥": "group", "🔒": "lock", "⚠️": "warn", "⚠": "warn",
-  "🥪": "cup", "⏸": "wait", "🪚": "leaf", "🧹": "sweep", "🙈": "hide", "👖": "pocket", "😕": "lost", "🆘": "sos", "💾": "save", "🚩": "flag" };
-function f1Key(emoji) { return F1_ICONS[String(emoji || "").trim()] || ""; }
+  "🥪": "cup", "⏸": "wait", "🪚": "leaf", "🧹": "sweep", "🙈": "hide", "👖": "pocket", "😕": "lost", "🆘": "sos", "💾": "save", "🚩": "flag",
+  "📤": "share", "🏠": "home", "📍": "pin", "📷": "camera", "⏺": "rec", "🗂": "files", "📁": "folder", "📂": "folder2", "🚧": "works", "✏️": "pencil", "📝": "note", "🔥": "fire", "🔆": "sun", "👍": "thumb", "📵": "nosig", "💬": "chat", "📞": "phone", "🚫": "no", "⛔": "stop", "🚶": "walk", "🔋": "battery", "🧭": "compass", "⛰": "mountain", "👣": "steps", "🏁": "finish", "⏳": "sand", "🔢": "code", "👋": "wave", "📋": "list", "📜": "scroll", "📶": "signal" };
+function f1Key(emoji) { return F1_ICONS[String(emoji || "").trim()] || F1_ICONS[String(emoji || "").trim().replace(/\ufe0f/g, "")] || ""; }
+// The F1 sweep (Chu 12/15: no old emoji icons left): known emoji in the site's own screens (sheets, toasts, banners, buttons,
+// the Navigate screen) are wrapped as <b data-ic>; f1.css draws them, other looks still show the emoji. Text stays the same.
+(() => {
+  const keys = Object.keys(F1_ICONS).sort((a, b) => b.length - a.length).map(k => k.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
+  const re = new RegExp("(" + keys.join("|") + ")\ufe0f?", "g");
+  const SKIP = /^(SCRIPT|STYLE|TEXTAREA|INPUT|SELECT|OPTION|svg|TITLE)$/;
+  const wrapText = n => {
+    const t = n.nodeValue; re.lastIndex = 0; if (!re.test(t)) return;
+    const p = n.parentNode; if (!p || p.closest && p.closest("[data-ic],[contenteditable],.noic")) return;
+    const f = document.createDocumentFragment(); let at = 0; re.lastIndex = 0;
+    for (let m; (m = re.exec(t));) {
+      if (m.index > at) f.appendChild(document.createTextNode(t.slice(at, m.index)));
+      const b = document.createElement("b"); b.className = "f1ic"; b.dataset.ic = f1Key(m[1]); b.setAttribute("aria-hidden", "true"); b.textContent = m[0]; f.appendChild(b);
+      at = m.index + m[0].length;
+    }
+    if (at < t.length) f.appendChild(document.createTextNode(t.slice(at)));
+    p.replaceChild(f, n);
+  };
+  const walk = root => {
+    if (!root || root.nodeType === 3) { if (root && root.parentNode && !SKIP.test(root.parentNode.nodeName)) wrapText(root); return; }
+    if (root.nodeType !== 1 || SKIP.test(root.nodeName)) return;
+    const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, { acceptNode: x => SKIP.test(x.parentNode.nodeName) || x.parentNode.closest("svg") ? 2 : 1 });
+    const list = []; for (let n; (n = w.nextNode());) list.push(n);
+    list.forEach(wrapText);
+  };
+  const start = () => {
+    walk(document.body);
+    new MutationObserver(ms => ms.forEach(m => m.type === "characterData" ? walk(m.target) : m.addedNodes.forEach(walk)))
+      .observe(document.body, { childList: true, subtree: true, characterData: true });
+  };
+  if (typeof document !== "undefined") document.readyState === "loading" ? document.addEventListener("DOMContentLoaded", start) : start();
+})();
 // An in-page "are you sure?" card instead of the phone's grey confirm() (which some browsers and in-app views never
 // show, so nothing happened). Same words; nothing is done until the person taps yes. → Promise<boolean>
 function cnxAsk(title, text, yes, no = "Cancel") {
@@ -956,7 +989,7 @@ function addRecord(map) {
           <label>File name<span class="recname"><input class="ef-file" type="text" maxlength="80" autocomplete="off" spellcheck="false"><i>.gpx</i></span></label>
           ${IOS ? `<button type="button" class="btn primary recsave ef-go">📁 Save GPX to Files…</button>
           <p class="rechint">Next: a list opens. Scroll down and tap <b>📁 Save to Files</b>, then pick a folder and <b>Save</b>.</p>` :
-          `<button type="button" class="btn primary recsave ef-go">💾 Save GPX file…</button>`}
+          `<button type="button" class="btn primary recsave ef-go"><b class="ic" data-ic="save">💾</b> Save GPX file…</button>`}
           ${steps.length > 1 ? `<button type="button" class="ef-skip">Skip</button>` : ""}
           <div class="ef-foot"><button type="button" class="reckeep">↩ Keep riding</button><button type="button" class="recdel">Delete ride</button></div>
           <p class="recmsg small" role="status"></p>`;
