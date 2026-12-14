@@ -240,22 +240,26 @@ function setupRide(h) {  // h: { map, current(), startNav(), navOn(), count(trac
       const you = id === me, st = !you && isStale(r), d = m != null && meM != null ? m - meM : null;
       const badge = (r.role === "lead" ? "🚩" : "") + (r.role === "sweep" ? "🧹" : "") + (r.sos ? "🆘" : "");
       const right = you ? "you" : d == null ? "" : `${km(Math.abs(d))}<small>${st ? "not updating · " + mins(Date.now() - r.t) : d >= 0 ? "ahead" : "behind"}</small>`;
-      return `<button type="button" class="rs-row${st ? " stale" : ""}" data-id="${esc(id)}"><i style="background:${st ? "#555" : you ? "#2f7cf6" : colorOf(id)}">${esc((r.n || "?")[0].toUpperCase())}</i>
+      return `<button type="button" class="rs-row${st ? " stale" : ""}" data-id="${esc(id)}"><i style="background:${st ? "#555" : you ? "#2f7cf6" : colorOf(id)};--c:${st ? "#8a8f98" : you ? "#2f7cf6" : colorOf(id)}">${esc((r.n || "?")[0].toUpperCase())}</i>
         <span class="n">${esc(you ? "You" : r.n)} ${badge}</span><span class="d">${right}</span></button>`;
     };
     const mineR = riders[me] || {};
-    open(`<h2>👥 Ride ${g.code} · ${rows.length + 1} rider${rows.length ? "s" : ""}</h2><div class="rs-list">${meRow}${rows.map(row).join("")}</div>
-      ${lead ? `<p class="rs-l" style="margin:10px 0 -4px">Tell the group</p><div class="rs-seg stat">${STAT.map(([k, i, t]) =>
-        `<button type="button" data-stat="${k}" class="${status && status.s === k ? "on" : ""}"><b>${i}</b>${t}</button>`).join("")}</div>` : ""}
+    const ic = e => `<b data-ic="${f1Key(e)}">${e}</b>`;  // emoji; F1 draws its own icon over it (f1.css)
+    const listHtml = `<div class="rs-list">${meRow}${rows.map(row).join("")}</div>`;
+    const sosBtn = `<button type="button" class="rs-b r sm rs-sos" data-go="sos" data-words="${sosMine ? "✓ I'm OK now" : "Hold 2 s for help"}">${sosMine ? "✓ I'm OK now" : "🆘 Hold 2 s for help"}</button>`;
+    const waitBtn = `<button type="button" class="rs-b w sm" data-go="wait">${waitMine ? "✓ Found you" : `${ic("😕")} I lost you guys`}</button>`;
+    const f1 = document.documentElement.classList.contains("paper") && !document.documentElement.classList.contains("night");
+    open(`<h2><span data-ic="group">👥</span> Ride ${g.code} · ${rows.length + 1} rider${rows.length ? "s" : ""}</h2>${f1 ? "" : listHtml}
+      ${lead ? `<p class="rs-l tell" style="margin:10px 0 -4px">Tell the group</p><div class="rs-seg stat">${STAT.map(([k, i, t]) =>
+        `<button type="button" data-stat="${k}" class="${status && status.s === k ? "on" : ""}">${ic(i)}${t}</button>`).join("")}${f1 ? sosBtn : ""}</div>` : ""}
       <p class="rs-l" style="margin:10px 0 -4px">Show on my map</p><div class="rs-seg">${[["all", "👥", "Everyone"], ["last", "🧹", "Sweeper"], ["hide", "🙈", "Nobody"]].map(([k, i, t]) =>
-        `<button type="button" data-mode="${k}" class="${mode === k ? "on" : ""}"><b>${i}</b>${t}</button>`).join("")}</div>
-      <div class="rs-two"><button type="button" class="rs-b w sm" data-go="wait">${waitMine ? "✓ Found you" : "😕 I lost you guys"}</button>
-        <button type="button" class="rs-b r sm rs-sos" data-go="sos">${sosMine ? "✓ I'm OK now" : "🆘 Hold 2 s for help"}</button></div>
-      ${mineR.role === "lead" ? "" : `<button type="button" class="rs-b s sm" data-go="sweep">${mineR.role === "sweep" ? "🧹 I'm not the sweeper any more" : "🧹 I'm the sweeper"}</button>`}
-      ${h.map.cnxLock ? `<button type="button" class="rs-b s" data-go="pocket">👖 Pocket screen <small>black, locked, saves battery</small></button>` : ""}
+        `<button type="button" data-mode="${k}" class="${mode === k ? "on" : ""}">${ic(i)}${t}</button>`).join("")}</div>
+      <div class="rs-two">${waitBtn}${f1 && lead ? "" : sosBtn}</div>
+      ${mineR.role === "lead" ? "" : `<button type="button" class="rs-b s sm" data-go="sweep">${ic("🧹")} ${mineR.role === "sweep" ? "I'm not the sweeper any more" : "I'm the sweeper"}</button>`}
+      ${h.map.cnxLock ? `<button type="button" class="rs-b s" data-go="pocket">${ic("👖")} Pocket screen <small>black, locked, saves battery</small></button>` : ""}
       <p class="rs-msg"></p>
       <button type="button" class="rs-b d" data-go="leave">${lead ? "End ride for everyone" : "Leave ride"}</button>
-      <p class="rs-small">Code ${g.code} · <a href="#" data-go="code">show code / QR</a></p>`);
+      <p class="rs-small">Code ${g.code} · <a href="#" data-go="code">show code / QR</a></p>${f1 ? listHtml : ""}`);
     box.querySelectorAll(".rs-row").forEach(b => b.onclick = () => {
       const r = riders[b.dataset.id]; if (r && r.lat) { close(); h.map.panTo([r.lat, r.lng]); }
     });
@@ -381,7 +385,7 @@ function setupRide(h) {  // h: { map, current(), startNav(), navOn(), count(trac
     for (const id of all) {
       const r = riders[id]; if (!r || !r.lat) continue;
       const st = isStale(r), tag = (r.walk ? "🚶 " : "") + (st ? `${r.n} · ${mins(Date.now() - r.t)}` : r.n);
-      const html = `<div class="rd${st ? " stale" : ""}${r.sos ? " sos" : ""}"><i style="background:${colorOf(id)}">${esc((r.n || "?")[0].toUpperCase())}` +
+      const html = `<div class="rd${st ? " stale" : ""}${r.sos ? " sos" : ""}${r.role === "lead" ? " lead" : r.role === "sweep" ? " sweep" : ""}"><i style="background:${colorOf(id)};--c:${colorOf(id)}">${esc((r.n || "?")[0].toUpperCase())}` +
         `${r.role === "lead" ? "<em>🚩</em>" : r.role === "sweep" ? "<em>🧹</em>" : ""}</i><b>${esc(tag)}</b></div>`;
       if (!marks[id]) marks[id] = L.marker([r.lat, r.lng], { interactive: false, zIndexOffset: 800, icon: L.divIcon({ className: "", iconSize: [90, 44], iconAnchor: [45, 12], html }) }).addTo(h.map);
       else { marks[id].setLatLng([r.lat, r.lng]); if (marks[id]._html !== html) marks[id].setIcon(L.divIcon({ className: "", iconSize: [90, 44], iconAnchor: [45, 12], html })); }
@@ -465,5 +469,6 @@ function setupRide(h) {  // h: { map, current(), startNav(), navOn(), count(trac
   }
   resume();
 
-  return { open: openChoose, inRide: () => !!g, _dbg: () => ({ riders, marks: Object.keys(marks), g, me, online, mode }) };
+  const _mock = /[?&]cnxtest\b/.test(location.search) ? (grp, rs, id) => { g = grp; riders = rs; me = id; paint(); openList(); } : undefined;
+  return { _mock, open: openChoose, inRide: () => !!g, _dbg: () => ({ riders, marks: Object.keys(marks), g, me, online, mode }) };
 }
