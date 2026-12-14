@@ -440,7 +440,20 @@
     if (!t.surface) return "";
     // concrete lanes (two strips) are neither paved nor off-road: shown on their own when a track has them (Jul)
     const paved = t.surface.shares.paved, lanes = t.surface.shares.lanes || 0;
-    return `<span class="chip">Paved ${paved}%${lanes ? ` · Concrete lanes ${lanes}%` : ""} · Off-road ${100 - paved - lanes}%</span>`;
+    // F1 draws it as a two-tone bar (light = paved, dark = off-road) sized by the %, the same words inside
+    return `<span class="chip surf" style="--p:${paved}%;--q:${paved + lanes}%">Paved ${paved}%${lanes ? ` · Concrete lanes ${lanes}%` : ""} · Off-road ${100 - paved - lanes}%</span>`;
+  };
+  // a small map of the track for the card (F1 only, CSS hides it elsewhere): the line in its level colour on a cream casing
+  const thumb = t => {
+    const L0 = t.line || []; if (L0.length < 2) return "";
+    const k = Math.cos(L0[0][0] * Math.PI / 180), step = Math.max(1, Math.floor(L0.length / 70));
+    const pts = L0.filter((p, i) => i % step === 0 || i === L0.length - 1).map(p => [p[1] * k, -p[0]]);
+    const xs = pts.map(p => p[0]), ys = pts.map(p => p[1]), W = 96, H = 64, pad = 9;
+    const x0 = Math.min(...xs), y0 = Math.min(...ys), sc = Math.min((W - 2 * pad) / (Math.max(...xs) - x0 || 1), (H - 2 * pad) / (Math.max(...ys) - y0 || 1));
+    const ox = (W - (Math.max(...xs) - x0) * sc) / 2, oy = (H - (Math.max(...ys) - y0) * sc) / 2;
+    const d = pts.map((p, i) => (i ? "L" : "M") + ((p[0] - x0) * sc + ox).toFixed(1) + " " + ((p[1] - y0) * sc + oy).toFixed(1)).join("");
+    return `<span class="thumb" aria-hidden="true"><svg viewBox="0 0 ${W} ${H}"><path d="${d}" fill="none" stroke="#fbf3d6" stroke-width="7.5" stroke-linejoin="round" stroke-linecap="round"/>` +
+      `<path d="${d}" fill="none" stroke="${esc(t.color)}" stroke-width="3.6" stroke-linejoin="round" stroke-linecap="round"/></svg></span>`;
   };
   // Difficulty as Jul's L0–L4 level (site.json trackLevels, colours from beforeRide.levels) instead of the old 1–5 dots.
   // The badge links to that level on the /difficulty page. A track without a level keeps the dots.
@@ -456,7 +469,7 @@
     <li><button class="card" data-id="${t.id}">
       <span class="swatch" style="background:${t.color}"></span>
       <span>
-        <h3><span class="num">${t.id}</span>${esc(t.name)}</h3>
+        <h3><span class="num">${t.id}</span>${esc(t.name)}</h3>${thumb(t)}
         <span class="stats">
           <span>${level(t) || dots(t.difficulty)}</span>
           ${stat("", t.km + " km")}

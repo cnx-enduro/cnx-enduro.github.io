@@ -2,7 +2,7 @@
    _join, _privacy). Restyle only: every word stays. A page opts in with <body class="f1p"> and loads this after
    paper-pages.css / its own styles. Mint header with hills, cream cards, dark-green rounded type, big green numbers. */
 @font-face { font-family: "Nunito F1"; src: url("fonts/nunito-800.woff2") format("woff2"); font-weight: 600 900; font-display: swap; }
-@font-face { font-family: "Barlow Cond F1"; src: url("fonts/barlow-condensed-900.woff2") format("woff2"); font-weight: 600 900; font-display: swap; }
+@font-face { font-family: "Barlow Cond F1"; src: url("fonts/barlow-condensed-900.woff2") format("woff2"); font-weight: 700 900; font-display: swap; }
 
 html:has(body.f1p) { --ink: #133d24; --muted: #4c6b55; --cream: #fbf3d6; --mint: #bef3d0; --green: #1f7a3a; --deep: #0f4a22;
   --bg: #dff3df; --surface: #fbf3d6; --line: #e2d3a4; --text: #133d24; --accent: #1f7a3a; --gold: #1f7a3a; color-scheme: light; }
@@ -200,3 +200,8 @@ body.f1p .sitecard button { display: flex; align-items: center; justify-content:
 body.f1p .sitecard button::before { content: ""; width: 20px; height: 20px; flex: none; background: currentColor;
   -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.6' stroke-linejoin='round'%3E%3Crect x='8' y='8' width='13' height='13' rx='3'/%3E%3Cpath d='M16 8V6a3 3 0 0 0-3-3H6a3 3 0 0 0-3 3v7a3 3 0 0 0 3 3h2'/%3E%3C/svg%3E") center / contain no-repeat;
           mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.6' stroke-linejoin='round'%3E%3Crect x='8' y='8' width='13' height='13' rx='3'/%3E%3Cpath d='M16 8V6a3 3 0 0 0-3-3H6a3 3 0 0 0-3 3v7a3 3 0 0 0 3 3h2'/%3E%3C/svg%3E") center / contain no-repeat; }
+
+/* headings in the condensed face, mixed case (Chu 12/15: as the mockups) */
+body.f1p :is(h1, h2):not(#f1) { font-family: "Barlow Cond F1", "Arial Narrow", sans-serif !important; letter-spacing: 0 !important; }
+body.f1p h1 { font-size: 38px !important; line-height: 1 !important; }
+body.f1p h2 { font-size: 26px !important; }
