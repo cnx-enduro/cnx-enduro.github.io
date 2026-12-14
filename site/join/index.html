@@ -61,10 +61,13 @@ footer { border-top: 1px solid var(--line); padding-top: 12px; margin-top: 18px;
 @keyframes wheelie { 0%,100% { transform: translate(80px,30px) rotate(0); } 50% { transform: translate(80px,30px) rotate(-12deg); } }
 @media (prefers-reduced-motion: reduce) { .wheelie .bikeg { animation: none; } }
 </style>
+<link rel="stylesheet" href="../f1-pages.css">
 </head>
-<body>
+<body class="f1p join">
 <main>
-<a class="back" href="../">← All tracks</a>
+<header class="f1head"><a class="back" href="../">← All tracks</a>
+<h1>Join the ride 🏍️💨</h1>
+<p class="group">Chiang Mai Enduro Riders</p></header>
 <div id="heroWrap"><svg class="hero" viewBox="0 0 360 150" role="img" aria-label="A dirt bike kicking up dust">
 <defs><linearGradient id="hill" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#3a2a17"/><stop offset="1" stop-color="#1d150c"/></linearGradient></defs>
 <path d="M0 128 C60 108 110 120 170 112 S290 92 360 104 V150 H0Z" fill="url(#hill)"/>
@@ -87,8 +90,6 @@ footer { border-top: 1px solid var(--line); padding-top: 12px; margin-top: 18px;
 <path d="M92 66 h14" stroke="#111" stroke-width="7" stroke-linecap="round"/>
 <circle cx="96" cy="6" r="11" fill="#e05d2f"/><path d="M98 2 h10 v6 h-8z" fill="#111"/><path d="M104 0 l10 4" stroke="#e05d2f" stroke-width="4" stroke-linecap="round"/>
 </g></svg></div>
-<h1>Join the ride 🏍️💨</h1>
-<p class="group">Chiang Mai Enduro Riders</p>
 <p class="draft">Preview for the admins: nothing is sent.</p>
 <p class="intro">Four ticks and your name. An admin then sends you the group chat invite.</p>
 <form id="f" novalidate>

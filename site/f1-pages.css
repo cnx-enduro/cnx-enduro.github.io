@@ -141,3 +141,34 @@ html.paper body.f1p .post li { background: #fff8de !important; box-shadow: none 
 html.paper body.f1p .post p, html.paper body.f1p .post li span { color: var(--ink) !important; font-size: 16px; }
 html.paper body.f1p .post .by { color: var(--green) !important; }
 html.paper body.f1p .post img { border-radius: 14px; }
+
+/* ---- Join the group (gpt_F1_joingroup): cream tick cards with a dark-green box, big green send pill ---- */
+body.f1p.join .f1head .group { margin: 0 !important; color: var(--ink) !important; font-size: 17px; }
+body.f1p.join #heroWrap { margin: 0 0 10px; padding: 6px 10px 0; border-radius: 20px; background: var(--mint); overflow: hidden; }
+body.f1p.join .hero path[fill="url(#hill)"] { fill: #4f9a35; }
+body.f1p.join .hero .dust { fill: #c9a96a; }
+body.f1p.join .hero [stroke="#ecedef"], body.f1p.join .hero [stroke="#cfd3d8"] { stroke: #133d24; }
+body.f1p.join .draft { background: #fbf2a6 !important; border: 0 !important; color: #6b5212 !important; border-radius: 16px !important; box-shadow: 0 3px 0 #d8c660; }
+body.f1p.join .intro { color: var(--ink); font-size: 17px; }
+body.f1p.join .fuel .bar { background: #f1e6bf; border: 0; height: 16px; }
+body.f1p.join .tick { background: var(--cream) !important; border: 0 !important; border-radius: 18px !important; padding: 12px 14px !important;
+  box-shadow: 0 3px 0 #d6c48f, 0 6px 14px rgba(19,61,36,.1); }
+body.f1p.join .tick .ico { background: var(--mint) !important; color: var(--green) !important; border-radius: 14px; }
+body.f1p.join .tick b { color: var(--ink) !important; font-size: 17px !important; }
+body.f1p.join .tick .fun { color: #b45309 !important; }
+body.f1p.join .tick .sub, body.f1p.join .left, body.f1p.join footer { color: var(--muted) !important; }
+body.f1p.join .tick a { color: var(--green) !important; }
+body.f1p.join .tick input { width: 36px; height: 36px; border: 3px solid var(--green) !important; border-radius: 10px; background: #fffdf6 !important; }
+body.f1p.join .tick input:checked { background: var(--green) !important; }
+body.f1p.join .tick input:checked::after { border-color: #fffdf6 !important; }
+body.f1p.join .tick:has(input:checked) { box-shadow: 0 3px 0 var(--green), 0 6px 14px rgba(19,61,36,.15); }
+body.f1p.join .tick:has(input:checked) .ico { background: var(--green) !important; color: #fffdf6 !important; }
+body.f1p.join label.name { color: var(--ink); }
+body.f1p.join input[type=text] { background: #fffdf6 !important; border: 2px solid #e2d3a4 !important; color: var(--ink) !important; border-radius: 14px; }
+body.f1p.join input[type=text]:focus { border-color: var(--green) !important; }
+body.f1p.join .go { border-radius: 999px !important; background: var(--green) !important; color: #fffdf6 !important; font-size: 21px !important; box-shadow: 0 4px 0 var(--deep), 0 6px 14px rgba(19,61,36,.25) !important; }
+body.f1p.join .go:disabled { background: #e9dfbd !important; color: #8a8063 !important; box-shadow: 0 3px 0 #d6c48f !important; }
+body.f1p.join .msg.err { background: #fde2e0 !important; color: #8e1b1b !important; border: 0 !important; border-radius: 14px; }
+body.f1p.join .done { background: var(--cream) !important; border: 0 !important; border-radius: 22px !important; box-shadow: 0 3px 0 var(--green), 0 6px 14px rgba(19,61,36,.15); color: var(--ink); }
+body.f1p.join .done h2 { color: var(--green) !important; }
+body.f1p.join .done .meme { color: #b45309 !important; }
