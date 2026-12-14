@@ -67,7 +67,7 @@ html:root.paper:not(.night) #topLinks a[href="rules/"] { color: var(--f1-ink); }
 }
 
 /* ---------- map: Latin place names (German OSM style, see common.js) with a soft green paper tint ---------- */
-html:root.paper:not(.night) .leaflet-tile-pane { filter: sepia(.25) hue-rotate(50deg) saturate(1.35) brightness(1.02) contrast(1.03) !important; }
+/* Streets / Topo (the old maps, now in the layers menu): back to the live site's muted look (Chu 12/15), style.css html.paper rule */
 /* the paper-hills map has its own colours: no tint */
 html:root.paper:not(.night) .leaflet-container.cnx-paper .leaflet-tile-pane { filter: none !important; }
 html:root.paper:not(.night) .leaflet-container, html:root.paper:not(.night) #map { background: #e3f0dc; }
@@ -405,3 +405,6 @@ html:root.paper:not(.night) .walkst { background: #fbf3d6; color: #133d24; borde
 html:root.paper:not(.night) .walkst .bikeic { color: #d96c00; }
 html.f1lay body.navmode .findbike { bottom: 140px; }
 html:root .cnxask h3 { font-family: "Barlow Cond F1", "Nunito F1", system-ui, sans-serif !important; font-weight: 900; text-transform: none; }
+
+/* the 👥 ride button sat half under the layers button (top right): below it */
+html:root.paper:not(.night) body:not(.navmode) .ridechip { top: 78px; right: 12px; }

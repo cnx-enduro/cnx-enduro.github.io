@@ -321,24 +321,27 @@
     const paper = document.documentElement.classList.contains("paper");
     const night = paper && document.documentElement.classList.contains("night");  // Night look: lifted colours, dark edge
     if (paper && lv) color = (night ? { L1: "#35c46b", L2: "#5b8dff" } : { L1: "#1e9e4a", L2: "#1446c8" })[lv.l] || color;  // one green: the darker L1 badge green on lines too
-    const edge = night ? { color: "#0d0c0b", weight: 8 } : paper ? { color: "#fbf8f1", weight: 8 } : { color: "#000", weight: 7 };
-    return { color, edge, edgeOpacity: night ? 0.85 : paper ? 0.9 : 0.55 };
+    // F1 day map: a cream casing (2.5 px each side) and a thin dark-green rim outside it, so the L1 green doesn't sink into the green hills
+    const edge = night ? { color: "#0d0c0b", weight: 8 } : paper ? { color: "#fbf3d6", weight: 10 } : { color: "#000", weight: 7 };
+    const rim = paper && !night ? 0.6 : 0;
+    return { color, edge, rim, edgeOpacity: night ? 0.85 : paper ? 1 : 0.55, overOpacity: night ? 0.85 : paper ? 1 : 0.55 };
   };
   tracks.forEach((t, i) => {
     const look = trackLook(t, i);
     t.color = look.color;
     const drawn = roundPts(t.line);  // 〰 rounded bends on every track (Chu 11/28)
+    const outer = L.polyline(drawn, { color: "#133d24", weight: 12.5, opacity: look.rim, interactive: false, lineJoin: "round" });
     const casing = L.polyline(drawn, { ...look.edge, opacity: look.edgeOpacity, interactive: false, lineJoin: "round" });
-    const line = L.polyline(drawn, { color: t.color, weight: 4, opacity: 0.95, lineJoin: "round" });
+    const line = L.polyline(drawn, { color: t.color, weight: 5, opacity: 0.95, lineJoin: "round" });
     const start = L.marker(t.start, { icon: L.divIcon({ className: "tstart", iconSize: [24, 24], iconAnchor: [12, 12],
       html: `<span style="background:${t.color}">${Number(t.id)}</span>` }) });
     line.bindTooltip(`${t.id} · ${esc(t.name)}`, { sticky: true });
     start.bindTooltip(`Start · ${esc(t.name)}`);
-    const g = L.featureGroup([casing, line, start]).addTo(all);
+    const g = L.featureGroup([outer, casing, line, start]).addTo(all);
     g.on("click", () => go(t.id));
     g.on("mouseover", () => highlight(t.id, true));
     g.on("mouseout", () => highlight(t.id, false));
-    layers[t.id] = { g, line, casing, start };
+    layers[t.id] = { g, line, casing, outer, start };
   });
   // town names on the paper map stay off the pins and lines (thinned lines are plenty for this)
   window.cnxAvoid = Object.assign(window.cnxAvoid || {}, { pins: tracks.map(t => [+(t.start.lat ?? t.start[0]), +(t.start.lng ?? t.start[1])]),
@@ -367,7 +370,7 @@
     tracks.forEach((t, i) => {
       const look = trackLook(t, i), l = layers[t.id];
       t.color = look.color;
-      l.line.setStyle({ color: look.color }); l.casing.setStyle(look.edge);
+      l.line.setStyle({ color: look.color }); l.casing.setStyle(look.edge); l.outer.setStyle({ opacity: l.casing.options.opacity ? look.rim : 0 });
       const el = l.start.getElement(); if (el && el.firstElementChild) el.firstElementChild.style.background = look.color;
       l.start.options.icon.options.html = `<span style="background:${look.color}">${Number(t.id)}</span>`;
     });
@@ -729,7 +732,7 @@
     if (navigator.getBattery) navigator.getBattery().then(b => { o.battery = b; }).catch(() => {});
     if (phone.matches) { window.scrollTo({ top: 0 }); wrap.style.height = "100svh"; }
     if (surfaceLayer) map.removeLayer(surfaceLayer);
-    layers[t.id].line.setStyle({ opacity: 0 }); layers[t.id].casing.setStyle({ opacity: 0 });
+    layers[t.id].line.setStyle({ opacity: 0 }); layers[t.id].casing.setStyle({ opacity: 0 }); layers[t.id].outer.setStyle({ opacity: 0 });
     if (hoverMarker) { hoverMarker.remove(); hoverMarker = null; }
     map.setView(youAt || t.start, 16, { animate: false });
     nav = startNavigate(o);  // straight from the tap: the iPhone compass question needs it
@@ -1150,9 +1153,10 @@
     $("profile").hidden = true;
     if (hoverMarker) { hoverMarker.remove(); hoverMarker = null; }
     clearSurface();
-    for (const l of Object.values(layers)) {
-      l.line.setStyle({ opacity: 0.95, weight: 4 });
-      l.casing.setStyle({ opacity: 0.55 });
+    for (const [id, l] of Object.entries(layers)) {
+      const look = trackLook(tracks.find(x => x.id === id), 0);
+      l.line.setStyle({ opacity: 0.95, weight: 5 });
+      l.casing.setStyle({ opacity: look.overOpacity }); l.outer.setStyle({ opacity: look.rim });
       l.start.setOpacity(1); l.start.setZIndexOffset(0);
     }
     fitAll();
@@ -1169,7 +1173,7 @@
     for (const [id, l] of Object.entries(layers)) {
       const on = id === t.id;
       l.line.setStyle({ opacity: on ? 1 : 0.25, weight: on ? 5 : 3 });
-      l.casing.setStyle({ opacity: on ? 0.7 : 0 });
+      l.casing.setStyle({ opacity: on ? 0.85 : 0 }); l.outer.setStyle({ opacity: on ? trackLook(t, 0).rim : 0 });
       l.start.setOpacity(on ? 1 : 0.3); l.start.setZIndexOffset(on ? 1000 : 0);
     }
     layers[t.id].g.bringToFront();
