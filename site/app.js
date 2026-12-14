@@ -340,6 +340,10 @@
     g.on("mouseout", () => highlight(t.id, false));
     layers[t.id] = { g, line, casing, start };
   });
+  // town names on the paper map stay off the pins and lines (thinned lines are plenty for this)
+  window.cnxAvoid = Object.assign(window.cnxAvoid || {}, { pins: tracks.map(t => [+(t.start.lat ?? t.start[0]), +(t.start.lng ?? t.start[1])]),
+    lines: tracks.map(t => t.line.filter((p, i) => i % 8 === 0 || i === t.line.length - 1).map(p => [p[0], p[1]])) });
+  if (window.F1Map && F1Map.avoid) F1Map.avoid(window.cnxAvoid);  // f1map.js may load later: it reads cnxAvoid then
   // 🌙 Night on/off live (phone switches at sunset / sunrise): repaint lines, number pins and surface colours in place,
   // nothing reloads and Navigate keeps running (Chu 11/26: seamless). The rest of the look is CSS.
   // 🌙 Night only while Navigate runs (Chu 11/27): on when Navigate starts on a phone in dark mode, off when it stops/pauses

@@ -51,9 +51,10 @@
   // whole track (track page, ~12.5): deep forest greens, many thin layers, strong contrast
   // close-up (Navigate, Ride together, Walk, 14.5 and in): bright lime, cream cut edges, mid contrast
   const LOOKS = [
-    { z: 10,   shades: ["#b9e07c", "#98cd52", "#78b947", "#5aa63c", "#3f8b33"], shadow: 0.30, rim: [236, 246, 200, 0.28], edge: 0.84 },
-    { z: 12.5, shades: ["#9bd454", "#6eb640", "#4f9a35", "#2f7a26", "#1d5f1c"], shadow: 0.32, rim: [190, 230, 120, 0.22], edge: 0.88 },
-    { z: 14.5, shades: ["#c2dc45", "#a1c934", "#74b72b", "#46a227", "#25801d"], shadow: 0.26, rim: [246, 237, 192, 0.55], edge: 0.86 },
+    // overview: mid greens only, a few steps apart (sampled from gpt_phone_F1_paperhills), soft shadows, grain showing
+    { z: 10,   shades: ["#9ccf56", "#8dc34e", "#7eb848", "#6fac42", "#61a13a"], shadow: 0.14, rim: [244, 240, 196, 0.24], edge: 0.91, grain: 1.7 },
+    { z: 12.5, shades: ["#9bd454", "#6eb640", "#4f9a35", "#2f7a26", "#1d5f1c"], shadow: 0.32, rim: [190, 230, 120, 0.22], edge: 0.88, grain: 1 },
+    { z: 14.5, shades: ["#c2dc45", "#a1c934", "#74b72b", "#46a227", "#25801d"], shadow: 0.26, rim: [246, 237, 192, 0.55], edge: 0.86, grain: 1 },
   ];
   const hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
   LOOKS.forEach(l => { l.rgb = l.shades.map(hex); });
@@ -62,10 +63,10 @@
     for (let i = 0; i < LOOKS.length; i++) if (z >= LOOKS[i].z) { a = LOOKS[i]; b = LOOKS[Math.min(i + 1, LOOKS.length - 1)]; }
     const t = b === a ? 0 : Math.min(1, Math.max(0, (z - a.z) / (b.z - a.z))), m = (u, v) => u + (v - u) * t;
     return { rgb: a.rgb.map((c, i) => c.map((v, k) => m(v, b.rgb[i][k]))), shadow: m(a.shadow, b.shadow),
-      rim: a.rim.map((v, k) => m(v, b.rim[k])), edge: m(a.edge, b.edge) };
+      rim: a.rim.map((v, k) => m(v, b.rim[k])), edge: m(a.edge, b.edge), grain: m(a.grain, b.grain) };
   };
-  // height step between paper layers, by zoom: few wide layers zoomed out, thin wavy ones from the track page in
-  const stepFor = z => z >= 17 ? 10 : z >= 16 ? 15 : z >= 15 ? 20 : z >= 14 ? 30 : z >= 13 ? 40 : z >= 12 ? 60 : z >= 11 ? 90 : z >= 10 ? 120 : z >= 9 ? 160 : 220;
+  // height step between paper layers, by zoom: many thin wavy layers everywhere (Chu 12/14: no big flat blobs on the home map)
+  const stepFor = z => z >= 17 ? 10 : z >= 16 ? 15 : z >= 15 ? 20 : z >= 14 ? 30 : z >= 13 ? 40 : z >= 12 ? 60 : z >= 11 ? 55 : z >= 10 ? 65 : z >= 9 ? 80 : z >= 8 ? 90 : 110;
   // shade order: valley → top, then back down, so neighbouring layers always differ (the mockup's stripes)
   const SHADE = [0, 1, 2, 3, 4, 3, 2, 1];
 
@@ -80,7 +81,7 @@
       // zoomed out: drawn at normal sharpness (1/4 of the work: phones stay smooth on the home map)
       const D = z >= 12 ? DPR : 1, T = 256 * D;
       c.width = c.height = T;
-      const zs = Math.max(6, Math.min(z - 2, 12));         // smooth source: 2+ zoom levels coarser = soft paper curves
+      const zs = Math.max(6, Math.min(z - 2, 12));         // smooth source: 2 zoom levels coarser = soft paper curves
       const sc = 2 ** (z - zs), PAD = 7 * D;               // PAD canvas px around the tile for shadows
       // the tile (plus padding) in source-zoom pixels
       const px0 = (x * 256 - PAD / D) / sc, py0 = (y * 256 - PAD / D) / sc;
@@ -96,9 +97,9 @@
         const ox = (k % cols) * 256, oy = Math.floor(k / cols) * 256;
         for (let r = 0; r < 256; r++) mos.set(e.subarray(r * 256, r * 256 + 256), (oy + r) * MW + ox);
       });
-      // soften the heights (two light blurs): smooth paper curves instead of steps, most needed zoomed out
+      // soften the heights (light blurs): smooth paper curves instead of steps, most needed zoomed out
       const H = rows * 256, tmp = new Float32Array(mos.length);
-      for (let pass = 0; pass < (z < 12 ? 3 : 1); pass++) {
+      for (let pass = 0; pass < (z < 11 ? 2 : 1); pass++) {
         for (let r = 0; r < H; r++) { const o = r * MW; for (let i = 1; i < MW - 1; i++) tmp[o + i] = (mos[o + i - 1] + 2 * mos[o + i] + mos[o + i + 1]) / 4; tmp[o] = mos[o]; tmp[o + MW - 1] = mos[o + MW - 1]; }
         for (let r = 1; r < H - 1; r++) { const o = r * MW; for (let i = 0; i < MW; i++) mos[o + i] = (tmp[o + i - MW] + 2 * tmp[o + i] + tmp[o + i + MW]) / 4; }
       }
@@ -127,7 +128,7 @@
         const col = rgb[SHADE[((b % 8) + 8) % 8]];
         const gi = (((gy0 + j) % gw) * gw + ((gx0 + i) % gw)) * 4;
         const h = Math.sin((gx0 + i) * 12.9898 + (gy0 + j) * 78.233) * 43758.5453;
-        let f = (1 - L0.shadow * sh) * (low ? L0.edge : 1) * (grain.d[gi + 1] / gm) * (0.975 + 0.05 * (h - Math.floor(h)));
+        let f = (1 - L0.shadow * sh) * (low ? L0.edge : 1) * (1 + L0.grain * (grain.d[gi + 1] / gm - 1)) * (0.975 + 0.05 * (h - Math.floor(h)));
         let R = col[0] * f, G = col[1] * f, B = col[2] * f;
         if (rim) { R += (rr - R) * ra; G += (rg - G) * ra; B += (rb - B) * ra; }
         const o = (j * T + i) * 4;
@@ -136,6 +137,39 @@
       g.putImageData(img, 0, 0);
     },
   });
+
+  // ---- what town chips must not cover when zoomed out (Chu 12/14): track pins, track lines, no-ride zones ----
+  // set by the page: F1Map.avoid({ pins: [[lat,lng]…], lines: [[[lat,lng]…]…], zones: [[[lat,lng]…]…] })
+  const AV = Object.assign({ pins: [], lines: [], zones: [] }, window.cnxAvoid || {}), roadLayers = new Set(), projCache = new Map();
+  const proj = (ll, z) => { const p = L.CRS.EPSG3857.latLngToPoint(L.latLng(ll[0], ll[1]), z); return [p.x, p.y]; };
+  const projected = z => {
+    if (!projCache.has(z)) projCache.set(z, {
+      pins: AV.pins.map(p => proj(p, z)),
+      lines: AV.lines.map(l => l.map(p => proj(p, z))),
+      zones: AV.zones.map(l => l.map(p => proj(p, z))),
+    });
+    return projCache.get(z);
+  };
+  const inRing = (x, y, r) => { let c = false; for (let i = 0, j = r.length - 1; i < r.length; j = i++) {
+    const [xi, yi] = r[i], [xj, yj] = r[j]; if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) c = !c; } return c; };
+  function clash(b, z) {
+    const P = projected(z), near = (x, y, r) => x > b.minX - r && x < b.maxX + r && y > b.minY - r && y < b.maxY + r;
+    if (P.pins.some(([x, y]) => near(x, y, 15))) return true;
+    for (const l of P.lines) for (let i = 1; i < l.length; i++) {  // the segment's sample points, every few px
+      const [x0, y0] = l[i - 1], [x1, y1] = l[i], n = Math.max(1, Math.ceil(Math.hypot(x1 - x0, y1 - y0) / 4));
+      for (let k = 0; k <= n; k++) if (near(x0 + (x1 - x0) * k / n, y0 + (y1 - y0) * k / n, 4)) return true;
+    }
+    const cx = (b.minX + b.maxX) / 2, cy = (b.minY + b.maxY) / 2;
+    for (const r of P.zones) {
+      if ([[b.minX, b.minY], [b.maxX, b.minY], [b.minX, b.maxY], [b.maxX, b.maxY], [cx, cy]].some(([x, y]) => inRing(x, y, r))) return true;
+      if (r.some(([x, y]) => near(x, y, 0))) return true;
+    }
+    return false;
+  }
+  function avoid(a) {
+    Object.assign(AV, a); projCache.clear();
+    roadLayers.forEach(l => { try { l.clearLayout(); l.rerenderTiles(); } catch (e) {} });
+  }
 
   // ---- roads, rivers and village names from the offline map pieces ----
   function paperRoads(P) {
@@ -162,6 +196,16 @@
         const r = text.place(layout, geom, feature);
         if (!r) return r;
         return r.map(l => {
+          // zoomed out: keep the chip clear of track pins, track lines and the no-ride zone; nudge it, else leave it out
+          if (layout.zoom <= 11) {
+            const bb = l.bboxes[0], pad = 4, h = bb.maxY - bb.minY, w = bb.maxX - bb.minX;
+            const tries = [[0, 0], [0, -(h + 10)], [0, h + 10], [w / 2 + 16, 0], [-(w / 2 + 16), 0], [0, -(2 * h + 16)], [0, 2 * h + 16]];
+            const hit = tries.find(([dx, dy]) => !clash({ minX: bb.minX + dx - pad, minY: bb.minY + dy - pad, maxX: bb.maxX + dx + pad, maxY: bb.maxY + dy + pad }, layout.zoom));
+            if (!hit) return null;
+            const [dx, dy] = hit;
+            if (dx || dy) { const d0 = l.draw; l = { ...l, anchor: new l.anchor.constructor(l.anchor.x + dx, l.anchor.y + dy), draw: d0,
+              bboxes: [{ minX: bb.minX + dx, minY: bb.minY + dy, maxX: bb.maxX + dx, maxY: bb.maxY + dy }] }; }
+          }
           const bb = l.bboxes[0], a = l.anchor, draw = l.draw;
           const x0 = bb.minX - a.x - 7, y0 = bb.minY - a.y - 3, w = bb.maxX - bb.minX + 14, h = bb.maxY - bb.minY + 6;
           return { ...l, bboxes: [{ minX: a.x + x0, minY: a.y + y0, maxX: a.x + x0 + w, maxY: a.y + y0 + h }], draw: ctx => {
@@ -171,15 +215,17 @@
             ctx.beginPath(); ctx.roundRect(x0, y0, w, h, h / 2); ctx.fill(); ctx.stroke(); ctx.restore();
             draw(ctx);
           } };
-        });
+        }).filter(Boolean);
       },
     };
     const labels = [
       { dataLayer: "places", filter: (z, f) => z <= 11 ? town(f) : ["locality", "neighbourhood"].includes(f.props.kind), symbolizer: chip },
     ];
-    return P.leafletLayer({ url: "offline/tiles/{z}/{x}/{y}.mvt", maxDataZoom: 15, maxZoom: 19, paintRules: paint, labelRules: labels,
+    const layer = P.leafletLayer({ url: "offline/tiles/{z}/{x}/{y}.mvt", maxDataZoom: 15, maxZoom: 19, paintRules: paint, labelRules: labels,
       attribution: 'Heights: <a href="https://registry.opendata.aws/terrain-tiles/">AWS Terrain Tiles</a> · <a href="https://protomaps.com">Protomaps</a> &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors' });
+    roadLayers.add(layer);
+    return layer;
   }
 
-  window.F1Map = { PaperHills, paperRoads };
+  window.F1Map = { PaperHills, paperRoads, avoid };
 })();

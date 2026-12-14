@@ -1083,6 +1083,12 @@ function addNoRideZones(map, opts = {}) {
     const renderer = L.svg({ pane: "areas" }), patId = "noride" + L.stamp(map);
     L.geoJSON(area, { pane: "areas", renderer, interactive: false,
       style: { color: RESTRICTED, weight: 3, opacity: 1, fillColor: `url(#${patId})`, fillOpacity: 1 } }).addTo(map);
+    {  // town names on the paper map stay off the no-ride zone (f1map.js reads cnxAvoid when it loads)
+      const rings = []; (area.features || [area]).forEach(f => { const g = f.geometry || f;
+        (g.type === "Polygon" ? [g.coordinates] : g.type === "MultiPolygon" ? g.coordinates : []).forEach(poly => rings.push(poly[0].map(([x, y]) => [y, x]))); });
+      window.cnxAvoid = Object.assign(window.cnxAvoid || {}, { zones: rings });
+      if (window.F1Map && F1Map.avoid) F1Map.avoid(window.cnxAvoid);
+    }
     const svg = renderer._container, ns = "http://www.w3.org/2000/svg";
     const pat = document.createElementNS(ns, "pattern");
     Object.entries({ id: patId, width: 8, height: 8, patternUnits: "userSpaceOnUse" }).forEach(([k, v]) => pat.setAttribute(k, v));
