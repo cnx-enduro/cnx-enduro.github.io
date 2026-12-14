@@ -436,3 +436,58 @@ html:root.paper:not(.night) #list .card .ver { margin-left: -62px; margin-top: 4
 html:root.paper:not(.night) .detail-head h2 { font-family: var(--f1-disp) !important; font-weight: 900; font-size: 36px; line-height: 1; letter-spacing: 0; }
 html:root.paper:not(.night) :is(.rs-box h2, .recbox h3, .recbox .ef-h, .ag-head) { font-family: var(--f1-disp) !important; font-weight: 900; letter-spacing: 0; text-transform: none; }
 html:root.paper:not(.night) #list .card .card-news { margin-left: -62px; }
+
+/* ===== "Read before you ride" pop-up as gpt_F1_safety_popup / safety2 / safety3: hills-and-trail band on top, condensed title,
+   a cream inner card with a picture per point, big green Next. Pictures cut from the mockups (no words in them). ===== */
+.ag-art { display: none; }
+html:root.paper:not(.night) .agree .ag-box { position: relative; overflow: hidden; padding: 112px 16px 16px; border: 0; border-radius: 26px;
+  background: var(--f1-grain), #fbf3d6; box-shadow: 0 4px 0 #d6c48f, 0 18px 44px rgba(19,61,36,.4); }
+html:root.paper:not(.night) .agree .ag-box::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 104px;
+  background: url("img/f1/safe-band.webp") center bottom / cover no-repeat, #bfe9b0; }
+html:root.paper:not(.night) .agree .ag-head { font-size: 34px !important; line-height: 1 !important; text-align: center; margin: 0 0 4px; }
+html:root.paper:not(.night) .agree .ag-sub { text-align: center; font-family: "Nunito F1", system-ui, sans-serif; font-weight: 800; color: #2f5d2a; margin: 0 0 8px; }
+html:root.paper:not(.night) .agree .ag-dots { justify-content: center; gap: 10px; margin: 6px 0 10px; }
+html:root.paper:not(.night) .agree .ag-dots i { width: 11px; height: 11px; background: #c9dfae; }
+html:root.paper:not(.night) .agree .ag-dots i.on { background: #1f5f2e; }
+html:root.paper:not(.night) .agree .ag-card { margin: 0 0 14px; padding: 0 12px 14px; border: 0; border-radius: 20px; background: #f6ecc8; overflow: hidden; text-align: center;
+  box-shadow: inset 0 0 0 1.5px #e7d9a8, 0 3px 0 #dccb92; }
+html:root.paper:not(.night) .agree .ag-card:has(.ag-art) .ag-ic { display: none; }
+html:root.paper:not(.night) .agree .ag-art { display: block; align-self: stretch; width: auto; flex: none; height: 150px; margin: 0 -12px 10px; background: center / cover no-repeat; }
+html:root.paper:not(.night) .agree .ag-art.park { background-image: url("img/f1/safe-park.webp"); background-size: contain; height: 132px; margin-top: 10px; }
+html:root.paper:not(.night) .agree .ag-art.gpx { background-image: url("img/f1/safe-gpx.webp"); background-size: contain; height: 140px; margin-top: 10px; }
+html:root.paper:not(.night) .agree .ag-art.risk { background-image: url("img/f1/safe-risk.webp"); height: 190px; }
+html:root.paper:not(.night) .agree .ag-card b { display: block; font-family: var(--f1-disp) !important; font-weight: 900; font-size: 27px; line-height: 1.02; color: var(--f1-ink); }
+html:root.paper:not(.night) .agree .ag-card.red b { color: var(--f1-ink); }
+html:root.paper:not(.night) .agree .ag-card span { display: block; margin-top: 6px; font-family: "Nunito F1", system-ui, sans-serif; font-weight: 800; font-size: 15px; line-height: 1.3; color: #26331f; }
+html:root.paper:not(.night) .agree .ag-btns { gap: 10px; }
+html:root.paper:not(.night) .agree .ag-btns button { min-height: 58px; border-radius: 999px; font-family: "Nunito F1", system-ui, sans-serif !important; font-weight: 900; font-size: 22px; }
+html:root.paper:not(.night) .agree .ag-btns .ag-next { flex: 1.3; background: linear-gradient(180deg, #2a8a3e, #1d6b31) !important; color: #fffdf3 !important; border: 0 !important;
+  box-shadow: 0 4px 0 #134d23, 0 6px 14px rgba(19,61,36,.3) !important; }
+html:root.paper:not(.night) .agree .ag-btns .ag-back { flex: 1; background: #fbf6e2 !important; color: var(--f1-ink) !important; border: 0 !important; box-shadow: 0 3px 0 #d6c48f, 0 4px 10px rgba(19,61,36,.15) !important; }
+html:root.paper:not(.night) .agree .ag-btns .ag-back[style*="hidden"] { display: none; }
+
+/* ===== F1 drawn icons in place of emoji (common.js F1_ICONS puts data-ic on the icon box) ===== */
+html:root.paper:not(.night) [data-ic="bike"] { font-size: 0 !important; color: transparent; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 30' fill='none' stroke='%231f5f2e' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='9' cy='21' r='6.5' fill='%239ad84f'/%3E%3Ccircle cx='39' cy='21' r='6.5' fill='%239ad84f'/%3E%3Cpath d='M9 21 18 12h11l10 9M18 12l4 9h7l-6-9M27 7h5l3 6M14 12h7' stroke-width='3.2'/%3E%3C/svg%3E") center / contain no-repeat; }
+html:root.paper:not(.night) [data-ic="tyre"] { font-size: 0 !important; color: transparent; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32' fill='none' stroke='%231f5f2e' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='16' cy='16' r='12' fill='%231f5f2e'/%3E%3Ccircle cx='16' cy='16' r='6' fill='%23fbf3d6' stroke='%239ad84f'/%3E%3Cpath d='M16 4v3M16 25v3M4 16h3M25 16h3M7.5 7.5l2 2M22.5 22.5l2 2M24.5 7.5l-2 2M7.5 24.5l2-2' stroke='%239ad84f' stroke-width='2.2'/%3E%3C/svg%3E") center / contain no-repeat; }
+html:root.paper:not(.night) [data-ic="fuel"] { font-size: 0 !important; color: transparent; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32' fill='none' stroke='%231f5f2e' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8 9l4-4h11v22a2 2 0 0 1-2 2H10a2 2 0 0 1-2-2z' fill='%23e07a1f'/%3E%3Cpath d='M14 5V3h6v2M12 14l8 8M20 14l-8 8' stroke='%23fbf3d6'/%3E%3Cpath d='M23 11h3v10' /%3E%3C/svg%3E") center / contain no-repeat; }
+html:root.paper:not(.night) [data-ic="group"] { font-size: 0 !important; color: transparent; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32' fill='none' stroke='%231f5f2e' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='11' cy='11' r='4.5' fill='%239ad84f'/%3E%3Ccircle cx='22' cy='11' r='4.5' fill='%239ad84f'/%3E%3Cpath d='M3 27c0-5 3.5-8 8-8s8 3 8 8M14 27c0-5 3.5-8 8-8s7 3 7 8' fill='%239ad84f'/%3E%3C/svg%3E") center / contain no-repeat; }
+html:root.paper:not(.night) [data-ic="lock"] { font-size: 0 !important; color: transparent; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32' fill='none' stroke='%231f5f2e' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='7' y='14' width='18' height='14' rx='3' fill='%23f2b81e'/%3E%3Cpath d='M11 14v-4a5 5 0 0 1 10 0v4'/%3E%3Ccircle cx='16' cy='21' r='1.8' fill='%231f5f2e'/%3E%3C/svg%3E") center / contain no-repeat; }
+html:root.paper:not(.night) [data-ic="warn"] { font-size: 0 !important; color: transparent; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32' fill='none' stroke='%231f5f2e' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M16 4 29 27H3z' fill='%23f2b81e'/%3E%3Cpath d='M16 12v7M16 23v.5'/%3E%3C/svg%3E") center / contain no-repeat; }
+html:root.paper:not(.night) [data-ic="vest"] { font-size: 0 !important; color: transparent; background: url("img/f1/gear/g0.webp") center / contain no-repeat; }
+/* "Read before you ride" opened on the home page, like the safety pop-up: cream cards, the pop-up pictures, condensed titles */
+html:root.paper:not(.night) .notice.rowsmode { background: none; border: 0; box-shadow: none; padding: 0; }
+html:root.paper:not(.night) #noticeRows .nhead { font-family: var(--f1-disp) !important; font-weight: 900; font-size: 30px; line-height: 1; text-transform: none; letter-spacing: 0; color: var(--f1-ink); margin: 4px 0 2px; }
+html:root.paper:not(.night) #noticeRows .nsub { font-family: "Nunito F1", system-ui, sans-serif; font-weight: 800; color: #2f5d2a; margin: 0 0 10px; }
+html:root.paper:not(.night) :is(#noticeRows, .brows) .nrow { display: flex; align-items: center; gap: 12px; margin: 0 0 10px; padding: 10px 12px; border: 0 !important;
+  border-radius: 18px; background: var(--f1-grain), #fbf3d6; box-shadow: 0 3px 0 #d6c48f, 0 5px 12px rgba(19,61,36,.1); }
+html:root.paper:not(.night) :is(#noticeRows, .brows) .nrow b { font-family: var(--f1-disp) !important; font-weight: 900; font-size: 21px; line-height: 1.05; color: var(--f1-ink); }
+html:root.paper:not(.night) :is(#noticeRows, .brows) .nrow b + span { font-family: "Nunito F1", system-ui, sans-serif; font-weight: 700; color: #3f4f37; }
+html:root.paper:not(.night) .brows .nrow .nic { flex: none; width: 42px; height: 42px; }
+html:root.paper:not(.night) #noticeRows .nrow[data-art]:not([data-art=""]) .nic { flex: none; width: 96px; height: 66px; border-radius: 12px; font-size: 0 !important; background-position: center; background-size: cover; background-repeat: no-repeat; box-shadow: inset 0 0 0 1.5px rgba(19,61,36,.15); }
+html:root.paper:not(.night) #noticeRows .nrow[data-art]:not([data-art=""]) .nic * { display: none; }
+html:root.paper:not(.night) #noticeRows .nrow[data-art="park"] .nic { background-image: url("img/f1/safe-park.webp"); background-size: 150%; }
+html:root.paper:not(.night) #noticeRows .nrow[data-art="gpx"] .nic { background-image: url("img/f1/safe-gpx.webp"); background-size: 130%; }
+html:root.paper:not(.night) #noticeRows .nrow[data-art="risk"] .nic { background-image: url("img/f1/safe-risk.webp"); }
+html:root.paper:not(.night) #noticeRows .nrow.red b { color: #a3241a; }
+html:root.paper:not(.night) .guidemenu.safety details#rules { background: none !important; border: 0 !important; box-shadow: none !important; padding: 0 !important; }
+html:root.paper:not(.night) .guidemenu.safety #rulesBody { padding: 0 !important; margin: 0 !important; }

@@ -14,6 +14,10 @@ function cnxToast(html, ms = 3000) {
   if (!t) { t = document.createElement("div"); t.className = "cnxtoast"; t.setAttribute("role", "status"); document.body.appendChild(t); }
   t.innerHTML = html; t.hidden = false; clearTimeout(t._t); t._t = setTimeout(() => { t.hidden = true; }, ms);
 }
+// F1 drawn icons instead of emoji (f1.css draws them; other looks keep the emoji): the emoji → a key put on the icon's box
+const F1_ICONS = { "🏍️": "bike", "🏍": "bike", "🛞": "tyre", "🦺": "vest", "⛽": "fuel", "👥": "group", "🔒": "lock", "⚠️": "warn", "⚠": "warn",
+  "🥪": "cup", "⏸": "wait", "🪚": "leaf", "🧹": "sweep", "🙈": "hide", "👖": "pocket", "😕": "lost", "🆘": "sos", "💾": "save", "🚩": "flag" };
+function f1Key(emoji) { return F1_ICONS[String(emoji || "").trim()] || ""; }
 // An in-page "are you sure?" card instead of the phone's grey confirm() (which some browsers and in-app views never
 // show, so nothing happened). Same words; nothing is done until the person taps yes. → Promise<boolean>
 function cnxAsk(title, text, yes, no = "Cancel") {

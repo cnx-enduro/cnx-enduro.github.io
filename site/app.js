@@ -17,7 +17,7 @@
   if (site.notice) {
     const n = site.notice, icon = r => r.icon === "park" ? `<i class="sw"></i>` : esc(r.icon || "");
     $("noticeRows").innerHTML = `<p class="nhead">${esc(n.title)}</p>` + (n.sub ? `<p class="nsub">${esc(n.sub)}</p>` : "") +
-      n.rows.map(r => `<div class="nrow${r.red ? " red" : ""}"><span class="nic" aria-hidden="true">${icon(r)}</span><span><b>${esc(r.bold)}</b>${r.text ? `<span>${esc(r.text)}</span>` : ""}</span></div>`).join("");
+      n.rows.map(r => `<div class="nrow${r.red ? " red" : ""}" data-art="${{ park: "park", "🔒": "gpx", "⚠️": "risk" }[r.icon] || ""}"><span class="nic" aria-hidden="true">${icon(r)}</span><span><b>${esc(r.bold)}</b>${r.text ? `<span>${esc(r.text)}</span>` : ""}</span></div>`).join("");
     $("noticeRows").hidden = false;
     document.querySelector(".notice").classList.add("rowsmode");
     firstRun(n, icon);
@@ -43,7 +43,9 @@
     const show = () => {
       const r = n.rows[step], last = step === n.rows.length - 1;
       card.className = "ag-card" + (r.red ? " red" : "");
-      card.innerHTML = `<div class="ag-ic" aria-hidden="true">${icon(r)}</div><b>${esc(r.bold)}</b>${r.text ? `<span>${esc(r.text)}</span>` : ""}`;
+      // F1: a picture per point (no words in it), cut from the mockups; the old icon stays for the other looks
+      const art = { park: "park", "🔒": "gpx", "⚠️": "risk" }[r.icon] || "";
+      card.innerHTML = `${art ? `<div class="ag-art ${art}" aria-hidden="true"></div>` : ""}<div class="ag-ic" aria-hidden="true">${icon(r)}</div><b>${esc(r.bold)}</b>${r.text ? `<span>${esc(r.text)}</span>` : ""}`;
       void card.offsetWidth; card.classList.add("pop");  // the card pops in each step
       box.querySelectorAll(".ag-dots i").forEach((d, i) => d.classList.toggle("on", i <= step));
       next.textContent = last ? "I agree" : "Next →"; next.classList.toggle("ok", last);
@@ -63,7 +65,7 @@
   $("contribute").textContent = site.contribute;
   // One scannable row: icon, bold short line, small grey rest (same look as the notice box).
   // r.app + r.c: the app's name in its own colour (WhatsApp green, Google Maps blue, Messenger purple) with a matching dot.
-  const iconRow = r => r.head ? `<div class="nhead">${esc(r.head)}</div>` : `<div class="nrow"><span class="nic" aria-hidden="true">${r.c ? `<i class="adot" style="background:${esc(r.c)}"></i>` : esc(r.icon)}</span>` +
+  const iconRow = r => r.head ? `<div class="nhead">${esc(r.head)}</div>` : `<div class="nrow"><span class="nic" aria-hidden="true"${f1Key(r.icon) ? ` data-ic="${f1Key(r.icon)}"` : ""}>${r.c ? `<i class="adot" style="background:${esc(r.c)}"></i>` : esc(r.icon)}</span>` +
     `<span><b>${r.app ? `<span class="app" style="color:${esc(r.c)}">${esc(r.app)}</span> · ` : ""}${esc(r.bold)}</b>${r.text ? `<span>${esc(r.text)}</span>` : ""}</span></div>`;
   // Guide tiles: a tile opens its text under the tiles and closes the others; tap again to close.
   document.querySelectorAll("#guides button").forEach(b => b.addEventListener("click", () => {
