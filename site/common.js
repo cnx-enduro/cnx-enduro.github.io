@@ -34,8 +34,10 @@ function dots(n) {
 }
 
 function baseMap(el, opts = {}) {
-  const osm = L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
-    maxZoom: 19, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+  // F1 look (Chu 12/14): the German OpenStreetMap style writes place names in Latin letters under the Thai ones
+  // ("Chiang Mai", "Mae Rim"), closer to the mockup. Free, no key; donation-run, so light use only (this site's size).
+  const osm = L.tileLayer("https://tile.openstreetmap.de/{z}/{x}/{y}.png", {
+    maxZoom: 19, maxNativeZoom: 18, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
   });
   const topo = L.tileLayer("https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png", {
     maxZoom: 17, subdomains: "abc",

@@ -3,11 +3,14 @@
    Kept as they are: level colours L0–L4, route colours, safety colours (no-ride red, SOS, record red, lock amber, location blue).
    Night look (html.night) is left alone: every rule here is scoped to html.paper:not(.night). ===== */
 @font-face { font-family: "Nunito F1"; src: url("fonts/nunito-800.woff2") format("woff2"); font-weight: 600 900; font-display: swap; }
+/* condensed display capitals for the title, subtitle, nav pills, banner, "Difficulty levels", map-button words (Barlow Condensed Black, SIL OFL) */
+@font-face { font-family: "Barlow Cond F1"; src: url("fonts/barlow-condensed-900.woff2") format("woff2"); font-weight: 600 900; font-display: swap; }
 
 html:root.paper:not(.night) {
-  --f1-bg: #eef6ea; --f1-mint: #bef3d0; --f1-card: #fffdf6; --f1-card2: #f1f8ec; --f1-line: #d3e5cb;
+  --f1-bg: #dff3df; --f1-mint: #bef3d0; --f1-card: #fffdf6; --f1-card2: #f1f8ec; --f1-line: #d3e5cb;
   --f1-ink: #133d24; --f1-muted: #4d6a56; --f1-green: #1f7a3a; --f1-green2: #2f9a4c; --f1-light: #8fd36a;
   --f1-warn: #ffe45c; --f1-warnedge: #e0b800;
+  --f1-disp: "Barlow Cond F1", "Arial Narrow", sans-serif;
   --f1-font: "Nunito F1", ui-rounded, "SF Pro Rounded", system-ui, -apple-system, sans-serif;
   --f1-shadow: 0 2px 0 #d5e6cc, 0 6px 14px rgba(19,61,36,.08);
   --f1-btnshadow: 0 3px 0 rgba(19,61,36,.22);
@@ -18,75 +21,104 @@ html:root.paper:not(.night) {
 html.paper:not(.night) body { background: var(--f1-grain), var(--f1-bg); color: var(--f1-ink); }
 
 /* one rounded font for every bold title, label and button (beats the Paper serif rule); plain text stays the phone's own font */
-html:root.paper:not(.night) :is(h1, h2, h3, h4, h5, h6, b, strong, summary, label, button, th, dt, legend, .btn, .back, .section, #listHead,
-  .toplinks a, .lvf-t, .group, .strike, .cmcap, .ot, .fun, .cnxtoast, .findbike, .by, .end, .hl, .redline b, .fut, .og, .thanks, .rl, .how,
+html:root.paper:not(.night) :is(h1, h2, h3, h4, h5, h6, b, strong, summary, label, button, th, dt, legend, .btn, .back, .group, .strike, .cmcap, .ot, .fun, .cnxtoast, .findbike, .by, .end, .hl, .redline b, .fut, .og, .thanks, .rl, .how,
   .key > b, .na small, .mrow span, .qrtrack, .nhead, .cmkey span, .rules p, .ag-head, .no-go, .no-lbl, .navmapmsg, .rechint, .walkwarn,
-  .navdark, .navtoast, .locsign, .zonetip, .leaflet-bar a::before) {
+  .navdark, .navtoast, .zonetip) {
   font-family: var(--f1-font) !important; font-synthesis: none; }
 
-/* ---------- header: mint paper, logo pin, hills strip along the bottom edge ---------- */
+/* ---------- header (Chu 12/14: match the ChatGPT mockup): mint sky, logo pin, paper hills with the cream trail
+   from the pin INSIDE the header behind the title, the nav pills on the green band at the bottom. Hills = drawn SVG
+   (img/f1/header-hills*.svg, ~1 KB each) so they stay sharp on any screen and the trail starts at the pin. ---------- */
 html:root.paper:not(.night) .top {
-  position: relative; border-bottom: 0; padding-bottom: 30px;
-  background: var(--f1-grain),
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 40' preserveAspectRatio='none'%3E%3Cpath d='M0 20C120 6 230 4 360 16S600 30 740 14 1010 2 1200 16V40H0Z' fill='%23a6e08a'/%3E%3Cpath d='M0 28C160 12 300 16 470 26S800 34 960 20 1130 16 1200 22V40H0Z' fill='%2366b84a'/%3E%3Cpath d='M0 34C210 24 400 28 620 34S1000 28 1200 32V40H0Z' fill='%231f7a3a'/%3E%3C/svg%3E") left bottom / 100% 24px no-repeat,
-    var(--f1-mint); }
-/* phones: the hills strip is cut straight out of ChatGPT's F1 home mockup (img/f1/hills-header.webp, 4 KB, sky made see-through).
-   Wide screens keep the drawn SVG strip above: the picture is only 556 px wide and would blur. */
-@media (max-width: 820px) {
-  html:root.paper:not(.night) .top { padding-bottom: 38px;
-    background: url("img/f1/hills-header.webp") left bottom / 100% 34px no-repeat, var(--f1-grain), var(--f1-mint); }
+  position: relative; border-bottom: 0; padding: 14px 16px 12px; align-items: flex-start;
+  background: url("img/f1/header-hills.svg") left top / 390px 236px no-repeat,
+    linear-gradient(#7cc243, #7cc243) left bottom / 100% 60px no-repeat,
+    url("img/f1/header-hills-wide.svg") left top / 1600px 236px no-repeat,
+    var(--f1-grain), var(--f1-mint); }
+html:root.paper:not(.night) .top::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: var(--f1-grain); }
+html:root.paper:not(.night) .brand { position: relative; z-index: 1; padding-left: 70px; min-height: 64px; }
+html:root.paper:not(.night) .brand::before {  /* logo R (dirt bike in a GPS pin), in the F1 greens; its tip meets the trail */
+  content: ""; position: absolute; left: -4px; top: 0; width: 44px; height: 54px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='12 2 76 96'%3E%3Cpath d='M50 5C29 5 15 20 15 40C15 63 50 95 50 95C50 95 85 63 85 40C85 20 71 5 50 5Z' fill='%231f6f35' stroke='%23133d24' stroke-width='3'/%3E%3Ccircle cx='50' cy='40' r='28' fill='%23fffdf6'/%3E%3Cg transform='translate(24 8) scale(0.53)'%3E%3Cg fill='none' stroke='%23133d24' stroke-width='5'%3E%3Ccircle cx='22' cy='74' r='13'/%3E%3Ccircle cx='80' cy='74' r='13'/%3E%3C/g%3E%3Cpath d='M22 74 L44 62 M80 74 L68 40' stroke='%23133d24' stroke-width='4.5' stroke-linecap='round'/%3E%3Cpath d='M6 44 L30 50 L58 45 L64 50 L50 60 L32 60 Z' fill='%232f9a4c'/%3E%3Crect x='38' y='57' width='16' height='11' rx='2' fill='%23133d24'/%3E%3Cpath d='M70 54 L94 50 L90 56 L72 59Z' fill='%2366b84a'/%3E%3C/g%3E%3C/svg%3E") center / contain no-repeat; }
+html:root.paper:not(.night) .brand::after { content: ""; position: absolute; left: 56px; top: 4px; bottom: 26px; width: 3px; border-radius: 2px; background: var(--f1-ink); }
+html:root.paper:not(.night) .top h1 { font-family: var(--f1-disp) !important; font-weight: 900; color: var(--f1-ink); font-size: 33px; line-height: .98;
+  text-transform: uppercase; letter-spacing: .025em; }
+html:root.paper:not(.night) .top p { font-family: var(--f1-disp) !important; color: var(--f1-ink); font-weight: 900; font-size: 14px; text-transform: uppercase;
+  letter-spacing: .02em; margin-top: 6px; white-space: nowrap; }
+html:root.paper:not(.night) .top p .l1tag { font-family: var(--f1-disp); font-size: 14px; padding: 3px 7px 2px; border-radius: 6px; box-shadow: 0 2px 0 #0f5a25; margin-right: 4px; }
+/* nav pills on the green band */
+html:root.paper:not(.night) .toplinks { position: relative; z-index: 1; gap: 5px; padding-top: 58px; padding-bottom: 0; }
+html:root.paper:not(.night) .toplinks a { font-family: var(--f1-disp) !important; text-transform: uppercase; letter-spacing: .03em;
+  color: var(--f1-ink); background: #fbf3d6; border: 0; border-radius: 999px; padding: 8px 10px 7px; min-height: 0; font-size: 14.5px; font-weight: 900;
+  box-shadow: 0 3px 0 rgba(13,58,28,.35), inset 0 -2px 0 rgba(13,58,28,.08); }
+html:root.paper:not(.night) .toplinks a:hover, html:root.paper:not(.night) .toplinks a.on { background: var(--f1-card); color: var(--f1-green); }
+html:root.paper:not(.night) #topLinks a[href="rules/"] { color: var(--f1-ink); }
+/* wide screens: one row; the wide hills run along the whole bottom, pills sit on them at the right */
+@media (min-width: 1101px) {
+  html:root.paper:not(.night) .top { padding: 14px 20px 18px; min-height: 148px;
+    background: url("img/f1/header-hills-wide.svg") left bottom / 1600px 150px no-repeat,
+      linear-gradient(#7cc243, #7cc243) left bottom / 100% 24px no-repeat, var(--f1-grain), var(--f1-mint); }
+  html:root.paper:not(.night) .toplinks { padding-top: 70px; }
+  html:root.paper:not(.night) .brand::after { bottom: 4px; }
+  html:root.paper:not(.night) .top h1 { font-size: 36px; }
 }
-/* bottom of the page: the paper hills again, also cut from the mockup (img/f1/hills-footer.webp, 4 KB) */
-html:root.paper:not(.night) .panel::after { content: ""; display: block; height: 72px; margin: 18px -16px 0;
-  background: url("img/f1/hills-footer.webp") center top / cover no-repeat; }
-html:root.paper:not(.night) .brand { position: relative; padding-left: 50px; min-height: 48px; }
-html:root.paper:not(.night) .brand::before {  /* logo R (dirt bike in a GPS pin), in the F1 greens */
-  content: ""; position: absolute; left: 0; top: 50%; width: 42px; height: 48px; transform: translateY(-50%);
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='12 2 76 96'%3E%3Cpath d='M50 5C29 5 15 20 15 40C15 63 50 95 50 95C50 95 85 63 85 40C85 20 71 5 50 5Z' fill='%231f7a3a' stroke='%23133d24' stroke-width='3'/%3E%3Ccircle cx='50' cy='40' r='28' fill='%23fffdf6'/%3E%3Cg transform='translate(24 8) scale(0.53)'%3E%3Cg fill='none' stroke='%23133d24' stroke-width='5'%3E%3Ccircle cx='22' cy='74' r='13'/%3E%3Ccircle cx='80' cy='74' r='13'/%3E%3C/g%3E%3Cpath d='M22 74 L44 62 M80 74 L68 40' stroke='%23133d24' stroke-width='4.5' stroke-linecap='round'/%3E%3Cpath d='M6 44 L30 50 L58 45 L64 50 L50 60 L32 60 Z' fill='%232f9a4c'/%3E%3Crect x='38' y='57' width='16' height='11' rx='2' fill='%23133d24'/%3E%3Cpath d='M70 54 L94 50 L90 56 L72 59Z' fill='%2366b84a'/%3E%3C/g%3E%3C/svg%3E") center / contain no-repeat; }
-html:root.paper:not(.night) .top h1 { font-weight: 800; color: var(--f1-ink); font-size: 21px; line-height: 1.1; text-transform: uppercase; letter-spacing: .01em; }
-html:root.paper:not(.night) .top p { color: var(--f1-ink); font-weight: 600; }
-/* top links = small cream pills, like the mockup */
-html:root.paper:not(.night) .toplinks { gap: 5px; padding-top: 10px; padding-bottom: 2px; }
-html:root.paper:not(.night) .toplinks a { color: var(--f1-ink); background: var(--f1-card); border: 1.5px solid #b9dcb0; border-radius: 999px;
-  padding: 7px 9px; min-height: 0; font-size: 13px; font-weight: 800; box-shadow: 0 2px 0 rgba(19,61,36,.14); }
-html:root.paper:not(.night) .toplinks a:hover, html:root.paper:not(.night) .toplinks a.on { background: var(--f1-card2); border-color: var(--f1-green); color: var(--f1-green); }
-html:root.paper:not(.night) #topLinks a[href="rules/"] { color: var(--f1-green); }
+@media (min-width: 821px) and (max-width: 1100px) {  /* tablets: phone header, wider */
+  html:root.paper:not(.night) .toplinks { margin: 0; padding-left: 0; width: 100%; }
+}
 
-/* ---------- map: greener paper tint on the live tiles ---------- */
-html:root.paper:not(.night) .leaflet-tile-pane { filter: grayscale(.3) sepia(.35) hue-rotate(55deg) saturate(1.9) brightness(1.02) contrast(1.04) !important; }
+/* ---------- map: Latin place names (German OSM style, see common.js) with a soft green paper tint ---------- */
+html:root.paper:not(.night) .leaflet-tile-pane { filter: sepia(.25) hue-rotate(50deg) saturate(1.35) brightness(1.02) contrast(1.03) !important; }
 html:root.paper:not(.night) .leaflet-container, html:root.paper:not(.night) #map { background: #e3f0dc; }
+/* cream strip under the map: scale bar on the left; the no-ride warning and the credit on the right (not while navigating) */
+html:root.paper:not(.night) body:not(.navmode) #map .leaflet-control-container::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 40px;
+  z-index: 750; pointer-events: none; background: var(--f1-grain), #fbf3d6; border-top: 2px solid #e7dcb6; }
+html:root.paper:not(.night) body:not(.navmode) #map .leaflet-bottom { z-index: 1000; }
+html:root.paper:not(.night) body:not(.navmode) #map .leaflet-control-attribution { background: transparent; text-align: right; line-height: 1.25; padding: 3px 8px 3px 10px; width: max-content; max-width: 300px; margin-bottom: 1px; border-left: 2px solid rgba(19,61,36,.5);
+  font-family: var(--f1-disp); text-transform: uppercase; letter-spacing: .03em; font-size: 10.5px; color: var(--f1-ink); }
+html:root.paper:not(.night) body:not(.navmode) #map .leaflet-control-attribution a { color: var(--f1-ink); }
+html:root.paper:not(.night) body:not(.navmode) #map .leaflet-control-attribution .areakey { display: block; font-family: var(--f1-disp) !important; font-size: 11px; font-weight: 900; letter-spacing: 0; white-space: nowrap; }
+html:root.paper:not(.night) body:not(.navmode) #map .leaflet-control-attribution .areakey + span[aria-hidden] { display: none; }
+html:root.paper:not(.night) body:not(.navmode) #map .leaflet-control-scale { margin: 26px 0 9px 10px !important; }
+html:root.paper:not(.night) body:not(.navmode) #map .leaflet-control-scale-line { background: transparent; border-color: var(--f1-ink); border-width: 0 2px 2px; color: var(--f1-ink);
+  font-family: var(--f1-disp); font-weight: 900; font-size: 12px; }
 
-/* ---------- map buttons: cream circles, forest edge and icon, word under the icon (meaning colours kept) ---------- */
+/* ---------- map buttons (mockup): cream fill, dark-green ring, condensed capital word under a bigger icon. On-state colours kept. ---------- */
 html:root.paper:not(.night) :is(.leaflet-bar.walkbtn, .leaflet-bar.recbtn, .leaflet-bar.offsave, .leaflet-bar.rainlock, .leaflet-bar.locate) {
-  border-radius: 50% !important; box-shadow: 0 3px 0 rgba(19,61,36,.25), 0 4px 10px rgba(19,61,36,.18) !important; }
+  border-radius: 50% !important; box-shadow: 0 3px 0 rgba(13,58,28,.35), 0 5px 12px rgba(13,58,28,.2) !important; }
 html:root.paper:not(.night) :is(.leaflet-bar.walkbtn, .leaflet-bar.recbtn, .leaflet-bar.offsave, .leaflet-bar.rainlock, .leaflet-bar.locate) a {
-  width: 50px !important; height: 50px !important; border-radius: 50% !important; border: 2px solid var(--f1-green) !important; }
+  width: 58px !important; height: 58px !important; border-radius: 50% !important; border: 2.5px solid var(--f1-ink) !important; gap: 1px !important; }
 html:root.paper:not(.night) .leaflet-bar.walkbtn a:not(.on), html:root.paper:not(.night) .leaflet-bar.rainlock a:not(.on),
 html:root.paper:not(.night) .leaflet-bar.recbtn a:not(.on), html:root.paper:not(.night) .leaflet-bar.locate a:not(.on),
-html:root.paper:not(.night) .leaflet-bar.offsave a:not(.saved):not(.update):not(.busy) { background: var(--f1-card); color: var(--f1-ink); }
-html:root.paper:not(.night) .leaflet-bar a::before { font-weight: 800 !important; letter-spacing: .3px; }
-html:root.paper:not(.night) .leaflet-bar.offsave a::before { font-size: 8.5px !important; }
-html:root.paper:not(.night) .leaflet-bottom.leaflet-left > .leaflet-control:not(.leaflet-control-scale) { margin-bottom: 8px; }
+html:root.paper:not(.night) .leaflet-bar.offsave a:not(.saved):not(.update):not(.busy) { background: #fbf3d6; color: var(--f1-ink); }
+html:root.paper:not(.night) .leaflet-bar a::before { font-family: var(--f1-disp) !important; font-weight: 900 !important; font-size: 12.5px !important; letter-spacing: .03em !important; }
+html:root.paper:not(.night) .leaflet-bar.offsave a::before { font-size: 11px !important; letter-spacing: 0 !important; }
+html:root.paper:not(.night) .leaflet-bar.rainlock a svg, html:root.paper:not(.night) .leaflet-bar.offsave a svg, html:root.paper:not(.night) .leaflet-bar.walkbtn .wink { width: 24px !important; height: 24px !important; }
+html:root.paper:not(.night) .leaflet-bar.locate a svg { width: 28px; height: 28px; }
+html:root.paper:not(.night) .leaflet-bottom.leaflet-left > .leaflet-control:not(.leaflet-control-scale) { margin-bottom: 10px; margin-left: 12px; }
+html:root.paper:not(.night) .leaflet-bottom.leaflet-right > .leaflet-control { margin-right: 12px; }
+html:root.paper:not(.night) .locate .locsign { bottom: 64px; }
 /* compass + layers: same family */
-html:root.paper:not(.night) .leaflet-bottom.leaflet-right .compass.leaflet-control { border: 2px solid var(--f1-green) !important; border-radius: 50% !important;
-  box-shadow: 0 3px 0 rgba(19,61,36,.25), 0 4px 10px rgba(19,61,36,.18) !important; }
-html:root.paper:not(.night) .leaflet-bar.compass a { border-radius: 50% !important; }
-html:root.paper:not(.night) .leaflet-bar.compass a:not(.route) { background: var(--f1-card); }
+html:root.paper:not(.night) .leaflet-bottom.leaflet-right .compass.leaflet-control { border: 2.5px solid var(--f1-ink) !important; border-radius: 50% !important;
+  box-shadow: 0 3px 0 rgba(13,58,28,.35), 0 5px 12px rgba(13,58,28,.2) !important; }
+html:root.paper:not(.night) .leaflet-bar.compass a { width: 52px !important; height: 52px !important; border-radius: 50% !important; }
+html:root.paper:not(.night) .leaflet-bar.compass a:not(.route) { background: #fbf3d6; }
 html:root.paper:not(.night) .compass .c { fill: var(--f1-ink); }
-html:root.paper:not(.night) .leaflet-control-layers { background: var(--f1-card); border: 2px solid var(--f1-green) !important; border-radius: 14px !important;
-  box-shadow: 0 3px 0 rgba(19,61,36,.25), 0 4px 10px rgba(19,61,36,.18) !important; }
-html:root.paper:not(.night) .leaflet-control-layers-toggle {
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23133d24' stroke-width='2' stroke-linejoin='round'%3E%3Cpath d='M12 3 2 8l10 5 10-5z' fill='%23c9f0d6'/%3E%3Cpath d='m2 12 10 5 10-5M2 16l10 5 10-5'/%3E%3C/svg%3E") center / 26px no-repeat !important; }
-html:root.paper:not(.night) .locate .locsign { border: 2px solid var(--f1-green); background: var(--f1-card); color: var(--f1-ink); border-radius: 999px; }
+html:root.paper:not(.night) .leaflet-control-layers { background: #fbf3d6; border: 2.5px solid var(--f1-ink) !important; border-radius: 16px !important;
+  box-shadow: 0 3px 0 rgba(13,58,28,.35), 0 5px 12px rgba(13,58,28,.2) !important; }
+html:root.paper:not(.night) .leaflet-control-layers-toggle { width: 56px !important; height: 56px !important;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23133d24' stroke-width='1.8' stroke-linejoin='round'%3E%3Cpath d='M12 3 2 8l10 5 10-5z' fill='%2396cf6b'/%3E%3Cpath d='m2 12 10 5 10-5' fill='%235fae45'/%3E%3Cpath d='m2 16 10 5 10-5' fill='%232f8a41'/%3E%3C/svg%3E") center / 32px no-repeat !important; }
+html:root.paper:not(.night) .locate .locsign { border: 2px solid var(--f1-ink); background: #fbf3d6; color: var(--f1-ink); border-radius: 999px;
+  font-family: var(--f1-disp) !important; font-weight: 900; font-size: 13px; padding: 2px 9px; }
 html:root.paper:not(.night) .locate .locsign.on { background: #1446c8; color: #fff; }
-html:root.paper:not(.night) .leaflet-control-scale-line { background: rgba(255,253,246,.85); border-color: var(--f1-ink); color: var(--f1-ink); }
-html:root.paper:not(.night) .leaflet-control-attribution { background: rgba(255,253,246,.9); }
-html:root.paper:not(.night) .tstart span, html:root.paper:not(.night) .poi { border-color: var(--f1-ink); }
+/* track number pins: round, cream ring, level colour kept */
+html:root.paper:not(.night) .tstart span { border-radius: 50% !important; border: 2.5px solid #fffdf6 !important; box-shadow: 0 0 0 1.5px var(--f1-ink), 0 2px 4px rgba(13,58,28,.4);
+  font-family: var(--f1-font); font-weight: 800; }
+html:root.paper:not(.night) .poi { border-color: var(--f1-ink); }
 
 /* ---------- warning banner: "Read before you ride" ---------- */
 html:root.paper:not(.night) .readfirst { background: var(--f1-warn); border: 2px solid var(--f1-warnedge); color: var(--f1-ink); border-radius: 16px;
   min-height: 58px; padding: 10px 14px; box-shadow: 0 3px 0 #d9b200, 0 6px 14px rgba(19,61,36,.1); }
-html:root.paper:not(.night) .readfirst b { font-size: 18px; font-weight: 800; color: var(--f1-ink); }
+html:root.paper:not(.night) .readfirst b { font-family: var(--f1-disp) !important; text-transform: uppercase; letter-spacing: .03em; font-size: 25px; font-weight: 900; color: var(--f1-ink); }
 html:root.paper:not(.night) .readfirst .rf-i { font-size: 0; height: 26px;  /* ⚠️ emoji swapped for a drawn triangle; the emoji stays in the page for screen readers */
   background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2.8 1.8 20.6h20.4z' fill='none' stroke='%23133d24' stroke-width='2.2' stroke-linejoin='round'/%3E%3Cpath d='M12 9v5.6' stroke='%23133d24' stroke-width='2.4' stroke-linecap='round'/%3E%3Ccircle cx='12' cy='17.4' r='1.4' fill='%23133d24'/%3E%3C/svg%3E") center / 26px no-repeat; }
 html:root.paper:not(.night) .readfirst .rf-a { color: var(--f1-ink); font-size: 26px; font-weight: 800; }
@@ -99,10 +131,12 @@ html:root.paper:not(.night) #list .card .swatch { background: transparent !impor
 html:root.paper:not(.night) #list .card .num { color: var(--f1-green); font-family: var(--f1-font) !important; font-weight: 800; }
 html:root.paper:not(.night) #list .card h3 { font-weight: 800; font-size: 18px; color: var(--f1-ink); }
 html:root.paper:not(.night) .lvfold > summary { min-height: 58px; padding: 10px 14px; }
-html:root.paper:not(.night) .lvfold .lvf-t { font-size: 17px; font-weight: 800; color: var(--f1-ink); }
+html:root.paper:not(.night) .lvfold .lvf-t { font-family: var(--f1-disp) !important; text-transform: uppercase; letter-spacing: .02em; font-size: 20px; font-weight: 900; color: var(--f1-ink); white-space: nowrap; }
 html:root.paper:not(.night) .lvfold > summary::after { color: var(--f1-ink); font-weight: 800; }
 html:root.paper:not(.night) .lvf-dots i { font-family: var(--f1-font); border-radius: 7px; padding: 3px 7px; font-size: 12px; }
-html:root.paper:not(.night) .section, html:root.paper:not(.night) #listHead { color: var(--f1-green); font-weight: 800; letter-spacing: .14em; }
+html:root.paper:not(.night) .section, html:root.paper:not(.night) #listHead { color: var(--f1-ink); font-family: var(--f1-disp) !important; font-weight: 900; letter-spacing: .3em; font-size: 17px; }
+/* TRACKS heading sits on the paper hills band with the trail (cut from the ChatGPT mockup, img/f1/hills-footer.webp) */
+html:root.paper:not(.night) #listHead { margin: 6px -16px 10px; padding: 8px 16px 62px; background: url("img/f1/hills-footer.webp") center bottom / 100% 58px no-repeat; }
 html:root.paper:not(.night) .chips span, html:root.paper:not(.night) .surf { border-color: #b9dcb0; }
 
 /* ---------- buttons: forest-green rounded ---------- */
@@ -129,3 +163,32 @@ html:root.paper:not(.night) .fact { background: var(--f1-card); border: 1px soli
 html:root.paper:not(.night) .leaflet-bar.offsave a::before { font-size: 7.5px !important; letter-spacing: 0 !important; }
 html:root.paper:not(.night) .leaflet-control-zoom { border: 2px solid var(--f1-green) !important; border-radius: 14px !important; overflow: hidden; box-shadow: 0 3px 0 rgba(19,61,36,.25) !important; }
 html:root.paper:not(.night) .leaflet-control-zoom a { background: var(--f1-card); color: var(--f1-ink); font-family: var(--f1-font); }
+
+/* ---------- track cards like the "Pick a track" mockup (CSS only, same words): big green number, name, level badge under it,
+   small icons before distance and time, the surface line as a green bar ---------- */
+html:root.paper:not(.night) #list .card { grid-template-columns: 0 1fr; gap: 0; padding: 14px 14px 14px 12px; background: #fbf3d6; border: 1.5px solid #e2d3a4;
+  box-shadow: 0 3px 0 #cdbf8e, 0 6px 14px rgba(19,61,36,.1); }
+html:root.paper:not(.night) #list .card:hover, html:root.paper:not(.night) #list .card.hl { background: #fff8e0; border-color: var(--f1-green); }
+html:root.paper:not(.night) #list .card > span:not(.swatch) { position: relative; padding-left: 70px; min-height: 64px; }
+html:root.paper:not(.night) #list .card .num { position: absolute; left: 0; top: -4px; width: 66px; margin: 0; font-family: var(--f1-disp) !important; font-weight: 900;
+  font-size: 54px; line-height: 1; letter-spacing: 0; color: #5aa532; -webkit-text-stroke: 1px #2f7a2a; text-shadow: 0 2px 0 rgba(19,61,36,.18); }
+html:root.paper:not(.night) #list .card h3 { font-size: 21px; line-height: 1.12; font-weight: 800; color: var(--f1-ink); }
+html:root.paper:not(.night) #list .stats { gap: 6px 0; margin: 6px 0 0 -70px; font-size: 13px; align-items: center; flex-wrap: wrap; }
+html:root.paper:not(.night) #list .stats > span:first-child { margin-left: 70px; }
+html:root.paper:not(.night) #list .stats > span:first-child { flex-basis: 100%; }
+html:root.paper:not(.night) #list .stats .lvtag { font-family: var(--f1-font); font-size: 13px; padding: 2px 9px; border-radius: 7px; box-shadow: 0 2px 0 rgba(0,0,0,.25); }
+html:root.paper:not(.night) #list .stats > span:not(:first-child) { display: inline-flex; align-items: center; gap: 3px; }
+html:root.paper:not(.night) #list .stats > span:not(:first-child):not(:nth-child(2))::before { content: "·"; margin: 0 5px 0 3px; color: var(--f1-muted); font-weight: 800; }
+html:root.paper:not(.night) #list .stats b { font-weight: 800; color: var(--f1-ink); }
+html:root.paper:not(.night) #list .stats > span:nth-child(2) b::before, html:root.paper:not(.night) #list .stats > span:nth-child(3) b::before {
+  content: ""; display: inline-block; width: 14px; height: 14px; margin-right: 3px; vertical-align: -2px; background: center / contain no-repeat; }
+html:root.paper:not(.night) #list .stats > span:nth-child(2) b::before { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2C8 2 5 5 5 9c0 5.5 7 13 7 13s7-7.5 7-13c0-4-3-7-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z' fill='%23133d24'/%3E%3C/svg%3E"); }
+html:root.paper:not(.night) #list .stats > span:nth-child(3) b::before { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23133d24' stroke-width='2.6' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 7v5l3 2'/%3E%3C/svg%3E"); }
+/* surface line: a full-width green bar with the same words in it */
+html:root.paper:not(.night) #list .card .chips { display: block; margin: 8px 0 0 -70px; }
+html:root.paper:not(.night) #list .card .chip:first-child { display: block; text-align: center; background: linear-gradient(180deg, #2f8a41, #1f6f35); color: #fffdf6; border: 0;
+  border-radius: 999px; padding: 3px 10px; font-family: var(--f1-font); font-weight: 800; font-size: 12.5px; box-shadow: inset 0 -2px 0 rgba(0,0,0,.18); }
+html:root.paper:not(.night) #list .card .chip:not(:first-child) { display: inline-block; margin-top: 6px; }
+html:root.paper:not(.night) #list .card .ver { margin-left: -70px; }
+/* the no-ride warning stays hidden on a track page, as before */
+html:root.paper:not(.night) body:not(.navmode) #map.ontrack .leaflet-control-attribution .areakey { display: none; }
