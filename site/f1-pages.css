@@ -172,3 +172,14 @@ body.f1p.join .msg.err { background: #fde2e0 !important; color: #8e1b1b !importa
 body.f1p.join .done { background: var(--cream) !important; border: 0 !important; border-radius: 22px !important; box-shadow: 0 3px 0 var(--green), 0 6px 14px rgba(19,61,36,.15); color: var(--ink); }
 body.f1p.join .done h2 { color: var(--green) !important; }
 body.f1p.join .done .meme { color: #b45309 !important; }
+
+/* ---- About this group (legal): the same cream cards with a mint picture and a green number ---- */
+body.f1p.legal .rule { background: var(--cream) !important; border: 0 !important; border-radius: 18px !important; padding: 14px !important; margin: 0 0 10px !important;
+  box-shadow: 0 3px 0 #d6c48f, 0 6px 14px rgba(19,61,36,.1); }
+body.f1p.legal .ico { background: var(--mint) !important; color: var(--green) !important; border-radius: 14px; }
+body.f1p.legal .ico .n { background: var(--green) !important; color: #fffdf6 !important; }
+body.f1p.legal .rule b { color: var(--ink) !important; font-size: 17px !important; }
+body.f1p.legal .rule span { color: var(--muted) !important; }
+body.f1p.legal .rule a, body.f1p.legal .hl { color: var(--green) !important; }
+body.f1p.legal .nots { color: var(--ink); }
+body.f1p.legal .nots span { background: #fde2e0 !important; color: #8e1b1b !important; border: 0 !important; }
