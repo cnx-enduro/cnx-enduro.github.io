@@ -192,3 +192,20 @@ html:root.paper:not(.night) #list .card .chip:not(:first-child) { display: inlin
 html:root.paper:not(.night) #list .card .ver { margin-left: -70px; }
 /* the no-ride warning stays hidden on a track page, as before */
 html:root.paper:not(.night) body:not(.navmode) #map.ontrack .leaflet-control-attribution .areakey { display: none; }
+
+/* ---------- track page (gpt_F1_track): cream paper under the map, big name, filled "OK when wet" chip, small buttons in one row ---------- */
+html:root.paper:not(.night) body.trackpage { background: var(--f1-grain), #f8f0d6; }
+html:root.paper:not(.night) #profile { background: var(--f1-grain), #fbf3d6; border-top: 2px solid #e7dcb6; }
+html:root.paper:not(.night) #profile .axis { color: var(--f1-ink); font-family: var(--f1-font); font-weight: 800; }
+html:root.paper:not(.night) .detail-head .muted.small { color: var(--f1-ink); font-family: var(--f1-font); font-weight: 800; font-size: 15px; }
+html:root.paper:not(.night) .detail-head .lvtag { font-family: var(--f1-font); font-size: 14px; padding: 2px 9px; border-radius: 7px; box-shadow: 0 2px 0 rgba(0,0,0,.25); }
+html:root.paper:not(.night) .detail-head h2 { font-size: 31px; line-height: 1.08; font-weight: 800; color: var(--f1-ink); margin: 4px 0 8px; }
+html:root.paper:not(.night) .detail-head .chip { font-family: var(--f1-font); font-weight: 800; font-size: 14px; padding: 4px 12px; }
+html:root.paper:not(.night) .detail-head .chip.ok { background: #d6f0c4; border: 1.5px solid #7cc25a; color: #1f6f35; }
+html:root.paper:not(.night) #detail .actions { gap: 10px 8px; }
+html:root.paper:not(.night) #detail .actions .btn.navgo, html:root.paper:not(.night) #detail .actions .btn.ridego { flex: 1 1 40%; min-height: 54px; font-size: 19px; justify-content: center; }
+html:root.paper:not(.night) #detail .actions .btn:not(.navgo):not(.ridego) { flex: 1 1 auto; min-height: 42px; padding: 7px 10px; font-size: 13.5px; justify-content: center;
+  background: #fbf3d6; border: 0; box-shadow: 0 3px 0 #cdbf8e, 0 4px 10px rgba(19,61,36,.12); }
+html:root.paper:not(.night) #detail .actions .btn.dirgo .gpin { width: 14px; height: 14px; }
+html:root.paper:not(.night) #detail .back { background: #fbf3d6 !important; border: 0 !important; box-shadow: 0 3px 0 #cdbf8e, 0 4px 10px rgba(19,61,36,.12) !important; font-size: 19px; }
+html:root.paper:not(.night) .fact { background: #fbf3d6; border-color: #e2d3a4; box-shadow: 0 3px 0 #cdbf8e; }
