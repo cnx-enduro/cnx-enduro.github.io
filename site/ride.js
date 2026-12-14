@@ -35,6 +35,7 @@ function setupRide(h) {  // h: { map, current(), startNav(), navOn(), count(trac
   const colorOf = uid => RIDE_COLORS[[...uid].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7) % RIDE_COLORS.length];
   const km = m => m >= 1000 ? (m / 1000).toFixed(1) + " km" : Math.round(m / 10) * 10 + " m";
   const mins = ms => Math.max(1, Math.round(ms / 60000)) + " min";
+  let strip = null;  // the rider strip over the map (made with the 🆘 button below)
 
   // ---- Firebase, loaded on first use ----
   async function connect() {
@@ -182,6 +183,7 @@ function setupRide(h) {  // h: { map, current(), startNav(), navOn(), count(trac
     Object.values(marks).forEach(m => m.remove()); marks = {}; riders = {}; g = null; sosMine = false; waitShown = false;
     store.set(null); ridersCache.set({}); document.body.classList.remove("inride"); status = null;
     chip.hidden = true; banner.hidden = true; wait.hidden = true; stat.hidden = true; sosBtn.hidden = true;
+    if (strip) { strip.hidden = true; h.map.getContainer().style.removeProperty("--strip"); }
   }
   function ended(msg) {
     if (!g) return;
@@ -313,6 +315,27 @@ function setupRide(h) {  // h: { map, current(), startNav(), navOn(), count(trac
   const sosBtn = document.createElement("button");
   sosBtn.type = "button"; sosBtn.className = "ridesosbtn"; sosBtn.hidden = true;
   h.map.getContainer().appendChild(sosBtn);
+  // the group at a glance over the map (gpt_F1_ride2): up to 3 riders, front first, km ahead / behind you; tap = the full list
+  strip = document.createElement("button");
+  strip.type = "button"; strip.className = "ridestrip"; strip.hidden = true;
+  h.map.getContainer().appendChild(strip);
+  if (window.L) L.DomEvent.disableClickPropagation(strip);
+  strip.onclick = () => openList();
+  const paintStrip = () => {
+    if (!strip) return;
+    const box = h.map.getContainer(), meM = g ? along(riders[me] || {}) : null;
+    const rows = g ? Object.entries(riders).filter(([id]) => id !== me).map(([id, r]) => ({ id, r, m: along(r) }))
+      .sort((a, b) => (b.m ?? -1) - (a.m ?? -1)).slice(0, 3) : [];
+    strip.hidden = !rows.length || mode === "hide";
+    if (strip.hidden) { box.style.removeProperty("--strip"); return; }
+    strip.innerHTML = rows.map(({ id, r, m }) => {
+      const st = isStale(r), d = m != null && meM != null ? m - meM : null;
+      const right = st ? "not updating · " + mins(Date.now() - r.t) : d == null ? "" : `${km(Math.abs(d))} ${d >= 0 ? "ahead" : "behind"}`;
+      return `<span class="rsr${st ? " stale" : ""}"><i style="--c:${st ? "#8a8f98" : colorOf(id)}">${esc((r.n || "?")[0].toUpperCase())}</i>` +
+        `<b>${esc(r.n || "?")}${r.role === "lead" ? " 🚩" : r.role === "sweep" ? " 🧹" : ""}${r.sos ? " 🆘" : ""}</b><em>${right}</em></span>`;
+    }).join("");
+    box.style.setProperty("--strip", (strip.offsetHeight ? strip.offsetHeight + 8 : 0) + "px");  // lifts the side buttons above it
+  };
   if (window.L) { L.DomEvent.disableClickPropagation(sosBtn); L.DomEvent.disableScrollPropagation(sosBtn); }
   let sosHold = null, sosHeldAt = 0;
   const paintSosBtn = () => {
@@ -364,7 +387,7 @@ function setupRide(h) {  // h: { map, current(), startNav(), navOn(), count(trac
       else { marks[id].setLatLng([r.lat, r.lng]); if (marks[id]._html !== html) marks[id].setIcon(L.divIcon({ className: "", iconSize: [90, 44], iconAnchor: [45, 12], html })); }
       marks[id]._html = html;
     }
-    paintWait(); paintSos(); paintStatus();
+    paintWait(); paintSos(); paintStatus(); paintStrip();
   }
   function paintWait() {  // leader only: last rider too far back
     if (!g || g.leader !== me) { wait.hidden = true; return; }
