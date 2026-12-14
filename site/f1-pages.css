@@ -1,0 +1,86 @@
+/* F1 Paper Hills look for the inner pages (Chu 12/14, ChatGPT mockups gpt_F1_rules, _navguide, _rideguide, _share,
+   _join, _privacy). Restyle only: every word stays. A page opts in with <body class="f1p"> and loads this after
+   paper-pages.css / its own styles. Mint header with hills, cream cards, dark-green rounded type, big green numbers. */
+@font-face { font-family: "Nunito F1"; src: url("fonts/nunito-800.woff2") format("woff2"); font-weight: 600 900; font-display: swap; }
+@font-face { font-family: "Barlow Cond F1"; src: url("fonts/barlow-condensed-900.woff2") format("woff2"); font-weight: 600 900; font-display: swap; }
+
+html:has(body.f1p) { --ink: #133d24; --muted: #4c6b55; --cream: #fbf3d6; --mint: #bef3d0; --green: #1f7a3a; --deep: #0f4a22;
+  --bg: #dff3df; --surface: #fbf3d6; --line: #e2d3a4; --text: #133d24; --accent: #1f7a3a; --gold: #1f7a3a; color-scheme: light; }
+body.f1p { margin: 0; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 .1 0 0 0 0 .2 0 0 0 0 .1 0 0 0 .05 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E"), #dff3df !important;
+  color: var(--ink) !important; font: 800 16px/1.4 "Nunito F1", ui-rounded, system-ui, sans-serif !important; }
+body.f1p :is(h1, h2, h3, h4, b, strong, summary, label, button, dt, dd, .rl, .lead, .back, footer, .thanks, small, span, p, a, i, li, td, th, div):not(#f1) {
+  font-family: "Nunito F1", ui-rounded, system-ui, sans-serif !important; text-transform: none !important; letter-spacing: 0 !important; }
+body.f1p main { max-width: 640px !important; margin: 0 auto; padding: 0 12px 28px !important; }
+body.f1p a { color: var(--green); }
+
+/* header: mint paper, cream back pill, big title, hills band with the pin */
+body.f1p .f1head { position: relative; margin: 0 -12px 14px; padding: 14px 16px 78px; overflow: hidden;
+  background: url("img/f1/hills-footer.webp") center bottom / 100% 70px no-repeat, var(--mint); }
+body.f1p .f1head::after { content: ""; position: absolute; right: 22px; top: 22px; width: 34px; height: 46px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34 46'%3E%3Cpath d='M17 45C17 45 2 28 2 16a15 15 0 0 1 30 0c0 12-15 29-15 29Z' fill='%231f6f35'/%3E%3Ccircle cx='17' cy='16' r='6' fill='%23bef3d0'/%3E%3C/svg%3E") no-repeat; }
+body.f1p .back, html.paper body.f1p .back { display: inline-flex; min-height: 0; margin: 0 !important; padding: 6px 14px; border: 0; border-radius: 999px; background: var(--cream);
+  color: var(--ink) !important; font-size: 16px; font-weight: 800; box-shadow: 0 3px 0 #cdbf8e, 0 4px 10px rgba(19,61,36,.12); }
+body.f1p .back:hover { background: #fff6dc; }
+body.f1p h1 { margin: 12px 60px 2px 0 !important; color: var(--ink) !important; font-size: 34px !important; line-height: 1.05 !important; font-weight: 900 !important; }
+body.f1p .f1head .lead, body.f1p .f1head .intro { margin: 0 !important; color: var(--ink) !important; font-size: 18px !important; max-width: none; }
+body.f1p h2 { color: var(--ink) !important; font-size: 23px !important; font-weight: 900 !important; margin: 22px 2px 10px !important; padding: 0 !important; }
+
+/* tabs (the four rule books): cream pills, the page you're on dark green */
+body.f1p .topnav { display: flex !important; flex-wrap: wrap; gap: 8px; margin: 0 0 12px !important; }
+html body.f1p .topnav .card { min-height: 44px; padding: 8px 16px !important; border: 0 !important; border-radius: 999px; background: var(--cream) !important;
+  box-shadow: 0 3px 0 #d6c48f, 0 4px 10px rgba(19,61,36,.1); }
+html body.f1p .topnav .card b { color: var(--ink) !important; font-size: 16px !important; }
+html body.f1p .topnav .card.on { background: var(--green) !important; box-shadow: 0 3px 0 var(--deep), 0 4px 10px rgba(19,61,36,.2); }
+html body.f1p .topnav .card.on b { color: #fffdf6 !important; }
+
+/* the photo hero becomes the yellow warning strip (its words kept; the photo is not shown in this look) */
+html.paper body.f1p .hero { display: block; min-height: 0; margin: 0 0 12px; padding: 12px 16px; border-radius: 18px; overflow: visible; background: #fbf2a6;
+  box-shadow: 0 3px 0 #d8c660, 0 6px 14px rgba(19,61,36,.1); }
+html.paper body.f1p .hero img, html.paper body.f1p .hero::after { display: none !important; }
+html.paper body.f1p .hero .q { position: static; padding: 0; text-align: left; margin: 0; }
+html.paper body.f1p .hero .q p { color: var(--ink) !important; text-shadow: none; font-size: 18px !important; line-height: 1.3; font-weight: 900; }
+html.paper body.f1p .hero .q p::before { content: "⚠ "; }
+html.paper body.f1p .hero .q b, html.paper body.f1p .hero .q small { display: inline; margin: 4px 0 0; color: var(--muted) !important; text-shadow: none; font-size: 12px !important; }
+html.paper body.f1p .hero .q b::after { content: " · "; }
+
+/* cards: cream, rounded, soft paper shadow */
+body.f1p :is(.disc, .rulesgrid .rule, .strike, .shot, .note, .how, .oapp, .key, .post li, .row) {
+  background: var(--cream) !important; border: 0 !important; border-radius: 18px !important; color: var(--ink) !important;
+  box-shadow: 0 3px 0 #d6c48f, 0 6px 14px rgba(19,61,36,.1) !important; }
+body.f1p :is(.disc span, .rulesgrid .rule span, .rtile .rt > span, .muted, .shot p, .note, .how small) { color: var(--muted) !important; }
+body.f1p .rl.gold, body.f1p .rl { color: var(--green) !important; }
+body.f1p .hl, body.f1p .disc .hl { color: #b3261e !important; }
+body.f1p footer { border: 0 !important; color: var(--muted) !important; font-size: 13px !important; text-align: center; justify-content: center; }
+body.f1p .thanks { color: var(--green) !important; text-align: center; font-size: 15px !important; }
+
+/* ---- Community rules: numbered tiles with a big green number on the left ---- */
+body.f1p .tiles6 { display: flex !important; flex-direction: column; gap: 10px; }
+html.paper body.f1p .rtile { display: grid !important; grid-template-columns: 74px 1fr; align-items: start; gap: 4px 8px; padding: 12px 14px 12px 10px !important; border: 0 !important;
+  border-radius: 18px !important; background: var(--cream) !important; box-shadow: 0 3px 0 #d6c48f, 0 6px 14px rgba(19,61,36,.1); aspect-ratio: auto !important; min-height: 0 !important; }
+html.paper body.f1p .rtile .rn { display: block !important; position: static !important; color: #4f9a1e !important; font: 900 50px/1 "Barlow Cond F1", "Arial Narrow", sans-serif !important;
+  text-align: center; padding-top: 2px; text-shadow: 0 2px 0 #2f6a12; }
+html.paper body.f1p .rtile .rt { display: flex; flex-direction: column; gap: 3px; text-align: left; }
+html.paper body.f1p .rtile .rl { color: var(--ink) !important; font-size: 21px !important; font-style: normal; margin: 0 0 2px; }
+html.paper body.f1p .rtile .rt > b, html.paper body.f1p .rtile .rt > span { color: var(--muted) !important; font-size: 15px !important; font-weight: 800; line-height: 1.35; }
+/* full gear: each word with its picture */
+html.paper body.f1p .rtile .chips { grid-column: 1 / -1; display: grid !important; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-top: 8px; }
+html.paper body.f1p .rtile .chips span { display: flex !important; flex-direction: column; align-items: center; gap: 4px; padding: 0 !important; border: 0 !important;
+  font-size: 12px !important; font-weight: 800; color: var(--ink) !important; text-align: center; }
+html.paper body.f1p .rtile .chips span::before { content: ""; width: 100%; aspect-ratio: 1.15; background: center / contain no-repeat; }
+html.paper body.f1p .rtile .chips span:nth-child(1)::before { background-image: url("img/f1/gear/g0.webp"); }
+html.paper body.f1p .rtile .chips span:nth-child(2)::before { background-image: url("img/f1/gear/g1.webp"); }
+html.paper body.f1p .rtile .chips span:nth-child(3)::before { background-image: url("img/f1/gear/g2.webp"); }
+html.paper body.f1p .rtile .chips span:nth-child(4)::before { background-image: url("img/f1/gear/g3.webp"); }
+html.paper body.f1p .rtile .chips span:nth-child(5)::before { background-image: url("img/f1/gear/g4.webp"); }
+/* if you break the rules: one bar, light green warning → dark green banned */
+body.f1p .strikes { display: grid !important; grid-template-columns: 1fr 1fr; gap: 0 !important; border-radius: 22px; overflow: hidden; box-shadow: 0 3px 0 #0f4a22, 0 6px 14px rgba(19,61,36,.15); }
+body.f1p .strikes .strike { border-radius: 0 !important; box-shadow: none !important; padding: 12px 16px !important; font-size: 19px !important; font-weight: 900; }
+body.f1p .strikes .s1 { background: #a9dc6a !important; color: var(--ink) !important; }
+body.f1p .strikes .s2 { background: var(--green) !important; color: #fffdf6 !important; }
+body.f1p .strikes small { color: inherit !important; opacity: .8; font-size: 12px !important; }
+body.f1p .rulesgrid { gap: 10px !important; }
+body.f1p .rulesgrid .rule .rn { border: 0 !important; background: none !important; color: #4f9a1e !important; font: 900 34px/1 "Barlow Cond F1", sans-serif !important; }
+body.f1p .rulesgrid .rule b { color: var(--ink) !important; font-size: 16px !important; }
+body.f1p .disc b { color: var(--ink) !important; font-size: 17px !important; }
+@media (max-width: 380px) { body.f1p h1 { font-size: 29px !important; } html.paper body.f1p .rtile { grid-template-columns: 56px 1fr; } html.paper body.f1p .rtile .rn { font-size: 40px !important; } }
+body.f1p .strikes .strike { margin: 0 !important; height: 100%; justify-content: center; }
