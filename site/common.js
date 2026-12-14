@@ -45,7 +45,11 @@ function baseMap(el, opts = {}) {
   });
   // opts.routeBearing → this map can turn (compass button); the turning add-on is only loaded on the main page.
   const turns = !!opts.routeBearing && typeof L.Map.prototype.setBearing === "function";
-  const map = L.map(el, { layers: [osm], zoomControl: true, preferCanvas: true,
+  // 🗺 Paper hills is the map everywhere (F1 look, Chu 12/14: "update the map everywhere"); Streets etc. stay in the
+  // menu as the fallback. The Night look keeps its dark street map: Paper hills swaps out while Night is on.
+  const paper = cnxPaperMap(), root = document.documentElement;
+  const paperFirst = () => root.classList.contains("paper") && !root.classList.contains("night");
+  const map = L.map(el, { layers: [paperFirst() ? paper : osm], zoomControl: true, preferCanvas: true,
     ...(turns ? { rotate: true, bearing: 0, rotateControl: false, touchRotate: false, shiftKeyRotate: false, compassBearing: false } : {}) }).setView([18.85, 98.98], 9);
   map.attributionControl.setPrefix(false);  // drop the "Leaflet" + flag credit; the map data credits stay
   // Satellite (Esri World Imagery, key locked to the site's address in Chu's Esri account, expires 2027-11-13).
@@ -55,10 +59,15 @@ function baseMap(el, opts = {}) {
     "https://ibasemaps-api.arcgis.com/arcgis/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}?token=" + encodeURIComponent(opts.satelliteKey), {
       maxZoom: 19, attribution: 'Powered by <a href="https://www.esri.com">Esri</a> | Esri, Maxar, Earthstar Geographics, and the GIS User Community',
     });
-  const layersCtl = opts.layersControl !== false ? L.control.layers(bases, null, { position: "topright" }).addTo(map) : null;
+  const layersCtl = opts.layersControl !== false ? L.control.layers({ "Paper hills": paper, ...bases }, null, { position: "topright" }).addTo(map) : null;
   map.cnxLayersCtl = layersCtl;  // Navigate shows the map types inside ☰ instead (app.js, Chu 11/27)
-  map.cnxPaper = cnxPaperMap();  // 🗺 Paper hills: Navigate's map (nav.js); the others stay in the menu
-  if (layersCtl) layersCtl.addBaseLayer(map.cnxPaper, "Paper hills");
+  map.cnxPaper = paper;
+  let nightSwap = false;
+  addEventListener("cnxnight", () => {
+    if (!paperFirst() && map.hasLayer(paper)) { map.removeLayer(paper); map.addLayer(osm); nightSwap = true; }
+    else if (paperFirst() && nightSwap && map.hasLayer(osm)) { map.removeLayer(osm); map.addLayer(paper); nightSwap = false; }
+  });
+  map.on("baselayerchange", () => { nightSwap = false; });  // the rider picked a map: leave it
   L.control.scale({ imperial: false }).addTo(map);
   if (opts.locate !== false) addLocate(map, opts.whereText, turns ? opts.routeBearing : null);
   if (opts.locate !== false) addRainLock(map);
@@ -584,22 +593,17 @@ function addOffline(map, o) {
   const loadLib = cnxLoadPM;
   // The map layer itself, made the first time it's needed (the drawing library loads only then).
   const group = L.layerGroup();
+  group.on("remove", () => map.getContainer().classList.remove("cnx-paper"));
   group.on("add", async () => {
+    map.getContainer().classList.add("cnx-paper");  // drawn as Paper hills: no street-map tint (f1.css)
     try {
       await loadLib();
+      // The saved map is drawn as Paper hills too (Chu 12/14): heights and roads both come from the saved pieces.
       if (!pm) {
-        const P = window.protomapsL, brown = "#8a4b14";
-        pm = P.leafletLayer({ url: "offline/tiles/{z}/{x}/{y}.mvt", flavor: "light", lang: "en", maxDataZoom: 15, maxZoom: 19,
-          attribution: '<a href="https://protomaps.com">Protomaps</a> &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors' });
-        const line = (w, dash, test) => ({ dataLayer: "roads", filter: (z, f) => f.props.kind === "path" && test(f.props.kind_detail),
-          symbolizer: new P.LineSymbolizer({ color: brown, dashColor: brown, width: z => w(z), dashWidth: z => w(z), dash, lineCap: "butt" }) });
-        const wood = { dataLayer: "landuse", filter: (z, f) => ["wood", "forest", "nature_reserve"].includes(f.props.kind),
-          symbolizer: new P.PolygonSymbolizer({ fill: "#b5d39a", opacity: 0.85 }) };
-        const i = pm.paintRules.findIndex(r => r.dataLayer === "roads");
-        pm.paintRules.splice(i < 0 ? pm.paintRules.length : i, 0, wood);
-        pm.paintRules.push(
-          line(z => (z < 13 ? 1.2 : z < 15 ? 1.8 : 2.4), [6, 3], k => k === "track"),                                     // dirt tracks
-          line(z => (z < 14 ? 1 : 1.6), [2, 3], k => ["path", "footway", "bridleway", "cycleway", "steps"].includes(k)));  // paths
+        if (!window.F1Map) await new Promise((ok, bad) => {
+          const sc = document.createElement("script"); sc.src = "f1map.js"; sc.onload = ok; sc.onerror = bad; document.head.appendChild(sc);
+        });
+        pm = L.layerGroup([new F1Map.PaperHills(), F1Map.paperRoads(window.protomapsL)]);
       }
       if (map.hasLayer(group) && !group.hasLayer(pm)) group.addLayer(pm);
     } catch (e) { say("The saved map couldn't load", 4000); }

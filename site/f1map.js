@@ -6,17 +6,19 @@
 // F1 palette (cream roads with a brown edge, cream name chips).
 (function () {
   const PAL = {
-    water: "#65BCBA", roadFill: "#FFD579", roadEdge: "#B67924", small: "#FFF1BC", smallEdge: "#C9A96A",
+    water: "#65BCBA", roadFill: "#FBF0C4", roadEdge: "#A8873E", small: "#FFF1BC", smallEdge: "#C9A96A",
     town: "#ECD7AD", chip: "#FFF2CB", chipEdge: "#BFA86A", chipText: "#073D20",
   };
-  const DPR = 2, T = 256 * DPR;                           // drawn at 2x for sharp phones
+  const DPR = 2;                                          // drawn at 2x for sharp phones (from zoom 12)
   const ELEV = "https://elevation-tiles-prod.s3.amazonaws.com/terrarium/{z}/{x}/{y}.png";
 
   // ---- textures: 5 land shades (low → high) ----
   const texP = Promise.all([1, 2, 3, 4, 5].map(i => new Promise((ok, bad) => {
     const im = new Image(); im.onload = () => {
       const c = document.createElement("canvas"); c.width = im.width; c.height = im.height;
-      const g = c.getContext("2d"); g.drawImage(im, 0, 0); ok({ w: im.width, d: g.getImageData(0, 0, im.width, im.height).data });
+      const g = c.getContext("2d"); g.drawImage(im, 0, 0);
+      const d = g.getImageData(0, 0, im.width, im.height).data; let m = 0; for (let k = 1; k < d.length; k += 4) m += d[k];
+      ok({ w: im.width, d, mean: m / (d.length / 4) });
     }; im.onerror = bad; im.src = `img/f1/map/tex${i}.webp`;
   })));
 
@@ -44,24 +46,45 @@
     return cache.get(k);
   };
 
-  // height step between paper layers, by zoom: ~8-12 layers across a phone screen in the hills
-  const stepFor = z => z >= 17 ? 10 : z >= 16 ? 15 : z >= 15 ? 20 : z >= 14 ? 40 : z >= 13 ? 75 : z >= 12 ? 120 : z >= 11 ? 180 : z >= 10 ? 250 : 350;
+  // ---- three looks by zoom, as in the ChatGPT mockups (Chu 12/14), blended in between ----
+  // overview (home map, zoom 10 and out): pale, narrow greens, few wide layers, light shadows
+  // whole track (track page, ~12.5): deep forest greens, many thin layers, strong contrast
+  // close-up (Navigate, Ride together, Walk, 14.5 and in): bright lime, cream cut edges, mid contrast
+  const LOOKS = [
+    { z: 10,   shades: ["#b5dd78", "#a3d263", "#93c955", "#86c04c", "#78b544"], shadow: 0.17, rim: [251, 246, 214, 0.16], edge: 0.95 },
+    { z: 12.5, shades: ["#9bd454", "#6eb640", "#4f9a35", "#2f7a26", "#1d5f1c"], shadow: 0.32, rim: [190, 230, 120, 0.22], edge: 0.88 },
+    { z: 14.5, shades: ["#c2dc45", "#a1c934", "#74b72b", "#46a227", "#25801d"], shadow: 0.26, rim: [246, 237, 192, 0.55], edge: 0.86 },
+  ];
+  const hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+  LOOKS.forEach(l => { l.rgb = l.shades.map(hex); });
+  const lookAt = z => {
+    let a = LOOKS[0], b = LOOKS[0];
+    for (let i = 0; i < LOOKS.length; i++) if (z >= LOOKS[i].z) { a = LOOKS[i]; b = LOOKS[Math.min(i + 1, LOOKS.length - 1)]; }
+    const t = b === a ? 0 : Math.min(1, Math.max(0, (z - a.z) / (b.z - a.z))), m = (u, v) => u + (v - u) * t;
+    return { rgb: a.rgb.map((c, i) => c.map((v, k) => m(v, b.rgb[i][k]))), shadow: m(a.shadow, b.shadow),
+      rim: a.rim.map((v, k) => m(v, b.rim[k])), edge: m(a.edge, b.edge) };
+  };
+  // height step between paper layers, by zoom: few wide layers zoomed out, thin wavy ones from the track page in
+  const stepFor = z => z >= 17 ? 10 : z >= 16 ? 15 : z >= 15 ? 20 : z >= 14 ? 30 : z >= 13 ? 40 : z >= 12 ? 60 : z >= 11 ? 140 : z >= 10 ? 220 : z >= 9 ? 300 : 400;
   // shade order: valley → top, then back down, so neighbouring layers always differ (the mockup's stripes)
   const SHADE = [0, 1, 2, 3, 4, 3, 2, 1];
 
   const PaperHills = L.GridLayer.extend({
-    options: { tileSize: 256, maxZoom: 19, updateWhenZooming: false, keepBuffer: 3 },
+    options: { tileSize: 256, maxZoom: 19, updateWhenZooming: false, keepBuffer: 2 },
     createTile(coords, done) {
-      const c = document.createElement("canvas"); c.width = c.height = T;
+      const c = document.createElement("canvas");
       this._draw(c, coords).then(() => done(null, c), e => done(e, c));
       return c;
     },
     async _draw(c, { x, y, z }) {
+      // zoomed out: drawn at normal sharpness (1/4 of the work: phones stay smooth on the home map)
+      const D = z >= 12 ? DPR : 1, T = 256 * D;
+      c.width = c.height = T;
       const zs = Math.max(6, Math.min(z - 2, 12));         // smooth source: 2+ zoom levels coarser = soft paper curves
-      const sc = 2 ** (z - zs), PAD = 14;                  // PAD canvas px around the tile for shadows
+      const sc = 2 ** (z - zs), PAD = 7 * D;               // PAD canvas px around the tile for shadows
       // the tile (plus padding) in source-zoom pixels
-      const px0 = (x * 256 - PAD / DPR) / sc, py0 = (y * 256 - PAD / DPR) / sc;
-      const px1 = ((x + 1) * 256 + PAD / DPR) / sc, py1 = ((y + 1) * 256 + PAD / DPR) / sc;
+      const px0 = (x * 256 - PAD / D) / sc, py0 = (y * 256 - PAD / D) / sc;
+      const px1 = ((x + 1) * 256 + PAD / D) / sc, py1 = ((y + 1) * 256 + PAD / D) / sc;
       const tx0 = Math.floor((px0 - 1) / 256), ty0 = Math.floor((py0 - 1) / 256);
       const tx1 = Math.floor((px1 + 1) / 256), ty1 = Math.floor((py1 + 1) / 256);
       const cols = tx1 - tx0 + 1, rows = ty1 - ty0 + 1, MW = cols * 256;
@@ -75,33 +98,34 @@
       });
       const step = stepFor(z), N = T + PAD * 2, band = new Int16Array(N * N);
       for (let j = 0; j < N; j++) {
-        const sy = (y * 256 + (j - PAD + 0.5) / DPR) / sc - ty0 * 256 - 0.5;
+        const sy = (y * 256 + (j - PAD + 0.5) / D) / sc - ty0 * 256 - 0.5;
         const y0 = Math.max(0, Math.floor(sy)), fy = sy - y0;
         for (let i = 0; i < N; i++) {
-          const sx = (x * 256 + (i - PAD + 0.5) / DPR) / sc - tx0 * 256 - 0.5;
+          const sx = (x * 256 + (i - PAD + 0.5) / D) / sc - tx0 * 256 - 0.5;
           const x0 = Math.max(0, Math.floor(sx)), fx = sx - x0, o = y0 * MW + x0;
           const e = (mos[o] * (1 - fx) + mos[o + 1] * fx) * (1 - fy) + (mos[o + MW] * (1 - fx) + mos[o + MW + 1] * fx) * fy;
           band[j * N + i] = Math.floor(Math.max(e, 0) / step);
         }
       }
+      const L0 = lookAt(z), rgb = L0.rgb, [rr, rg, rb, ra] = L0.rim;
+      const grain = tex[2], gw = grain.w, gm = grain.mean;
       const g = c.getContext("2d"), img = g.createImageData(T, T), out = img.data;
-      const gx0 = x * T, gy0 = y * T;
+      const gx0 = x * T, gy0 = y * T, r1 = D, r2 = 2 * D;
       for (let j = 0; j < T; j++) for (let i = 0; i < T; i++) {
         const bi = (j + PAD) * N + (i + PAD), b = band[bi];
         // shadow from higher layers up-left of here (soft: further = lighter)
         let sh = 0;
-        for (let k = 2; k <= 12; k += 2) if (band[bi - k * N - k] > b) { sh = 1 - (k - 2) / 12; break; }
-        const rim = band[bi - 2 * N - 2] < b ? 1 : 0;        // lit cut edge facing the light
-        const low = band[bi + 2 * N + 2] < b ? 1 : 0;        // this layer's own edge on the shadow side
-        const t = tex[SHADE[((b % 8) + 8) % 8]];
-        const ti = (((gy0 + j) % t.w) * t.w + ((gx0 + i) % t.w)) * 4;
-        let f = 1 - 0.30 * sh;
-        if (rim) f *= 1.16; else if (low) f *= 0.9;
-        // fine paper fibre noise
+        for (let k = 1; k <= 6; k++) { const d = k * D; if (band[bi - d * N - d] > b) { sh = 1 - (k - 1) / 6; break; } }
+        const rim = band[bi - r1 * N - r1] < b;              // lit cut edge facing the light
+        const low = !rim && band[bi + r2 * N + r2] < b;      // this layer's own edge on the shadow side
+        const col = rgb[SHADE[((b % 8) + 8) % 8]];
+        const gi = (((gy0 + j) % gw) * gw + ((gx0 + i) % gw)) * 4;
         const h = Math.sin((gx0 + i) * 12.9898 + (gy0 + j) * 78.233) * 43758.5453;
-        f *= 0.97 + 0.06 * (h - Math.floor(h));
+        let f = (1 - L0.shadow * sh) * (low ? L0.edge : 1) * (grain.d[gi + 1] / gm) * (0.975 + 0.05 * (h - Math.floor(h)));
+        let R = col[0] * f, G = col[1] * f, B = col[2] * f;
+        if (rim) { R += (rr - R) * ra; G += (rg - G) * ra; B += (rb - B) * ra; }
         const o = (j * T + i) * 4;
-        out[o] = Math.min(255, t.d[ti] * f); out[o + 1] = Math.min(255, t.d[ti + 1] * f); out[o + 2] = Math.min(255, t.d[ti + 2] * f); out[o + 3] = 255;
+        out[o] = R > 255 ? 255 : R; out[o + 1] = G > 255 ? 255 : G; out[o + 2] = B > 255 ? 255 : B; out[o + 3] = 255;
       }
       g.putImageData(img, 0, 0);
     },
@@ -110,20 +134,23 @@
   // ---- roads, rivers and village names from the offline map pieces ----
   function paperRoads(P) {
     const roads = (kinds, w, fill, edge, extra = {}) => [
-      { dataLayer: "roads", filter: (z, f) => kinds.includes(f.props.kind), symbolizer: new P.LineSymbolizer({ color: edge, width: z => w(z) + 2.2, lineCap: "round", lineJoin: "round" }) },
+      { dataLayer: "roads", filter: (z, f) => kinds.includes(f.props.kind), symbolizer: new P.LineSymbolizer({ color: edge, width: z => w(z) + (z < 13 ? 1 : z < 15 ? 1.6 : 2.2), lineCap: "round", lineJoin: "round" }) },
       { dataLayer: "roads", filter: (z, f) => kinds.includes(f.props.kind), symbolizer: new P.LineSymbolizer({ color: fill, width: z => w(z), lineCap: "round", lineJoin: "round", ...extra }) },
     ];
     const paint = [
       { dataLayer: "landuse", filter: (z, f) => ["residential", "urban_area"].includes(f.props.kind), symbolizer: new P.PolygonSymbolizer({ fill: PAL.town, opacity: 0.55 }) },
       { dataLayer: "water", filter: (z, f) => f.geomType === 3, symbolizer: new P.PolygonSymbolizer({ fill: PAL.water, stroke: "#3f8f8c", width: 1.2 }) },
       { dataLayer: "water", filter: (z, f) => f.geomType === 2, symbolizer: new P.LineSymbolizer({ color: PAL.water, width: z => (z < 13 ? 1.5 : 2.5) }) },
-      { dataLayer: "roads", filter: (z, f) => f.props.kind === "path", symbolizer: new P.LineSymbolizer({ color: PAL.small, width: z => (z < 14 ? 1.2 : 2), dash: [5, 4], lineCap: "round" }) },
-      ...roads(["minor_road", "other"], z => (z < 13 ? 1.4 : z < 15 ? 2.6 : 4), PAL.small, PAL.smallEdge),
-      ...roads(["major_road", "highway"], z => (z < 11 ? 2 : z < 13 ? 3.4 : z < 15 ? 5 : 7), PAL.roadFill, PAL.roadEdge),
+      { dataLayer: "roads", filter: (z, f) => z >= 12 && f.props.kind === "path", symbolizer: new P.LineSymbolizer({ color: PAL.small, width: z => (z < 14 ? 1.2 : 2), dash: [5, 4], lineCap: "round" }) },
+      ...roads(["minor_road", "other"], z => (z < 13 ? 0.9 : z < 14 ? 1.5 : z < 15 ? 2.4 : 4), PAL.small, PAL.smallEdge).map(r => ({ ...r, filter: (z, f) => z >= 12 && r.filter(z, f) })),
+      ...roads(["major_road", "highway"], z => (z < 10 ? 1.8 : z < 11 ? 2.2 : z < 13 ? 2.6 : z < 15 ? 4 : 6.5), PAL.roadFill, PAL.roadEdge),
     ];
-    // village / town names in cream rounded chips
-    const font = (z, f) => `800 ${f.props.kind === "locality" && f.props.population > 50000 ? 14 : 12}px "Nunito F1", ui-rounded, sans-serif`;
-    const text = new P.CenteredTextSymbolizer({ labelProps: ["name:en", "name"], font, fill: PAL.chipText, maxLineChars: 40 });
+    // town names in big cream chips (condensed capitals) when zoomed out; village names from zoom 12
+    const town = f => f.props.kind === "locality" && (["city", "town"].includes(f.props.kind_detail) || f.props.population >= 20000);
+    const font = (z, f) => z <= 11 ? `900 ${f.props.population > 100000 ? 17 : 15}px "Barlow Cond F1", "Arial Narrow", sans-serif`
+      : `800 ${town(f) ? 14 : 12}px "Nunito F1", ui-rounded, sans-serif`;
+    const text = new P.CenteredTextSymbolizer({ labelProps: ["name:en", "name"], font, fill: PAL.chipText, maxLineChars: 40,
+      textTransform: z => (z <= 11 ? "uppercase" : "none") });
     const chip = {
       place(layout, geom, feature) {
         const r = text.place(layout, geom, feature);
@@ -142,7 +169,7 @@
       },
     };
     const labels = [
-      { dataLayer: "places", filter: (z, f) => ["locality", "neighbourhood"].includes(f.props.kind) && (z >= 12 || f.props.kind === "locality"), symbolizer: chip },
+      { dataLayer: "places", filter: (z, f) => z <= 11 ? town(f) : ["locality", "neighbourhood"].includes(f.props.kind), symbolizer: chip },
     ];
     return P.leafletLayer({ url: "offline/tiles/{z}/{x}/{y}.mvt", maxDataZoom: 15, maxZoom: 19, paintRules: paint, labelRules: labels,
       attribution: 'Heights: <a href="https://registry.opendata.aws/terrain-tiles/">AWS Terrain Tiles</a> · <a href="https://protomaps.com">Protomaps</a> &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors' });
