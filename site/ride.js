@@ -164,7 +164,7 @@ function setupRide(h) {  // h: { map, current(), startNav(), navOn(), count(trac
     sendT = setInterval(() => send(true), RIDE.SEND_MS);
     h.map.on("whereupdate", onWhere);
     document.body.classList.add("inride");
-    chip.hidden = false; paint();
+    chip.hidden = false; paint(); paintSosBtn();
   }
 
   const onWhere = e => { if (e.latlng) { last = e.latlng; send(false); } };
@@ -181,7 +181,7 @@ function setupRide(h) {  // h: { map, current(), startNav(), navOn(), count(trac
     clearInterval(sendT); h.map.off("whereupdate", onWhere);
     Object.values(marks).forEach(m => m.remove()); marks = {}; riders = {}; g = null; sosMine = false; waitShown = false;
     store.set(null); ridersCache.set({}); document.body.classList.remove("inride"); status = null;
-    chip.hidden = true; banner.hidden = true; wait.hidden = true; stat.hidden = true;
+    chip.hidden = true; banner.hidden = true; wait.hidden = true; stat.hidden = true; sosBtn.hidden = true;
   }
   function ended(msg) {
     if (!g) return;
@@ -308,6 +308,26 @@ function setupRide(h) {  // h: { map, current(), startNav(), navOn(), count(trac
   h.map.getContainer().appendChild(banner);
   const stat = document.createElement("div"); stat.className = "ridestat"; stat.hidden = true;
   h.map.getContainer().appendChild(stat);
+  // 🆘 on the map beside ■ NAV (F1 layout, Chu 12/14; shown only by f1.css under html.f1lay): the same 🆘 as in the
+  // 👥 list: hold 2 s to send, one tap on "✓ I'm OK now" to clear it.
+  const sosBtn = document.createElement("button");
+  sosBtn.type = "button"; sosBtn.className = "ridesosbtn"; sosBtn.hidden = true;
+  h.map.getContainer().appendChild(sosBtn);
+  if (window.L) { L.DomEvent.disableClickPropagation(sosBtn); L.DomEvent.disableScrollPropagation(sosBtn); }
+  let sosHold = null, sosHeldAt = 0;
+  const paintSosBtn = () => {
+    sosBtn.hidden = !g; sosBtn.classList.toggle("mine", sosMine);
+    sosBtn.innerHTML = sosMine ? `✓<small>I'm OK now</small>` : `🆘<small>Hold 2 s</small>`;
+    sosBtn.setAttribute("aria-label", sosMine ? "I'm OK now" : "Hold 2 s for help");
+  };
+  sosBtn.addEventListener("pointerdown", e => {
+    if (sosMine) return; e.preventDefault(); sosBtn.classList.add("holding");
+    sosHold = setTimeout(() => { sosHold = null; sosBtn.classList.remove("holding"); sosHeldAt = Date.now(); setSos(true); }, 2000);
+  });
+  const sosUp = () => { if (sosHold) { clearTimeout(sosHold); sosHold = null; sosBtn.classList.remove("holding"); cnxToast("Hold it for 2 seconds.", 2500); } };
+  sosBtn.addEventListener("pointerup", sosUp); sosBtn.addEventListener("pointerleave", sosUp); sosBtn.addEventListener("pointercancel", sosUp);
+  sosBtn.addEventListener("contextmenu", e => e.preventDefault());
+  sosBtn.onclick = () => { if (sosMine && Date.now() - sosHeldAt > 800) setSos(false); };
   [chip, wait, banner, stat].forEach(el => { L.DomEvent.disableClickPropagation(el); L.DomEvent.disableScrollPropagation(el); });
   function paintStatus() {
     if (!g || !status || !status.s) { stat.hidden = true; document.body.classList.remove("hasridestat"); return; }
@@ -363,6 +383,7 @@ function setupRide(h) {  // h: { map, current(), startNav(), navOn(), count(trac
     else if (quiet) { const t = new Date(quiet[1].t); wait.textContent = `📵 ${quiet[1].n || "A rider"}: no signal since ${String(t.getHours()).padStart(2, "0")}:${String(t.getMinutes()).padStart(2, "0")}`; }
   }
   function paintSos() {
+    paintSosBtn();
     if (!g) return;
     const help = Object.entries(riders).filter(([id, r]) => r.sos && id !== me && !sosSeen[id + r.sos]);
     if (sosMine && !online) { banner.hidden = false; banner.className = "ridesos mine"; banner.innerHTML = `<span>⏳ Waiting for signal…<small>Your 🆘 is sent when signal comes back. Keep this page open.</small></span>`; return; }

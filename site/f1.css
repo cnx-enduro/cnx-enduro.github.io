@@ -240,3 +240,31 @@ html.f1lay body.navmode .navtoast, html.f1lay body.navmode .navui .navtoast { bo
 html.f1lay body.navmode .navdark { bottom: 200px; }
 html.f1lay body.navmode .navmapmsg { bottom: 140px; left: 10px; }
 html.f1lay body.navmode .leaflet-bottom { bottom: 126px; }
+
+/* ===== F1 layout, Ride together + Off track (gpt_F1_ride2, gpt_F1_offtrack; Chu 12/14). Same buttons, same words.
+   In a ride: 🆘 sits at the bottom right beside ■ NAV, with a gap; it is the 👥 list's 🆘 (hold 2 s). ===== */
+.ridesosbtn { display: none; }
+html.f1lay body.navmode.inride .ridesosbtn:not([hidden]) { position: absolute; z-index: 960; right: 10px; bottom: 12px; width: 70px; height: 54px; padding: 0; border: 3px solid #fff6dc;
+  border-radius: 27px; background: #d32f2f; color: #fff; font: 900 24px/1 "Nunito F1", system-ui, sans-serif; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  box-shadow: 0 3px 0 #8e1b1b, 0 4px 12px rgba(0,0,0,.35); touch-action: none; -webkit-user-select: none; user-select: none; cursor: pointer; }
+html.f1lay body.navmode.inride .ridesosbtn small { font-size: 10px; font-weight: 800; letter-spacing: .02em; margin-top: 2px; }
+html.f1lay body.navmode.inride .ridesosbtn.mine { background: #1e9e4a; box-shadow: 0 3px 0 #0f5a2a, 0 4px 12px rgba(0,0,0,.35); font-size: 20px; }
+html.f1lay body.navmode.inride .ridesosbtn.holding { background: #8e1b1b; transform: scale(.94); transition: background 2s linear, transform .1s; }
+html.f1lay body.navmode.inride .navstop { right: 94px; }
+/* the 👥 group button: purple, top right under ☰ (where the mockup has the code) (it opens the list: riders, km ahead/behind, 😕, 🆘, Leave) */
+html.f1lay body.navmode .ridechip { top: 64px; bottom: auto; left: auto; right: 8px; height: 50px; padding: 0 16px; border: 0 !important; border-radius: 25px; background: #6d3fc4 !important; color: #fff !important;
+  box-shadow: 0 3px 0 #45237f, 0 4px 12px rgba(0,0,0,.3); font-size: 19px; }
+/* Off track: one big band across the top, the green "back to the track" card under it (arrow still points to the track's side) */
+html.f1lay body.navmode .navoff { top: 8px; left: 8px !important; right: 62px !important; align-items: stretch !important; gap: 6px; }
+html.f1lay body.navmode .navoff .no-lbl { display: block; text-align: center; padding: 10px 12px; border-radius: 16px; font-size: 26px; letter-spacing: .06em;
+  box-shadow: 0 3px 0 #8e1b1b, 0 4px 12px rgba(0,0,0,.3); }
+html.f1lay body.navmode .navoff .no-go { justify-content: center; gap: 12px; padding: 8px 16px; border: 0; border-radius: 18px; background: #1f7a3a; color: #fffdf6;
+  box-shadow: 0 3px 0 #0f4a22, 0 4px 12px rgba(0,0,0,.3); }
+html.f1lay body.navmode .navoff .no-go b { font-family: "Nunito F1", system-ui, sans-serif; font-weight: 800; color: #fffdf6; }
+html.f1lay body.navmode .navoff .no-go small { font-family: "Nunito F1", system-ui, sans-serif; font-weight: 800; color: #d9f2c4; }
+html.f1lay body.navmode .navoff .no-go svg { width: 40px; height: 40px; color: #fffdf6; }
+html.f1lay body.navmode .navoff .no-lbl { font-family: "Nunito F1", system-ui, sans-serif; font-weight: 900; border: 0; background: #d32f2f; color: #fff; }
+html.f1lay body.navmode .navoff.left .no-go { flex-direction: row; } html.f1lay body.navmode .navoff.right .no-go { flex-direction: row-reverse; }
+html.f1lay body.navmode .navui:has(.navoff:not([hidden])) .navahead { top: 128px; }
+html.f1lay body.navmode .ridechip.off { background: #6b7280 !important; }
+html.f1lay body.navmode.inride .navoff, html.f1lay body.navmode.inride .navahead { right: 92px !important; }
