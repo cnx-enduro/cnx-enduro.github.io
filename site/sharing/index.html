@@ -197,6 +197,15 @@ footer { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wr
 <header class="f1head"><a class="back" href="../">← All tracks</a><h1>Sharing GPX</h1>
 <p class="lead" id="lead">Four rules before you post a track.</p></header>
 <div class="topbar"><nav class="cards4 topnav" aria-label="Rules"><a class="card" href="../rules/"><b>Community</b></a><a class="card" href="../riders/"><b>Riders</b></a><a class="card" href="../leaders/"><b>Leaders</b></a><a class="card on" href="../sharing/" aria-current=page><b>Sharing GPX</b></a></nav></div>
+<section class="sitecard" aria-label="Share this website"><div class="tag" id="siteQr" aria-hidden="true"></div><div class="sc-r"><b>cnx-enduro.github.io</b><button type="button" id="siteCopy">Copy link</button></div></section>
+<script src="../vendor/qrcode.js"></script>
+<script>
+// The site's own address as a QR code on a paper tag, and Copy link (the same words as the Share box on the map page)
+(() => { const url = "https://cnx-enduro.github.io/", b = document.getElementById("siteCopy");
+  try { const q = qrcode(0, "M"); q.addData(url); q.make(); document.getElementById("siteQr").innerHTML = q.createSvgTag({ cellSize: 4, margin: 0, scalable: true }); } catch (e) {}
+  b.onclick = async () => { try { await navigator.clipboard.writeText(url); b.textContent = "Copied ✓"; } catch (e) { b.textContent = "Couldn't copy"; } };
+})();
+</script>
 <div class="hero"><img src="../img/rules/hero_sharing.jpg" alt="A rider on a steep rocky trail"><div class="q"><p id="heroLine">Share the easy stuff, keep the rest off the internet</p><b>Jul</b><small>How to share GPX responsibly</small></div></div>
 <section><div class="rulesgrid" id="sumGrid"></div></section>
 <section><div class="band"><img src="../img/rules/b_l0-1.jpg" alt="" loading="lazy"><span class="bn mono">01</span><h2>Jul's full post</h2></div><div class="post" id="post"><p class="muted">Loading…</p></div></section>
