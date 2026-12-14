@@ -30,10 +30,10 @@ html:root.paper:not(.night) :is(h1, h2, h3, h4, h5, h6, b, strong, summary, labe
    from the pin INSIDE the header behind the title, the nav pills on the green band at the bottom. Hills = drawn SVG
    (img/f1/header-hills*.svg, ~1 KB each) so they stay sharp on any screen and the trail starts at the pin. ---------- */
 html:root.paper:not(.night) .top {
-  position: relative; border-bottom: 0; padding: 14px 16px 12px; align-items: flex-start;
-  background: url("img/f1/header-hills.svg") left top / 390px 236px no-repeat,
-    linear-gradient(#7cc243, #7cc243) left bottom / 100% 60px no-repeat,
-    url("img/f1/header-hills-wide.svg") left top / 1600px 236px no-repeat,
+  position: relative; border-bottom: 0; padding: 12px 16px 12px; align-items: flex-start;
+  background: url("img/f1/header-hills.svg") left top / 390px 190px no-repeat,
+    linear-gradient(#7cc243, #7cc243) left bottom / 100% 40px no-repeat,
+    url("img/f1/header-hills-wide.svg") left top / 1600px 190px no-repeat,
     var(--f1-grain), var(--f1-mint); }
 html:root.paper:not(.night) .top::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: var(--f1-grain); }
 html:root.paper:not(.night) .brand { position: relative; z-index: 1; padding-left: 70px; min-height: 64px; }
@@ -41,15 +41,15 @@ html:root.paper:not(.night) .brand::before {  /* logo R (dirt bike in a GPS pin)
   content: ""; position: absolute; left: -4px; top: 0; width: 44px; height: 54px;
   background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='12 2 76 96'%3E%3Cpath d='M50 5C29 5 15 20 15 40C15 63 50 95 50 95C50 95 85 63 85 40C85 20 71 5 50 5Z' fill='%231f6f35' stroke='%23133d24' stroke-width='3'/%3E%3Ccircle cx='50' cy='40' r='28' fill='%23fffdf6'/%3E%3Cg transform='translate(24 8) scale(0.53)'%3E%3Cg fill='none' stroke='%23133d24' stroke-width='5'%3E%3Ccircle cx='22' cy='74' r='13'/%3E%3Ccircle cx='80' cy='74' r='13'/%3E%3C/g%3E%3Cpath d='M22 74 L44 62 M80 74 L68 40' stroke='%23133d24' stroke-width='4.5' stroke-linecap='round'/%3E%3Cpath d='M6 44 L30 50 L58 45 L64 50 L50 60 L32 60 Z' fill='%232f9a4c'/%3E%3Crect x='38' y='57' width='16' height='11' rx='2' fill='%23133d24'/%3E%3Cpath d='M70 54 L94 50 L90 56 L72 59Z' fill='%2366b84a'/%3E%3C/g%3E%3C/svg%3E") center / contain no-repeat; }
 html:root.paper:not(.night) .brand::after { content: ""; position: absolute; left: 56px; top: 4px; bottom: 26px; width: 3px; border-radius: 2px; background: var(--f1-ink); }
-html:root.paper:not(.night) .top h1 { font-family: var(--f1-disp) !important; font-weight: 900; color: var(--f1-ink); font-size: 33px; line-height: .98;
+html:root.paper:not(.night) .top h1 { font-family: var(--f1-disp) !important; font-weight: 900; color: var(--f1-ink); font-size: 31px; line-height: .98;
   text-transform: uppercase; letter-spacing: .025em; }
 html:root.paper:not(.night) .top p { font-family: var(--f1-disp) !important; color: var(--f1-ink); font-weight: 900; font-size: 14px; text-transform: uppercase;
   letter-spacing: .02em; margin-top: 6px; white-space: nowrap; }
 html:root.paper:not(.night) .top p .l1tag { font-family: var(--f1-disp); font-size: 14px; padding: 3px 7px 2px; border-radius: 6px; box-shadow: 0 2px 0 #0f5a25; margin-right: 4px; }
 /* nav pills on the green band */
-html:root.paper:not(.night) .toplinks { position: relative; z-index: 1; gap: 5px; padding-top: 58px; padding-bottom: 0; }
+html:root.paper:not(.night) .toplinks { position: relative; z-index: 1; gap: 5px; padding-top: 34px; padding-bottom: 0; }
 html:root.paper:not(.night) .toplinks a { font-family: var(--f1-disp) !important; text-transform: uppercase; letter-spacing: .03em;
-  color: var(--f1-ink); background: #fbf3d6; border: 0; border-radius: 999px; padding: 8px 10px 7px; min-height: 0; font-size: 14.5px; font-weight: 900;
+  color: var(--f1-ink); background: #fbf3d6; border: 0; border-radius: 999px; padding: 7px 10px 6px; min-height: 0; font-size: 14.5px; font-weight: 900;
   box-shadow: 0 3px 0 rgba(13,58,28,.35), inset 0 -2px 0 rgba(13,58,28,.08); }
 html:root.paper:not(.night) .toplinks a:hover, html:root.paper:not(.night) .toplinks a.on { background: var(--f1-card); color: var(--f1-green); }
 html:root.paper:not(.night) #topLinks a[href="rules/"] { color: var(--f1-ink); }
@@ -130,7 +130,7 @@ html:root.paper:not(.night) #list .card:hover, html:root.paper:not(.night) #list
 html:root.paper:not(.night) #list .card .swatch { background: transparent !important; }
 html:root.paper:not(.night) #list .card .num { color: var(--f1-green); font-family: var(--f1-font) !important; font-weight: 800; }
 html:root.paper:not(.night) #list .card h3 { font-weight: 800; font-size: 18px; color: var(--f1-ink); }
-html:root.paper:not(.night) .lvfold > summary { min-height: 58px; padding: 10px 14px; }
+html:root.paper:not(.night) .lvfold > summary { min-height: 58px; padding: 10px 14px; background: #fbf3d6; border: 1.5px solid #e2d3a4; box-shadow: 0 3px 0 #cdbf8e, 0 6px 14px rgba(19,61,36,.1); }
 html:root.paper:not(.night) .lvfold .lvf-t { font-family: var(--f1-disp) !important; text-transform: uppercase; letter-spacing: .02em; font-size: 20px; font-weight: 900; color: var(--f1-ink); white-space: nowrap; }
 html:root.paper:not(.night) .lvfold > summary::after { color: var(--f1-ink); font-weight: 800; }
 html:root.paper:not(.night) .lvf-dots i { font-family: var(--f1-font); border-radius: 7px; padding: 3px 7px; font-size: 12px; }
