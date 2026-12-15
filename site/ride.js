@@ -299,7 +299,7 @@ function setupRide(h) {  // h: { map, current(), startNav(), navOn(), count(trac
   function setSos(on) {
     sosMine = on;
     fb.D.update(fb.r(`groups/${g.code}/riders/${me}`), { sos: on ? fb.D.serverTimestamp() : null, ...(last ? { lat: last.lat, lng: last.lng } : {}) }).catch(() => {});
-    close(); paintSos();
+    close(); paintSos(); document.dispatchEvent(new Event("cnxsos"));
     if (on) toast(online ? "🆘 Sent to the group" : "⏳ Waiting for signal…", online ? "Everyone sees where you are. Tap 👥 → ✓ I'm OK now to clear it." : "It's sent when signal comes back. Keep this page open.");
   }
 
@@ -470,5 +470,7 @@ function setupRide(h) {  // h: { map, current(), startNav(), navOn(), count(trac
   resume();
 
   const _mock = /[?&]cnxtest\b/.test(location.search) ? (grp, rs, id) => { g = grp; riders = rs; me = id; paint(); openList(); } : undefined;
+  // for the SOS sheet (sos.js): "Alert my group" is this group's 🆘
+  window.cnxRide = { inRide: () => !!g, sosMine: () => sosMine, setSos: on => { if (g) setSos(on); } };
   return { _mock, open: openChoose, inRide: () => !!g, _dbg: () => ({ riders, marks: Object.keys(marks), g, me, online, mode }) };
 }
