@@ -1,0 +1,37 @@
+/* ===== Ride together in Navigate, like gpt_F1_ride2 + gpt_F1_ridewait (MATCH_LIST #12, #14; Chu 15 Dec). Same words.
+   Wait banner = a full-width yellow strip at the very top (cards under it move down); the 👥 chip under SOS on the
+   right; the riders strip and NAV full width again (SOS moved to the top right, f1-sos.css). ===== */
+html.f1lay body.navmode.inride .navstop { right: 10px; }
+html.f1lay body.navmode.inride .navoff, html.f1lay body.navmode.inride .navahead { right: 62px !important; }
+html.f1lay body.navmode.inride .ridestrip:not([hidden]) { right: 10px; }
+html.f1lay body.navmode .ridechip { top: 150px; right: 8px; }
+/* the wait banner */
+html.f1lay body.navmode .ridewait:not([hidden]) { left: 8px; right: 62px; top: 8px; max-width: none; z-index: 970; display: block; padding: 12px 14px;
+  border-radius: 20px !important; background: #f2b81e !important; color: #133d24 !important; box-shadow: 0 3px 0 #b5850c, 0 4px 12px rgba(0,0,0,.25);
+  font: 900 23px/1.05 var(--f1-disp) !important; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+html.f1lay body.navmode .ridewait.quiet:not([hidden]) { background: #fbf3d6 !important; color: #4d6a56 !important; box-shadow: 0 3px 0 rgba(19,61,36,.25), 0 4px 12px rgba(0,0,0,.18);
+  font-size: 19px !important; white-space: normal; }
+html.f1lay body.navmode:has(.ridewait:not([hidden])) .navahead, html.f1lay body.navmode:has(.ridewait:not([hidden])) .navoff { top: 66px; }
+html.f1lay body.navmode:has(.ridewait:not([hidden])) .navclock { top: 150px; }
+html.f1lay body.navmode:has(.ridewait:not([hidden])) .navui:has(.navahead:empty):has(.navoff[hidden]) .navclock { top: 66px; }
+/* the riders strip: cream rows, ringed initials in each rider's colour (gpt_F1_ride2 list) */
+html.f1lay body.navmode.inride .ridestrip i { background: #fbf3d6 !important; color: #133d24 !important; box-shadow: 0 0 0 3px var(--c, #1f6f35); }
+html.f1lay body.navmode.inride .ridestrip b, html.f1lay body.navmode.inride .ridestrip em { font-family: var(--f1-disp) !important; font-size: 19px; color: #133d24; }
+
+/* ===== #15 Ride ended (gpt_F1_rideend): a cream card in the middle, drawn flag, condensed title, same words, Done ===== */
+.rideend { position: fixed; inset: 0; z-index: 9800; display: flex; align-items: center; justify-content: center; padding: 24px; background: rgba(10,30,18,.35); }
+.rideend .re-card { width: 100%; max-width: 360px; padding: 22px 22px 20px; border-radius: 28px; background: #f6ecc8; color: #133d24; text-align: center;
+  box-shadow: 0 4px 0 rgba(19,61,36,.25), 0 10px 30px rgba(0,0,0,.3); font-family: "Nunito F1", system-ui, sans-serif; }
+.rideend h3 { margin: 6px 0 8px; font: 900 44px/1 var(--f1-disp, "Arial Narrow", sans-serif) !important; color: #133d24; }
+.rideend p { margin: 0 0 18px; font: 800 20px/1.25 "Nunito F1", system-ui, sans-serif !important; color: #133d24; }
+.rideend .re-done { width: 100%; padding: 14px; border: 0; border-radius: 999px; background: #1f6f35; color: #fffdf6; box-shadow: 0 4px 0 #0f4220;
+  font: 900 30px/1 var(--f1-disp, sans-serif) !important; cursor: pointer; }
+
+/* ===== #16 Join a ride (gpt_F1_join): the code as 4 big digit boxes, Join in the ride purple. Same words. ===== */
+html:root.f1lay.paper:not(.night) .ridesheet .rs-box .rs-code { display: block; width: 330px; max-width: 100%; height: 92px; margin: 10px auto 14px; padding: 0 0 0 22px !important; box-sizing: border-box;
+  border: 0 !important; border-radius: 0 !important; outline: none; color: #133d24 !important; caret-color: #1f6f35; text-align: left;
+  font: 900 64px/92px var(--f1-disp, sans-serif) !important; letter-spacing: 47px !important; box-shadow: none !important;
+  background: repeating-linear-gradient(90deg, #fbf3d6 0 74px, transparent 74px 85px) !important; filter: drop-shadow(0 3px 0 rgba(19,61,36,.22)); }
+html.f1lay .ridesheet .rs-code::placeholder { color: rgba(19,61,36,.25); }
+html.f1lay .ridesheet .rs-box:has(.rs-code) .rs-b.p { background: #6d3fc4 !important; color: #fff !important; box-shadow: 0 4px 0 #4a2a8a !important;
+  font: 900 30px/1 var(--f1-disp, sans-serif) !important; padding: 14px !important; border-radius: 999px !important; }

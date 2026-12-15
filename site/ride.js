@@ -188,7 +188,7 @@ function setupRide(h) {  // h: { map, current(), startNav(), navOn(), count(trac
   function ended(msg) {
     if (!g) return;
     stopLocal(); close();
-    toast(`🏁 ${msg}`, "Locations deleted. Nobody sees you now.");
+    endCard(`🏁 ${msg}`, "Locations deleted. Nobody sees you now.");
   }
   async function leave() {
     if (!g) return;
@@ -198,7 +198,7 @@ function setupRide(h) {  // h: { map, current(), startNav(), navOn(), count(trac
       else await fb.D.remove(fb.r(`groups/${code}/riders/${me}`));
     } catch (e) {}
     stopLocal(); close();
-    toast(lead ? "🏁 Ride ended" : "👋 You left the ride", "Locations deleted. Nobody sees you now.");
+    endCard(lead ? "🏁 Ride ended" : "👋 You left the ride", "Locations deleted. Nobody sees you now.");
   }
 
   // ---- after Start: the code to share ----
@@ -445,6 +445,19 @@ function setupRide(h) {  // h: { map, current(), startNav(), navOn(), count(trac
     const t = document.createElement("div"); t.className = "ridetoast"; t.innerHTML = `${big}<small>${small}</small>`;
     document.body.appendChild(t); setTimeout(() => t.remove(), 5000);
   }
+  // F1 (gpt_F1_rideend): the ride ending is a card in the middle with a flag, same words, and Done
+  function endCard(big, small) {
+    if (!document.documentElement.classList.contains("f1lay")) return toast(big, small);
+    const t = document.createElement("div"); t.className = "rideend";
+    t.innerHTML = `<div class="re-card"><svg viewBox="0 0 64 48" width="120" height="90" aria-hidden="true"><path d="M10 46 20 4" stroke="#1f6f35" stroke-width="5" stroke-linecap="round"/>` +
+      `<defs><clipPath id="reflag"><path d="M19 6c12-5 20 5 34 0l-6 24c-13 5-22-5-34 0z"/></clipPath></defs>` +
+      `<g clip-path="url(#reflag)"><rect x="0" y="0" width="64" height="48" fill="#fbf3d6"/>` +
+      [0, 1, 2, 3, 4].map(c => [0, 1, 2].map(r => (c + r) % 2 ? "" : `<rect x="${12 + c * 8.5 - r * 2}" y="${2 + r * 9}" width="8.5" height="9" fill="#1f6f35"/>`).join("")).join("") +
+      `</g><path d="M19 6c12-5 20 5 34 0l-6 24c-13 5-22-5-34 0z" fill="none" stroke="#1f6f35" stroke-width="3" stroke-linejoin="round"/></svg>` +
+      `<h3>${big.replace(/^\S+\s/, "")}</h3><p>${small}</p><button type="button" class="re-done">Done</button></div>`;
+    document.body.appendChild(t);
+    const done = () => t.remove(); t.querySelector(".re-done").onclick = done; setTimeout(done, 12000);
+  }
 
   // ---- back in after a reload (iPhone can reload a page that was in the background) / from the leader's link ----
   async function resume() {
@@ -470,6 +483,7 @@ function setupRide(h) {  // h: { map, current(), startNav(), navOn(), count(trac
   resume();
 
   const _mock = /[?&]cnxtest\b/.test(location.search) ? (grp, rs, id) => { g = grp; riders = rs; me = id; paint(); openList(); } : undefined;
+  if (_mock) Object.assign(_mock, { end: () => endCard("🏁 Ride ended", "Locations deleted. Nobody sees you now."), join: () => openJoin("Chu", "4821") });
   // for the SOS sheet (sos.js): "Alert my group" is this group's 🆘
   window.cnxRide = { inRide: () => !!g, sosMine: () => sosMine, setSos: on => { if (g) setSos(on); } };
   return { _mock, open: openChoose, inRide: () => !!g, _dbg: () => ({ riders, marks: Object.keys(marks), g, me, online, mode }) };
