@@ -35,3 +35,8 @@ html:root.f1lay.paper:not(.night) .ridesheet .rs-box .rs-code { display: block; 
 html.f1lay .ridesheet .rs-code::placeholder { color: rgba(19,61,36,.25); }
 html.f1lay .ridesheet .rs-box:has(.rs-code) .rs-b.p { background: #6d3fc4 !important; color: #fff !important; box-shadow: 0 4px 0 #4a2a8a !important;
   font: 900 30px/1 var(--f1-disp, sans-serif) !important; padding: 14px !important; border-radius: 999px !important; }
+
+/* Round 2 (Chu 15 Dec, #13): Tell the group tiles as in gpt_F1_ridestatus: taller, bigger icons and words */
+html:root.paper:not(.night) .ridesheet .rs-seg.stat > button { min-height: 128px; font: 900 24px/1.05 var(--f1-disp) !important; gap: 8px; }
+html:root.paper:not(.night) .ridesheet .rs-seg.stat > button :is(.f1ic, b[data-ic], svg, img) { transform: scale(1.6); margin: 8px 0 6px; }
+html:root.paper:not(.night) .ridesheet .rs-l.tell { font-size: 34px !important; }

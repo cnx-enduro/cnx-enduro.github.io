@@ -261,3 +261,7 @@ html.paper body.f1p main :is(div > span:not([class]), .note, footer, .q b, .q sm
 html.paper body.f1p main i.rl { font-size: 23px !important; font-weight: 900 !important; font-style: normal; line-height: 1.05; }
 html.paper body.f1p main div > b:not([class]) { font-size: 21px !important; font-weight: 900 !important; }
 html.paper body.f1p h1 { font-weight: 900 !important; }
+/* #33 Join: bigger tick rows like gpt_F1_joingroup */
+html.paper body.f1p.join main span > b { font-size: 21px !important; line-height: 1.1; }
+html.paper body.f1p.join main input[type=checkbox] { width: 34px; height: 34px; accent-color: #1f6f35; }
+html.paper body.f1p.join main button.go { font-size: 24px !important; border-radius: 999px !important; }

@@ -66,6 +66,13 @@ footer { text-align: center; color: var(--muted); font-size: 13px; }
 @media (max-width: 370px) { .lv { grid-template-columns: 58px 1fr 38%; } .badge { width: 56px; height: 56px; font-size: 27px; } .lv h2 { font-size: 23px; } .wet { font-size: 20px; } }
 /* Round 2 (Chu 15 Dec): heavier title and dark-green text, as in gpt_F1_levels */
 html.paper .top h1 { font-weight: 900 !important; } html.paper dd { color: #2c4a33 !important; }
+/* compact rows like the picture: badge and picture span both lines, "Terrain · Skills · Bike" sits under the words */
+.lv { grid-template-columns: 60px 1fr 38%; row-gap: 0; padding: 8px 8px 8px 8px; }
+.lv > .badge { grid-row: 1 / span 2; width: 58px; height: 58px; }
+.lv > img { grid-column: 3; grid-row: 1 / span 2; height: 84px; }
+.lv details { grid-column: 2; grid-row: 2; margin: 0; } .lv details[open] { grid-column: 1 / -1; grid-row: 3; }
+.lv h2 { font-size: 28px; }
+.lv .tag { font-size: 13px; line-height: 1.2; }
 </style>
 </head>
 <body>

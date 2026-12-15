@@ -757,7 +757,7 @@ html.f1lay:root.paper:not(.night) .leaflet-control-layers { border: 0 !important
 /* #42 Pop-up messages as gpt_F1_sheettoasts: a cream pill, soft paper shadow, no dark rim, dark-green rounded heavy words */
 html.f1lay:root.paper:not(.night) :is(.cnxtoast, .ridetoast, .navtoast, .navmapmsg) { background: linear-gradient(#fdf6dc, #f5e7b8) !important; color: var(--f1-ink) !important; border: 0 !important;
   border-radius: 26px !important; padding: 12px 20px !important; box-shadow: 0 3px 0 #d6c48f, 0 8px 20px rgba(19,61,36,.25) !important; text-align: center;
-  font: 900 19px/1.15 var(--f1-disp) !important; }
+  font: 900 22px/1.15 var(--f1-disp) !important; }
 html.f1lay:root.paper:not(.night) :is(.cnxtoast, .ridetoast) small { font: 800 14px/1.2 var(--f1-font) !important; color: #4b5a3e !important; margin-top: 4px; }
 html.f1lay:root.paper:not(.night) body:not(.navmode) .cnxtoast { top: 50%; transform: translate(-50%, -50%); }
 /* #39 Warning banners as gpt_F1_sheetbanners: yellow rounded bars, dark-green words */
@@ -789,3 +789,4 @@ html:root.paper:not(.night) .mrow { min-height: 68px; }
 html:root.paper:not(.night) .mrow > i { transform: scale(1.5); width: 52px; }
 html:root.paper:not(.night) .mrow > span { font-size: 24px; }
 html:root.paper:not(.night) .rs-box:has(.mrow) h2 { font-size: 34px; }
+html:root.paper:not(.night) .recbox.ef :is(h3, .ef-h) { font-size: 32px !important; }
