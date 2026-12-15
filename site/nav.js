@@ -66,6 +66,14 @@ function startNavigate(o) {
   const turns = (t.turns || []).slice().sort((a, b) => a.km - b.km), turnTold = {}, latTold = {};
   // bent arrow: a stem up, then the way you turn (by the real angle), arrow head at the end
   const TURN = (dir, deg) => {
+    if (document.documentElement.classList.contains("f1lay")) {  // F1 (gpt_F1_navigating2): a thick curved arrow with a solid head, still by the real angle
+      const a = Math.min(150, Math.max(35, deg)) * (dir === "L" ? -1 : 1) * R, g = dir === "L" ? -1 : 1, k = Math.max(0, Math.min(1, (deg - 90) / 60)), sx = 16 - g * (4 + 4 * k);  // stem leans away so the turn fits
+      const cx = sx, cy = 12, ex = sx + 12 * Math.sin(a) + g * 6 * k, ey = 18 - 12 * Math.cos(a) - 3;
+      const ang = Math.atan2(ey - cy, ex - cx), tip = [ex + 6.5 * Math.cos(ang), ey + 6.5 * Math.sin(ang)];
+      const side = s => [ex + 5.6 * Math.cos(ang + s * Math.PI / 2), ey + 5.6 * Math.sin(ang + s * Math.PI / 2)].map(v => v.toFixed(1)).join(" ");
+      return `<svg class="turnic f1turn" viewBox="0 0 32 32" width="40" height="40" aria-hidden="true"><path d="M${sx.toFixed(1)} 30V19Q${cx.toFixed(1)} ${cy} ${ex.toFixed(1)} ${ey.toFixed(1)}" ` +
+        `fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round"/><path d="M${side(1)}L${tip.map(v => v.toFixed(1)).join(" ")}L${side(-1)}Z" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>`;
+    }
     const a = Math.min(150, Math.max(35, deg)) * (dir === "L" ? -1 : 1) * R, ex = 16 + 11 * Math.sin(a), ey = 15 - 11 * Math.cos(a);
     const hx = h => (ex + 6 * Math.sin(a + h * R)).toFixed(1), hy = h => (ey - 6 * Math.cos(a + h * R)).toFixed(1);
     return `<svg class="turnic" viewBox="0 0 32 32" width="40" height="40" aria-hidden="true"><path d="M16 30V15L${ex.toFixed(1)} ${ey.toFixed(1)}M${hx(150)} ${hy(150)}L${ex.toFixed(1)} ${ey.toFixed(1)}L${hx(-150)} ${hy(-150)}" ` +
@@ -89,7 +97,7 @@ function startNavigate(o) {
         <div class="nbf-cells"><span><b class="nbf-left">${t.km} km</b><small>to go</small></span><span><b class="nbf-pct">–</b><i class="nbf-bar"><i></i></i></span><span class="nbf-dark">${SUN(22)}<b>--:--</b><small>Dark</small></span></div>
         <p class="nbf-name"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M5 22V3" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M5 4h15l-3 5 3 5H5z" fill="currentColor"/></svg><span></span></p><span class="nbf-close">Close</span></div>
     </div>
-    <button type="button" class="navstop" aria-label="Stop navigating" title="Stop navigating"><i></i><span>NAV</span></button>
+    <button type="button" class="navstop" aria-label="Stop navigating" title="Stop navigating"><i></i><span>${document.documentElement.classList.contains("f1lay") ? "End" : "NAV"}</span></button>
     <button type="button" class="navmenu" aria-label="Menu" title="Menu">☰</button>
     <button type="button" class="navsos" aria-label="SOS: get help">SOS</button>
     <div class="navsun" hidden><button type="button" class="ns-x" aria-label="Close">✕</button><div class="ns-body"></div></div>
@@ -147,6 +155,12 @@ function startNavigate(o) {
   const ridden = L.polyline([], { color: "#a7adb6", weight: 5, opacity: 1, interactive: false }).addTo(g);
   const aEdge = L.polyline(sm, { color: "#fff", weight: 12, opacity: 0.9, interactive: false, lineJoin: "round" }).addTo(g);
   const aLine = L.polyline(sm, { color: "#1a73ff", weight: 8, opacity: 1, interactive: false, lineJoin: "round" }).addTo(g);
+  // F1 look (Chu 15 Dec, gpt_F1_navigating2): the route orange and fatter, a soft shadow under it in place of the white edge,
+  // the ridden part grey and as fat. Our white arrows stay. Every Navigate screen (Ride together uses this same line).
+  if (document.documentElement.classList.contains("f1lay")) {
+    aEdge.setStyle({ color: "#1f3812", weight: 19, opacity: 0.16 }); aLine.setStyle({ color: "#f39a1e", weight: 12 });
+    rCase.setStyle({ color: "#1f3812", weight: 17, opacity: 0.14 }); ridden.setStyle({ color: "#a9aca3", weight: 12 });
+  }
   const chev = L.featureGroup().addTo(g);
   const stray = L.polyline([], { color: "#ff2d2d", weight: 4, opacity: 1, dashArray: "1 9", lineCap: "round", interactive: false }).addTo(g);
   // off the track (or riding to it): a dotted line from you straight to the nearest point of the route (gpt_F1_offtrack)

@@ -1124,7 +1124,8 @@ function addRecord(map) {
 
 // No-ride zones, on every map: Doi Suthep-Pui National Park striped red under the tracks, and a "No-ride zone"
 // label while the cursor is inside it (a tap on a phone). key: true adds the legend in the corner.
-const RESTRICTED = "#ff2a2a";
+// F1 look: dark green instead of red, as in the ChatGPT picture (Chu 15 Dec, review #5)
+const RESTRICTED = document.documentElement.classList.contains("f1lay") ? "#1f6f35" : "#ff2a2a";
 let zoneData = null;
 function addNoRideZones(map, opts = {}) {
   zoneData = zoneData || fetch("areas/doi-suthep-pui.geojson").then(r => r.json());

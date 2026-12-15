@@ -1,8 +1,9 @@
 /* F1 Paper Hills look for the inner pages (Chu 12/14, ChatGPT mockups gpt_F1_rules, _navguide, _rideguide, _share,
    _join, _privacy). Restyle only: every word stays. A page opts in with <body class="f1p"> and loads this after
    paper-pages.css / its own styles. Mint header with hills, cream cards, dark-green rounded type, big green numbers. */
-@font-face { font-family: "Nunito F1"; src: url("fonts/nunito-800.woff2") format("woff2"); font-weight: 600 900; font-display: swap; }
-@font-face { font-family: "Barlow Cond F1"; src: url("fonts/barlow-condensed-900.woff2") format("woff2"); font-weight: 700 900; font-display: swap; }
+@font-face { font-family: "Nunito F1"; src: url("fonts/nunito-800.woff2") format("woff2"); font-weight: 500 850; font-display: swap; }
+@font-face { font-family: "Nunito F1"; src: url("fonts/nunito-900.woff2") format("woff2"); font-weight: 851 900; font-display: swap; }
+@font-face { font-family: "Barlow Cond F1"; src: url("fonts/nunito-900.woff2") format("woff2"); font-weight: 700 900; font-display: swap; }
 
 html:has(body.f1p) { --ink: #133d24; --muted: #4c6b55; --cream: #fbf3d6; --mint: #bef3d0; --green: #1f7a3a; --deep: #0f4a22;
   --bg: #dff3df; --surface: #fbf3d6; --line: #e2d3a4; --text: #133d24; --accent: #1f7a3a; --gold: #1f7a3a; color-scheme: light; }
