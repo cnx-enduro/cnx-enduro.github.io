@@ -65,6 +65,12 @@ header { padding: 12px 16px 10px; background: var(--card); border-bottom: 1px so
   .lostbox { border-radius: 16px; }
   .tag { border: 0; border-radius: 999px; background: #fffdf6; box-shadow: 0 2px 4px rgba(19,61,36,.25); }
   .leaflet-tile-pane { filter: saturate(1.1) hue-rotate(-8deg) brightness(1.02); }
+  /* match pass #23 (gpt_F1_homeview): big title on hills, the route orange on a cream casing, greener map */
+  header { padding-bottom: 34px; background: url("../img/f1/hills-footer.webp") center bottom / 100% 30px no-repeat, #bef3d0; }
+  header h1 { font-size: 28px; line-height: 1.05; font-weight: 900; }
+  .leaflet-overlay-pane path[stroke="#1446c8"] { stroke: #f0961c; }
+  .leaflet-overlay-pane path[stroke="#fbf8f1"] { stroke: #fdf3cf; }
+  .leaflet-tile-pane { filter: saturate(1.35) hue-rotate(-12deg) brightness(.97); }
 }
 </style></head><body>
 <header><div class="who"><div class="ava" id="ava">·</div><div><h1 id="h1">Loading…</h1><div class="sub" id="sub"></div></div><span class="live" id="live" hidden></span></div></header>
