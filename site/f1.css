@@ -641,3 +641,13 @@ html:root.paper:not(.night) .agree .ag-head, html:root.paper:not(.night) .agree 
 html:root.paper:not(.night) .agree .ag-head { font-size: 31px !important; }
 html:root.paper:not(.night) .agree .ag-card b { font-size: 24px; line-height: 1.08; }
 html:root.paper:not(.night) .agree .ag-dots i.on { background: var(--f1-ink); }
+/* #17 Walk (gpt_F1_walk): the bike as the picture's cream pin (cut from the ChatGPT image, 5 KB), its tip on the spot;
+   Find my bike bigger and lifted clear of the map credits */
+html:root.paper:not(.night) .bikepin { width: 52px; height: 70px; margin: -48px 0 0 -4px; border: 0; border-radius: 0; box-shadow: none;
+  background: url("img/f1/bike-pin.webp") center bottom / contain no-repeat; filter: drop-shadow(0 3px 3px rgba(19,61,36,.35)); }
+html:root.paper:not(.night) .bikepin > * { display: none; }
+html:root.paper:not(.night) .findbike { bottom: 64px; height: 54px; border-radius: 27px; font-size: 21px; max-width: 320px; }
+html:root.paper:not(.night) .findbike { left: 76px; right: 76px; font-size: 20px; }
+/* #18 Find my bike (gpt_F1_findbike): while finding, the button turns cream with dark words, like the picture's Done */
+html:root.paper:not(.night) .findbike.on { background: #fbf3d6; color: var(--f1-ink); box-shadow: 0 3px 0 #d6c48f, 0 6px 14px rgba(19,61,36,.3), inset 0 0 0 2px rgba(19,61,36,.15); }
+html:root.paper:not(.night) .findbike.on .bikeic { color: var(--f1-green); }
