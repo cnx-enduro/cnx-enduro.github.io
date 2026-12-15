@@ -675,3 +675,8 @@ html:root.paper:not(.night) .leaflet-control-layers-expanded input[type=radio]:c
 html:root.paper:not(.night) .leaflet-control-layers-expanded label:has(input:checked) > :is(span, div) { background: #e3f3d2; box-shadow: inset 0 0 0 2px var(--f1-green), 0 2px 0 #9cc77a; }
 html:root.paper:not(.night) .leaflet-top:has(.leaflet-control-layers-expanded) { z-index: 1100; }
 html:root.paper:not(.night) .leaflet-control-layers-expanded .leaflet-control-layers-base label > :is(span, div) { font-size: 19px; white-space: nowrap; min-height: 42px; }
+/* #19 Rain lock (gpt_F1_rainlock): the "Drag to unlock" tab in F1: dark-green paper tab, cream condensed words (was the old serif), wider */
+html:root.paper:not(.night) body .raincover .rl-knob { width: 52px; background: linear-gradient(90deg, #1f7a3a, #17652f); color: #fbf3d6; border: 0;
+  font-family: var(--f1-disp) !important; font-weight: 900; font-size: 22px; letter-spacing: .02em; box-shadow: 3px 3px 0 rgba(19,61,36,.35), 0 4px 14px rgba(19,61,36,.3); }
+html:root.paper:not(.night) body .raincover .rl-knob.in { background: #fbf3d6; color: var(--f1-green); }
+html:root.paper:not(.night) body .raincover .rl-rings em { font-family: var(--f1-disp) !important; font-weight: 900; font-size: 20px; }
