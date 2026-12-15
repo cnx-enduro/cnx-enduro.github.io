@@ -636,3 +636,8 @@ html:root.paper:not(.night) .tn-news div.closed { background: linear-gradient(18
 html:root.paper:not(.night) .tn-news div.closed small { color: #4a3300; }
 html:root.paper:not(.night) .tn-news div:has([data-ic="thumb"]) { background: #d9efc2; box-shadow: 0 3px 0 #9cc77a; }
 html:root.paper:not(.night) .tn-news .f1ic { transform: scale(1.3); margin-right: 4px; }
+/* #9-#11 Read before you ride (gpt_F1_safety_popup / 2 / 3): the pictures set title and point titles in the rounded face, not the condensed one */
+html:root.paper:not(.night) .agree .ag-head, html:root.paper:not(.night) .agree .ag-card b { font-family: var(--f1-font) !important; font-weight: 900; letter-spacing: -.01em; }
+html:root.paper:not(.night) .agree .ag-head { font-size: 31px !important; }
+html:root.paper:not(.night) .agree .ag-card b { font-size: 24px; line-height: 1.08; }
+html:root.paper:not(.night) .agree .ag-dots i.on { background: var(--f1-ink); }
