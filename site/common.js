@@ -1360,6 +1360,9 @@ function addWalk(map) {
         steps: L.polyline([], { color: "#ff8a1f", weight: 4, dashArray: "2 8", lineCap: "round", interactive: false }).addTo(g),
         gaps: L.polyline([], { color: "#ff8a1f", weight: 3, dashArray: "10 8", opacity: 0.9, interactive: false }).addTo(g),
         feet: L.layerGroup().addTo(g), bike: null };
+      if (document.documentElement.classList.contains("f1lay")) {  // F1 (gpt_F1_findbike): the way to the bike cream, a soft dark edge
+        layers.guideEdge.setStyle({ color: "#133d24", weight: 12, opacity: 0.35 }); layers.guide.setStyle({ color: "#fbf3d6", weight: 7 });
+      }
     }
     status.hidden = false; find.hidden = false; if (btn) { btn.classList.add("on"); btn.title = "Walk on. Tap twice to end"; }
     draw(); paintStatus(); map.fire("walkchange", { on: true });

@@ -226,3 +226,20 @@ html.paper body.f1p .rtile .rn { font-size: 44px !important; }
 body.f1p .tiles6 { gap: 8px; }
 body.f1p :is(.disc) { font-size: 15px !important; line-height: 1.35; padding: 12px 16px !important; }
 html.paper body.f1p .hero .q p { font-size: 16px !important; }
+
+/* ===== #34 Group ride rules as in gpt_F1_grouprules (Chu 15 Dec): hills on top, the tabs, a big title,
+   picture cards (art cut from the picture), the wet card yellow; then the button to Pavel's slides. ===== */
+body.f1p.deckpage .topbar { margin: 0 -12px 6px; padding: 108px 12px 0; background: url("img/f1/hills-band.webp") center top / 100% auto no-repeat, var(--mint); position: relative; }
+body.f1p.deckpage .topbar .back { position: absolute; top: 10px; left: 12px; }
+body.f1p .f1rules h1 { margin: 10px 0 12px !important; text-align: center; font-size: 38px !important; }
+body.f1p .f1rules .rc { display: flex; align-items: center; gap: 12px; margin: 0 0 12px; padding: 10px 14px 10px 8px; border-radius: 24px;
+  background: linear-gradient(#fdf5d9, #f6e9bd); box-shadow: 0 3px 0 #d9c88f, 0 5px 12px rgba(19,61,36,.14); }
+body.f1p .f1rules .rc img { flex: none; width: 112px; height: 72px; object-fit: contain; }
+body.f1p .f1rules .rc p { margin: 0; }
+body.f1p .f1rules .rc b { display: block; font-size: 25px; line-height: 1.05; font-weight: 900; color: var(--ink); }
+body.f1p .f1rules .rc span { display: block; margin-top: 3px; font-size: 15px; line-height: 1.25; font-weight: 700; color: #3f5a46; }
+body.f1p .f1rules .rc.wet { background: linear-gradient(#ffd25a, #f4b21c); box-shadow: 0 3px 0 #b98410, 0 5px 12px rgba(19,61,36,.14); }
+body.f1p .f1rules .rc.wet img { width: 64px; height: 58px; margin-left: 10px; }
+body.f1p .f1rules .rdeck { display: block; margin: 18px 0 8px; padding: 15px 14px; border-radius: 14px; text-align: center; text-decoration: none;
+  background: linear-gradient(#2a7f3e, #1b6530); color: #fffdf6 !important; font-size: 21px; font-weight: 900; box-shadow: 0 3px 0 #0f4220, 0 4px 10px rgba(19,61,36,.25); }
+body.f1p .f1rules .rpptx { display: block; margin: 0 0 22px; text-align: center; font-size: 15px; }
