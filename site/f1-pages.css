@@ -243,3 +243,21 @@ body.f1p .f1rules .rc.wet img { width: 64px; height: 58px; margin-left: 10px; }
 body.f1p .f1rules .rdeck { display: block; margin: 18px 0 8px; padding: 15px 14px; border-radius: 14px; text-align: center; text-decoration: none;
   background: linear-gradient(#2a7f3e, #1b6530); color: #fffdf6 !important; font-size: 21px; font-weight: 900; box-shadow: 0 3px 0 #0f4220, 0 4px 10px rgba(19,61,36,.25); }
 body.f1p .f1rules .rpptx { display: block; margin: 0 0 22px; text-align: center; font-size: 15px; }
+
+/* ===== Round 2 (Chu 15 Dec: "match GPT font 100%, colour and shape of buttons") for every guide page:
+   words in dark green, heavy, no grey; bigger row titles and numbers; tabs and buttons as in the pictures ===== */
+html:has(body.f1p) { --muted: #2c4a33; }
+body.f1p :is(p, li, span, small, dd, td) { color: var(--ink); }
+html.paper body.f1p .rtile .rl { font-size: 24px !important; line-height: 1.05; }
+html.paper body.f1p .rtile .rt > b, html.paper body.f1p .rtile .rt > span { color: var(--muted) !important; font-size: 15.5px !important; font-weight: 800; }
+html.paper body.f1p .rtile .rn { font-size: 54px !important; }
+body.f1p .rulesgrid .rule b { font-size: 19px !important; }
+body.f1p h1 { font-size: 32px !important; }
+body.f1p h2 { font-size: 26px !important; }
+body.f1p .topnav .card, body.f1p .topnav a { border-radius: 999px; }
+body.f1p :is(.btn, button.btn, a.btn) { border-radius: 999px; font-weight: 900; }
+body.f1p :is(.btn.p, .btn.primary, .copy, .cta) { background: linear-gradient(#2a7f3e, #1b6530) !important; color: #fffdf6 !important; border: 0 !important; box-shadow: 0 3px 0 #0f4220, 0 4px 10px rgba(19,61,36,.25) !important; }
+html.paper body.f1p main :is(div > span:not([class]), .note, footer, .q b, .q small, .sub, .left, figcaption, dd, .small) { color: #2c4a33 !important; }
+html.paper body.f1p main i.rl { font-size: 23px !important; font-weight: 900 !important; font-style: normal; line-height: 1.05; }
+html.paper body.f1p main div > b:not([class]) { font-size: 21px !important; font-weight: 900 !important; }
+html.paper body.f1p h1 { font-weight: 900 !important; }

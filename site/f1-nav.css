@@ -160,3 +160,5 @@ html.f1lay body.navmode .navui:has(.navoff:not([hidden]) .no-lbl) .navsos { top:
 html.f1lay body.navmode .navglow { box-shadow: inset 0 0 0 5px #f4ad16, inset 0 0 40px 14px rgba(244,173,22,.5); }
 /* sun advice lines, as the picture's two bars: Turn back = dark green, Keep going = cream */
 html.f1lay body.navmode .navsun .ns-l.big { border-radius: 20px; padding: 12px 14px; background: linear-gradient(#2a7f3e, #1b6530); color: #fffdf6; font: 900 24px/1.1 var(--f1-disp); }
+html.f1lay body.navmode .navui:has(.navbig:not([hidden])) .navmenu { display: none; }
+html.f1lay body.navmode .navbig { background: linear-gradient(#fbf1cf, #f4e4b0) !important; }

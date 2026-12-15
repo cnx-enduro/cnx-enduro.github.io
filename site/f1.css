@@ -753,3 +753,39 @@ html.f1lay:root.paper:not(.night) .leaflet-bar.recbtn a.on { box-shadow: 0 0 0 3
 html.f1lay:root.paper:not(.night) .locate .locsign { border: 0; box-shadow: 0 2px 0 #cdbf8e; }
 html.f1lay:root.paper:not(.night) .locate .locsign.on { background: #1f6f35; color: #fffdf6; }
 html.f1lay:root.paper:not(.night) .leaflet-control-layers { border: 0 !important; background: radial-gradient(circle at 50% 35%, #fffbe8, #f4e6b8); }
+
+/* #42 Pop-up messages as gpt_F1_sheettoasts: a cream pill, soft paper shadow, no dark rim, dark-green rounded heavy words */
+html.f1lay:root.paper:not(.night) :is(.cnxtoast, .ridetoast, .navtoast, .navmapmsg) { background: linear-gradient(#fdf6dc, #f5e7b8) !important; color: var(--f1-ink) !important; border: 0 !important;
+  border-radius: 26px !important; padding: 12px 20px !important; box-shadow: 0 3px 0 #d6c48f, 0 8px 20px rgba(19,61,36,.25) !important; text-align: center;
+  font: 900 19px/1.15 var(--f1-disp) !important; }
+html.f1lay:root.paper:not(.night) :is(.cnxtoast, .ridetoast) small { font: 800 14px/1.2 var(--f1-font) !important; color: #4b5a3e !important; margin-top: 4px; }
+html.f1lay:root.paper:not(.night) body:not(.navmode) .cnxtoast { top: 50%; transform: translate(-50%, -50%); }
+/* #39 Warning banners as gpt_F1_sheetbanners: yellow rounded bars, dark-green words */
+html.f1lay:root.paper:not(.night) :is(.leaflet-tooltip.zonetip, .navdark) { background: linear-gradient(#ffd25a, #f4b21c) !important; color: var(--f1-ink) !important; border: 0 !important;
+  border-radius: 18px !important; box-shadow: 0 3px 0 #b98410, 0 6px 14px rgba(19,61,36,.25) !important; font: 900 17px/1.15 var(--f1-disp) !important; padding: 8px 14px !important; }
+html.f1lay:root.paper:not(.night) .leaflet-tooltip.zonetip span { font: 800 12.5px/1.2 var(--f1-font) !important; color: var(--f1-ink); }
+html.f1lay:root.paper:not(.night) .leaflet-tooltip-top.zonetip::before { border-top-color: #f4b21c !important; }
+html.f1lay:root.paper:not(.night) .locate .locmsg { background: linear-gradient(#ffd25a, #f4b21c) !important; color: var(--f1-ink) !important; border: 0 !important; border-radius: 14px !important;
+  box-shadow: 0 3px 0 #b98410 !important; font: 900 14px/1.2 var(--f1-disp) !important; }
+/* #25 Record as gpt_F1_record + sheetbuttons: the button a cream circle with a red dot and a red glow; the time a cream pill with a red dot */
+html.f1lay:root.paper:not(.night) .leaflet-bar.recbtn a.on { animation: none !important; }
+html.f1lay:root.paper:not(.night) .leaflet-bar.recbtn a i, html.f1lay:root.paper:not(.night) .leaflet-bar.recbtn a.on i { width: 24px !important; height: 24px !important; border-radius: 50% !important;
+  background: radial-gradient(circle at 40% 35%, #ff5a4f, #d21f1f) !important; }
+html.f1lay:root.paper:not(.night) .leaflet-bar.recbtn a.on::before { color: var(--f1-ink) !important; }
+html.f1lay:root.paper:not(.night) .recsign { background: linear-gradient(#fdf6dc, #f5e7b8) !important; color: var(--f1-ink) !important; border: 0 !important; border-radius: 999px !important;
+  padding: 4px 12px 4px 10px !important; box-shadow: 0 2px 0 #d6c48f, 0 4px 10px rgba(19,61,36,.25) !important; font: 900 16px/1.1 var(--f1-disp) !important; }
+html.f1lay:root.paper:not(.night) .recsign::before { width: 10px !important; height: 10px !important; border-radius: 50% !important; background: #e53935 !important; margin-right: 6px !important; vertical-align: 0 !important; }
+/* #9–#11 and #20–#22: bigger titles and buttons, as in the pictures (sheet buttons stay pills there) */
+html:root.paper:not(.night) .agree .ag-head { font-size: 33px !important; line-height: 1.05; }
+html:root.paper:not(.night) .agree .ag-card b { font-size: 25px !important; }
+html:root.paper:not(.night) .agree .ag-btns button { font-size: 25px !important; min-height: 60px; border-radius: 999px !important; }
+html:root.paper:not(.night) .recbox.ef :is(h3, .ef-h) { font-size: 38px !important; line-height: 1.05; }
+html:root.paper:not(.night) .recbox.ef .ef-sub, html:root.paper:not(.night) .recbox.ef > p { font-size: 17px !important; }
+html:root.paper:not(.night) .recbox.ef .recstats span { padding: 10px 14px; font-size: 20px; }
+html:root.paper:not(.night) .recbox.ef .recstats b { font-size: 22px; }
+html:root.paper:not(.night) .recbox .btn.ef-go { font-size: 24px !important; height: 64px; }
+/* #27 menu: bigger titles and icons, as in gpt_F1_menu */
+html:root.paper:not(.night) .mrow { min-height: 68px; }
+html:root.paper:not(.night) .mrow > i { transform: scale(1.5); width: 52px; }
+html:root.paper:not(.night) .mrow > span { font-size: 24px; }
+html:root.paper:not(.night) .rs-box:has(.mrow) h2 { font-size: 34px; }
