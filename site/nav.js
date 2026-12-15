@@ -78,11 +78,16 @@ function startNavigate(o) {
   ui.className = "navui";
   ui.innerHTML = `
     <button type="button" class="navmini" aria-label="Arrival time. Tap for more"><b class="nm-eta">🏁 --:--</b>
+      <span class="nm-cells"><span class="nmc-arr"><small>Arrive</small><b>–</b></span><span class="nmc-left"><b>${t.km} km</b><small>to go</small></span><b class="nmc-pct">–</b></span>
       <span class="nm-row"><span class="nm-bar"><i></i></span>${SUN(16)}<i class="nm-dot"></i></span></button>
+    <div class="navclock" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2.6"/><path d="M12 7v5.5l3.5 2" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg><b></b></div>
     <div class="navbig" hidden>
       <div class="nb-row"><span class="nb-eta"><small>Arrive</small><b>🏁 --:--</b></span>
         <span class="nb-sun">${SUN(26)}<span><small>Dark</small><b class="nb-dark">--:--</b></span><i class="nb-dot">✓</i></span></div>
       <div class="nb-bar"><i></i></div><div class="nb-foot"><b class="nb-pct">0%</b><span><b class="nb-left">${t.km} km</b> to go</span></div>
+      <div class="nb-f1"><div class="nbf-time"><b class="nbf-eta">–</b><small>Arrive</small></div>
+        <div class="nbf-cells"><span><b class="nbf-left">${t.km} km</b><small>to go</small></span><span><b class="nbf-pct">–</b><i class="nbf-bar"><i></i></i></span><span class="nbf-dark">${SUN(22)}<b>--:--</b><small>Dark</small></span></div>
+        <p class="nbf-name"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M5 22V3" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M5 4h15l-3 5 3 5H5z" fill="currentColor"/></svg><span></span></p><span class="nbf-close">Close</span></div>
     </div>
     <button type="button" class="navstop" aria-label="Stop navigating" title="Stop navigating"><i></i><span>NAV</span></button>
     <button type="button" class="navmenu" aria-label="Menu" title="Menu">☰</button>
@@ -114,6 +119,14 @@ function startNavigate(o) {
   big.onclick = () => setBig(false);
   q(".navstop").onclick = () => (o.onNavBtn ? o.onNavBtn() : stop(true));  // asks: ride back / stop / cancel (app.js)
   q(".navmenu").onclick = () => o.onMenu && o.onMenu();
+  // F1 (gpt_F1_navigating2): the clock chip under the top card, and + / − in the right column between 🧭 and the
+  // location button (moved back to the top left when Navigate stops)
+  q(".nbf-name span").textContent = t.name || "";
+  const clock = () => { q(".navclock b").textContent = hhmm(new Date()); };
+  clock(); const clockT = setInterval(clock, 10000);
+  const zoomEl = map.zoomControl && map.zoomControl.getContainer(), zoomHome = zoomEl && zoomEl.parentNode;
+  const locEl = map.getContainer().querySelector(".leaflet-bar.locate");
+  if (zoomEl && locEl) { locEl.parentNode.insertBefore(zoomEl, locEl); zoomEl.classList.add("navzoom"); }
   // 🆘 SOS (F1 look, sos.js): one tap opens the help sheet; red ring while my group 🆘 is on
   let lastLL = null;
   const sosPaint = () => q(".navsos").classList.toggle("on", !!(window.cnxRide && window.cnxRide.sosMine()));
@@ -280,6 +293,11 @@ function startNavigate(o) {
     q(".nm-eta").textContent = onTrack ? `🏁 ${hhmm(arrive)}` : "🏁 --:--"; q(".nb-eta b").textContent = onTrack ? `🏁 ${hhmm(arrive)}` : "🏁 --:--";
     q(".nm-bar i").style.width = q(".nb-bar i").style.width = pct + "%";
     q(".nb-pct").textContent = pct + "%"; q(".nb-left").textContent = `${kmLeft < 10 ? kmLeft.toFixed(1) : Math.round(kmLeft)} km`;
+    // F1 bottom bar (gpt_F1_navigating2): Arrive | km to go | %; before the track a calm dash, not --:--
+    q(".nmc-arr b").textContent = onTrack ? hhmm(arrive) : "–"; q(".nmc-left b").textContent = q(".nb-left").textContent;
+    q(".nmc-pct").textContent = onTrack ? pct + "%" : "–";
+    q(".nbf-eta").textContent = onTrack ? hhmm(arrive) : "–"; q(".nbf-left").textContent = q(".nb-left").textContent;
+    q(".nbf-pct").textContent = onTrack ? pct + "%" : "–"; q(".nbf-bar i").style.width = (onTrack ? pct : 0) + "%"; q(".nbf-dark b").textContent = hhmm(dark);
     q(".nb-dark").textContent = hhmm(dark);
     q(".nb-dot").textContent = state === "ok" ? "✓" : "!";
     ui.dataset.sun = onTrack ? state : "ok";
@@ -381,6 +399,7 @@ function startNavigate(o) {
     map.off("whereupdate", onWhere); map.off("zoomend", drawChevrons); map.off("click", closeSun);
     clearTimeout(smallT); clearTimeout(toastT); clearInterval(mapRetry);
     if (keep) saveState(); else try { localStorage.removeItem("cnx-nav"); } catch (e) {}
+    clearInterval(clockT); if (zoomEl && zoomHome) { zoomEl.classList.remove("navzoom"); zoomHome.prepend(zoomEl); }
     document.removeEventListener("cnxsos", sosPaint); if (window.cnxSOS) window.cnxSOS.close();
     g.remove(); map.getContainer().classList.remove("navback"); sideOff(); removeEventListener("cnxnight", sideLook); map.off("zoomend", sideZoom); if (pin) pin.remove(); ui.remove();
     document.body.classList.remove("navmode"); map.cnxLead = 0;

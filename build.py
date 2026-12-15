@@ -614,7 +614,7 @@ def main():
         path = os.path.join(OUT, page)
         with open(path, encoding="utf-8") as f:
             html = f.read()
-        for asset in ("style.css", "night.css", "f1.css", "f1-sos.css", "f1-nav.css", "sos.js", "common.js", "nav.js", "ride.js", "firebase-config.js", "app.js", "editors.js"):
+        for asset in ("style.css", "night.css", "f1.css", "f1-sos.css", "f1-nav.css", "f1-ride.css", "sos.js", "common.js", "nav.js", "ride.js", "firebase-config.js", "app.js", "editors.js"):
             if not os.path.exists(os.path.join(SRC, asset)):
                 continue
             with open(os.path.join(SRC, asset), "rb") as f:
