@@ -405,7 +405,8 @@
     setTall.t = setTimeout(() => map.invalidateSize(), 260);  // after the 0.2 s size change
   };
   const tallGap = () => {  // the header plus the lines down to the track's name stay on screen
-    const h2 = document.querySelector("#detail .detail-head h2");
+    // F1 layout (gpt_F1_track): down to the Navigate / Ride together / GPX buttons, so they show on the first screen too
+    const h2 = (document.documentElement.classList.contains("f1lay") && document.querySelector("#detail .actions")) || document.querySelector("#detail .detail-head h2");
     if (!h2) return;
     const gap = document.querySelector(".top").offsetHeight + (h2.getBoundingClientRect().bottom - wrap.getBoundingClientRect().bottom) + 12;
     wrap.style.setProperty("--tallgap", Math.round(gap) + "px");
