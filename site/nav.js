@@ -135,7 +135,8 @@ function startNavigate(o) {
   const bw = [L.polyline([], { color: "#133d24", weight: 2.5, opacity: 0.9, interactive: false, className: "navbackway" }),
     L.polyline([], { color: "#133d24", weight: 13, opacity: 1, dashArray: "0 18", lineCap: "round", interactive: false, className: "navbackway" }),
     L.polyline([], { color: "#fbf3d6", weight: 8, opacity: 1, dashArray: "0 18", lineCap: "round", interactive: false, className: "navbackbead" })].map(l => l.addTo(g));
-  const backWay = { setLatLngs: ll => bw.forEach(l => l.setLatLngs(ll)) };
+  // While it shows, the phone's green pointing line hides in the F1 look (.navback, f1.css): one guide at a time (Chu's phone, 12/15)
+  const backWay = { setLatLngs: ll => { bw.forEach(l => l.setLatLngs(ll)); map.getContainer().classList.toggle("navback", ll.length > 0); } };
   // ---- side trails at every split (Chu 12/8): the other dirt tracks and paths near the track, as bold dots UNDER the
   // blue line, so a 2- or 3-way split shows the ways that are not ours. From the offline map (tools/sidetrails.py);
   // the file is kept by the background helper and by 💾, so it shows with no signal too. Night: light dots, dark edge.
@@ -373,7 +374,7 @@ function startNavigate(o) {
     map.off("whereupdate", onWhere); map.off("zoomend", drawChevrons); map.off("click", closeSun);
     clearTimeout(smallT); clearTimeout(toastT); clearInterval(mapRetry);
     if (keep) saveState(); else try { localStorage.removeItem("cnx-nav"); } catch (e) {}
-    g.remove(); sideOff(); removeEventListener("cnxnight", sideLook); map.off("zoomend", sideZoom); if (pin) pin.remove(); ui.remove();
+    g.remove(); map.getContainer().classList.remove("navback"); sideOff(); removeEventListener("cnxnight", sideLook); map.off("zoomend", sideZoom); if (pin) pin.remove(); ui.remove();
     document.body.classList.remove("navmode"); map.cnxLead = 0;
     if (fromButton && o.onExit) o.onExit();
   }

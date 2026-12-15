@@ -70,6 +70,9 @@
   const stepFor = z => z >= 17 ? 10 : z >= 16 ? 15 : z >= 15 ? 20 : z >= 14 ? 30 : z >= 13 ? 40 : z >= 12 ? 60 : z >= 11 ? 55 : z >= 10 ? 65 : z >= 9 ? 80 : z >= 8 ? 90 : 110;
   // shade order: valley → top, then back down, so neighbouring layers always differ (the mockup's stripes)
   const SHADE = [0, 1, 2, 3, 4, 3, 2, 1];
+  // The flat valley floor (Chiang Mai basin, 290-330 m) is one calm band: thin layers there only drew bright lime and
+  // green patches from small bumps (Chu's phone, 12/15). Layers start above it.
+  const LOW = 340;
 
   const PaperHills = L.GridLayer.extend({
     options: { tileSize: 256, maxZoom: 19, updateWhenZooming: false, keepBuffer: 2, className: "f1hills" },
@@ -112,10 +115,12 @@
           const sx = (x * 256 + (i - PAD + 0.5) / D) / sc - tx0 * 256 - 0.5;
           const x0 = Math.max(0, Math.floor(sx)), fx = sx - x0, o = y0 * MW + x0;
           const e = (mos[o] * (1 - fx) + mos[o + 1] * fx) * (1 - fy) + (mos[o + MW] * (1 - fx) + mos[o + MW + 1] * fx) * fy;
-          band[j * N + i] = Math.floor(Math.max(e, 0) / step);
+          band[j * N + i] = e < LOW ? 0 : 1 + Math.floor((e - LOW) / step);
         }
       }
       const L0 = lookAt(z), rgb = L0.rgb, [rr, rg, rb, ra] = L0.rim;
+      // valley floor: between the two lowest shades, a little greyer (calm, not lime)
+      const flat = rgb[0].map((v, k) => { const m = (v + rgb[1][k]) / 2, gr = (rgb[0][0] + rgb[0][1] + rgb[0][2]) / 3; return m + (gr - m) * 0.18; });
       const grain = tex[2], gw = grain.w, gm = grain.mean;
       const g = c.getContext("2d"), img = g.createImageData(T, T), out = img.data;
       const gx0 = x * T, gy0 = y * T, r1 = D, r2 = 2 * D;
@@ -126,7 +131,7 @@
         for (let k = 1; k <= 6; k++) { const d = k * D; if (band[bi - d * N - d] > b) { sh = 1 - (k - 1) / 6; break; } }
         const rim = band[bi - r1 * N - r1] < b;              // lit cut edge facing the light
         const low = !rim && band[bi + r2 * N + r2] < b;      // this layer's own edge on the shadow side
-        const col = rgb[SHADE[((b % 8) + 8) % 8]];
+        const col = b ? rgb[SHADE[b % 8]] : flat;
         const gi = (((gy0 + j) % gw) * gw + ((gx0 + i) % gw)) * 4;
         const h = Math.sin((gx0 + i) * 12.9898 + (gy0 + j) * 78.233) * 43758.5453;
         let f = (1 - L0.shadow * sh) * (low ? L0.edge : 1) * (1 + L0.grain * (grain.d[gi + 1] / gm - 1)) * (0.975 + 0.05 * (h - Math.floor(h)));
@@ -229,7 +234,44 @@
     const layer = P.leafletLayer({ url: "offline/tiles/{z}/{x}/{y}.mvt", maxDataZoom: 15, maxZoom: 19, paintRules: paint, labelRules: labels,
       attribution: 'Heights: <a href="https://registry.opendata.aws/terrain-tiles/">AWS Terrain Tiles</a> · <a href="https://protomaps.com">Protomaps</a> &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors' });
     roadLayers.add(layer);
+    fillGaps(P, layer);
     return layer;
+  }
+
+  // The saved map pieces cover a strip around each track at the close zooms (offline/tracks.json), so outside it
+  // the roads and names stopped in a hard box (Chu's phone, 12/15). A piece that isn't saved is cut from the nearest
+  // bigger saved piece instead (fewer small roads, but never empty land or a straight edge).
+  function fillGaps(P, layer) {
+    const ixP = window.cnxOfflineIndex ? window.cnxOfflineIndex() : Promise.resolve(null);
+    const big = new P.ZxySource("offline/tiles/{z}/{x}/{y}.mvt", false), got = new Map();  // false: never cancels the piece asked for
+    const bigPiece = (z, x, y, size) => {
+      const k = `${z}/${x}/${y}@${size}`;
+      if (!got.has(k)) {
+        got.set(k, big.get({ z, x, y }, size).then(d => { if (!d.size) got.delete(k); return d; }));
+        if (got.size > 24) got.delete(got.keys().next().value);
+      }
+      return got.get(k);
+    };
+    (layer.views || new Map()).forEach(v => {
+      const src = v.tileCache && v.tileCache.source; if (!src) return;
+      const get0 = src.get.bind(src);
+      src.get = async (c, size) => {
+        const ix = await ixP;
+        if (!ix || ix.tiles.has(`${c.z}/${c.x}/${c.y}`)) return get0(c, size);
+        for (let dz = 1; dz <= c.z; dz++) {
+          const z = c.z - dz, x = c.x >> dz, y = c.y >> dz;
+          if (!ix.tiles.has(`${z}/${x}/${y}`)) continue;
+          const d = await bigPiece(z, x, y, size << dz), ox = (c.x - (x << dz)) * size, oy = (c.y - (y << dz)) * size, pad = size / 4;
+          const out = new Map();
+          d.forEach((fs, name) => out.set(name, fs
+            .filter(f => f.bbox.maxX >= ox - pad && f.bbox.minX <= ox + size + pad && f.bbox.maxY >= oy - pad && f.bbox.minY <= oy + size + pad)
+            .map(f => ({ ...f, geom: f.geom.map(r => r.map(p => new p.constructor(p.x - ox, p.y - oy))),
+              bbox: { minX: f.bbox.minX - ox, minY: f.bbox.minY - oy, maxX: f.bbox.maxX - ox, maxY: f.bbox.maxY - oy } }))));
+          return out;
+        }
+        return new Map();
+      };
+    });
   }
 
   // ---- big lakes and reservoirs (areas/water.geojson, tools/water/make_water.py) ----
