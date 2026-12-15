@@ -85,6 +85,9 @@ function startNavigate(o) {
       <div class="nb-row"><span class="nb-eta"><small>Arrive</small><b>🏁 --:--</b></span>
         <span class="nb-sun">${SUN(26)}<span><small>Dark</small><b class="nb-dark">--:--</b></span><i class="nb-dot">✓</i></span></div>
       <div class="nb-bar"><i></i></div><div class="nb-foot"><b class="nb-pct">0%</b><span><b class="nb-left">${t.km} km</b> to go</span></div>
+      <div class="nb-f1"><div class="nbf-time"><b class="nbf-eta">–</b><small>Arrive</small></div>
+        <div class="nbf-cells"><span><b class="nbf-left">${t.km} km</b><small>to go</small></span><span><b class="nbf-pct">–</b><i class="nbf-bar"><i></i></i></span><span class="nbf-dark">${SUN(22)}<b>--:--</b><small>Dark</small></span></div>
+        <p class="nbf-name"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M5 22V3" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M5 4h15l-3 5 3 5H5z" fill="currentColor"/></svg><span></span></p><span class="nbf-close">Close</span></div>
     </div>
     <button type="button" class="navstop" aria-label="Stop navigating" title="Stop navigating"><i></i><span>NAV</span></button>
     <button type="button" class="navmenu" aria-label="Menu" title="Menu">☰</button>
@@ -118,6 +121,7 @@ function startNavigate(o) {
   q(".navmenu").onclick = () => o.onMenu && o.onMenu();
   // F1 (gpt_F1_navigating2): the clock chip under the top card, and + / − in the right column between 🧭 and the
   // location button (moved back to the top left when Navigate stops)
+  q(".nbf-name span").textContent = t.name || "";
   const clock = () => { q(".navclock b").textContent = hhmm(new Date()); };
   clock(); const clockT = setInterval(clock, 10000);
   const zoomEl = map.zoomControl && map.zoomControl.getContainer(), zoomHome = zoomEl && zoomEl.parentNode;
@@ -292,6 +296,8 @@ function startNavigate(o) {
     // F1 bottom bar (gpt_F1_navigating2): Arrive | km to go | %; before the track a calm dash, not --:--
     q(".nmc-arr b").textContent = onTrack ? hhmm(arrive) : "–"; q(".nmc-left b").textContent = q(".nb-left").textContent;
     q(".nmc-pct").textContent = onTrack ? pct + "%" : "–";
+    q(".nbf-eta").textContent = onTrack ? hhmm(arrive) : "–"; q(".nbf-left").textContent = q(".nb-left").textContent;
+    q(".nbf-pct").textContent = onTrack ? pct + "%" : "–"; q(".nbf-bar i").style.width = (onTrack ? pct : 0) + "%"; q(".nbf-dark b").textContent = hhmm(dark);
     q(".nb-dark").textContent = hhmm(dark);
     q(".nb-dot").textContent = state === "ok" ? "✓" : "!";
     ui.dataset.sun = onTrack ? state : "ok";
