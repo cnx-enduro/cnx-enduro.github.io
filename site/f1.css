@@ -661,3 +661,17 @@ html:root.paper:not(.night) .mrow > span { font-size: 21px; font-weight: 900; }
 html:root.paper:not(.night) .rs-box:has(.mrow) h2 { background: none; padding-bottom: 0; }
 /* #22 Tell home (gpt_F1_tellhome): the house on Send to home… as big as the picture's */
 html:root.paper:not(.night) button:has(> .f1ic[data-ic="home"]) .f1ic, html:root.paper:not(.night) button:has([data-ic="home"]) [data-ic="home"] { transform: scale(1.7); margin-right: 8px; }
+/* #26 Map layers (gpt_F1_layers): opened, each map type is a big cream tile with a condensed name; the chosen one dark green with a tick */
+html:root.paper:not(.night) .leaflet-control-layers-expanded { padding: 8px !important; border-radius: 22px !important; box-shadow: 0 4px 0 rgba(19,61,36,.35), 0 10px 24px rgba(19,61,36,.3) !important; }
+html:root.paper:not(.night) .leaflet-control-layers-expanded .leaflet-control-layers-base { display: grid; gap: 6px; }
+html:root.paper:not(.night) .leaflet-control-layers-expanded .leaflet-control-layers-base label { margin: 0; }
+html:root.paper:not(.night) .leaflet-control-layers-expanded .leaflet-control-layers-base label > span,
+html:root.paper:not(.night) .leaflet-control-layers-expanded .leaflet-control-layers-base label > div { display: flex; align-items: center; gap: 8px; min-height: 46px; padding: 6px 14px;
+  border-radius: 14px; background: #fffaf0; box-shadow: inset 0 0 0 1.5px #e2d3a4, 0 2px 0 #d6c48f;
+  font-family: var(--f1-disp) !important; font-weight: 900; font-size: 21px; color: var(--f1-ink); }
+html:root.paper:not(.night) .leaflet-control-layers-expanded input[type=radio] { appearance: none; -webkit-appearance: none; width: 22px; height: 22px; margin: 0; flex: none;
+  border-radius: 50%; border: 2.5px solid #9fb38f; background: #fff; }
+html:root.paper:not(.night) .leaflet-control-layers-expanded input[type=radio]:checked { border: 0; background: var(--f1-green) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 12.5l4 4 8-9' fill='none' stroke='%23fffdf6' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 18px no-repeat; }
+html:root.paper:not(.night) .leaflet-control-layers-expanded label:has(input:checked) > :is(span, div) { background: #e3f3d2; box-shadow: inset 0 0 0 2px var(--f1-green), 0 2px 0 #9cc77a; }
+html:root.paper:not(.night) .leaflet-top:has(.leaflet-control-layers-expanded) { z-index: 1100; }
+html:root.paper:not(.night) .leaflet-control-layers-expanded .leaflet-control-layers-base label > :is(span, div) { font-size: 19px; white-space: nowrap; min-height: 42px; }
