@@ -205,3 +205,23 @@ body.f1p .sitecard button::before { content: ""; width: 20px; height: 20px; flex
 body.f1p :is(h1, h2):not(#f1) { font-family: "Barlow Cond F1", "Arial Narrow", sans-serif !important; letter-spacing: 0 !important; }
 body.f1p h1 { font-size: 38px !important; line-height: 1 !important; }
 body.f1p h2 { font-size: 26px !important; }
+
+/* ===== Match pass (Chu 12/15, MATCH_LIST #28-#35): the pictures' header is compact, the title sits on the hills;
+   the four rule-book tabs fit one row on a phone ===== */
+body.f1p .f1head { padding: 10px 16px 40px; background-size: 100% 62px; }
+body.f1p .back, html.paper body.f1p .back { font-size: 14px; padding: 4px 12px; }
+body.f1p h1 { margin: 6px 52px 0 0 !important; font-size: 30px !important; line-height: 1.02 !important; }
+body.f1p .f1head .lead, body.f1p .f1head .intro { font-size: 16px !important; line-height: 1.25; position: relative; z-index: 1; }
+body.f1p .f1head::after { top: 14px; width: 30px; height: 40px; background-size: contain; background-repeat: no-repeat; }
+@media (max-width: 520px) {
+  body.f1p .topnav { flex-wrap: nowrap !important; gap: 5px; }
+  html body.f1p .topnav .card { min-height: 36px; padding: 5px 10px !important; flex: 1 1 auto; justify-content: center; text-align: center; }
+  html body.f1p .topnav .card b { font-size: 14px !important; white-space: nowrap; }
+}
+body.f1p .f1head { padding-bottom: 50px; background-size: 100% 44px; }
+/* #29 Rules (gpt_F1_rules): tighter tiles and disclaimer, so more rules show at once */
+html.paper body.f1p .rtile { grid-template-columns: 58px 1fr; padding: 8px 12px 8px 8px !important; }
+html.paper body.f1p .rtile .rn { font-size: 44px !important; }
+body.f1p .tiles6 { gap: 8px; }
+body.f1p :is(.disc) { font-size: 15px !important; line-height: 1.35; padding: 12px 16px !important; }
+html.paper body.f1p .hero .q p { font-size: 16px !important; }
