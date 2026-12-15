@@ -651,3 +651,13 @@ html:root.paper:not(.night) .findbike { left: 76px; right: 76px; font-size: 20px
 /* #18 Find my bike (gpt_F1_findbike): while finding, the button turns cream with dark words, like the picture's Done */
 html:root.paper:not(.night) .findbike.on { background: #fbf3d6; color: var(--f1-ink); box-shadow: 0 3px 0 #d6c48f, 0 6px 14px rgba(19,61,36,.3), inset 0 0 0 2px rgba(19,61,36,.15); }
 html:root.paper:not(.night) .findbike.on .bikeic { color: var(--f1-green); }
+/* #27 Menu (gpt_F1_menu): cream paper, a thin hills band under the title, big icons, the row titles in the rounded heavy face */
+html:root.paper:not(.night) .navmenusheet .rs-box, html:root.paper:not(.night) .rs-box:has(.mrow) { background: var(--f1-grain), #fbf3d6 !important; }
+html:root.paper:not(.night) .rs-box:has(.mrow) h2 { font-family: var(--f1-font) !important; font-size: 30px; padding-bottom: 34px; margin-bottom: 4px;
+  background: url("img/f1/hills-footer.webp") center bottom / 100% 30px no-repeat; }
+html:root.paper:not(.night) .mrow { border-color: #e2d3a4 !important; min-height: 60px; }
+html:root.paper:not(.night) .mrow > i { font-size: 30px; width: 44px; transform: scale(1.25); }
+html:root.paper:not(.night) .mrow > span { font-size: 21px; font-weight: 900; }
+html:root.paper:not(.night) .rs-box:has(.mrow) h2 { background: none; padding-bottom: 0; }
+/* #22 Tell home (gpt_F1_tellhome): the house on Send to home… as big as the picture's */
+html:root.paper:not(.night) button:has(> .f1ic[data-ic="home"]) .f1ic, html:root.paper:not(.night) button:has([data-ic="home"]) [data-ic="home"] { transform: scale(1.7); margin-right: 8px; }
