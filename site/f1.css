@@ -1065,3 +1065,35 @@ html.f1lay:root.paper:not(.night) .leaflet-control-layers-expanded label[data-ma
 .lay-more { display: none; }
 html.f1lay:root.paper:not(.night) .leaflet-control-layers-expanded .lay-more { display: block; margin: 8px auto 0; padding: 6px 16px; border: 0; border-radius: 999px; background: #fbf3d6; box-shadow: 0 2px 0 #d8c690; font: 800 14px/1 "Nunito F1", sans-serif; color: #1d5a30; cursor: pointer; }
 html.f1lay:root.paper:not(.night) body.walkguide:not(.navmode):has(.findbike.on) .leaflet-bar.locate .locsign { display: none !important; }
+
+/* F2: Track page (gpt_F1_track): GPT sizes, cream paper all the way down, OFFLINE button and scale bar back, no GPX notice line */
+@media (max-width: 760px) {
+html.f1lay:root.paper:not(.night) body:not(.navmode):not(.walkguide) .mapwrap.tall:has(#profile:not([hidden])) { height: 462px !important; }
+}
+html.f1lay:root.paper:not(.night) body:not(.navmode) aside.panel:has(#detail:not([hidden])) { background: var(--f1-grain), #f5edcb !important; }
+html.f1lay:root.paper:not(.night) body:not(.navmode) #detail #back.back { min-height: 0 !important; height: 32px !important; padding: 0 13px !important; font-size: 17px !important; margin: 10px 0 8px !important; }
+html.f1lay:root.paper:not(.night) body:not(.navmode) #detail .detail-head .muted { font-size: 15px !important; }
+html.f1lay:root.paper:not(.night) body:not(.navmode) #detail .detail-head h2 { font-size: 24.5px !important; line-height: 1.1 !important; margin: 3px 0 4px !important; letter-spacing: -0.035em !important; }
+html.f1lay:root.paper:not(.night) body:not(.navmode) #detail .detail-head .chip { font-size: 12.5px !important; padding: 2px 8px !important; min-height: 0 !important; }
+html.f1lay:root.paper:not(.night) body:not(.navmode) #detail .actions { margin-top: 10px !important; gap: 7px 6px !important; }
+html.f1lay:root.paper:not(.night) body:not(.navmode) #detail .actions :is(#navGo, #rideGo) { min-height: 0 !important; height: 40px !important; padding: 0 8px !important; font-size: 19px !important; border-radius: 13px !important; }
+html.f1lay:root.paper:not(.night) body:not(.navmode) #detail .actions :is(.dirgo, a.btn, #qrBtn):not(#navGo):not(#rideGo) { min-height: 0 !important; height: 32px !important; padding: 0 12px !important; font-size: 14px !important; border-radius: 999px !important; }
+html.f1lay:root.paper:not(.night) body:not(.navmode) #detail .actions .dirgo :is(svg, img, .f1ic, b[data-ic]) { display: none !important; }
+html.f1lay:root.paper:not(.night) body:not(.navmode) #detail p.share.small { display: none !important; }
+/* F2: Home (gpt_phone_F1_paperhills): GPT map height, OFFLINE button, scale bar left of the no-ride line */
+@media (max-width: 760px) {
+html.f1lay:root.paper:not(.night) body:not(.navmode):not(.walkguide) .mapwrap:not(.tall):not(:has(#profile:not([hidden]))) { height: 420px !important; }
+}
+html.f1lay:root.paper:not(.night) body:not(.navmode):not(.walkguide) .leaflet-bar.offsave { display: block !important; }
+html.f1lay:root.paper:not(.night) body:not(.navmode):not(.walkguide) .leaflet-control-scale { display: block !important; position: absolute; left: 8px; bottom: 12px; margin: 0 !important; z-index: 801; }
+html.f1lay:root.paper:not(.night) body:not(.navmode):not(.walkguide) .leaflet-control-scale-line { background: none !important; border-color: #103819 !important; color: #103819 !important; font-size: 9px !important; text-shadow: none !important; max-width: 62px; }
+html.f1lay:root.paper:not(.night) body:not(.navmode):not(.walkguide) #map:not(.ontrack) .leaflet-control-attribution { max-width: 300px !important; }
+@media (max-width: 760px) {
+html.f1lay:root.paper:not(.night) body:not(.navmode):not(.walkguide) .mapwrap:not(.tall):not(:has(#profile:not([hidden]))) { height: 424px !important; }
+html.f1lay:root.paper:not(.night) body:not(.navmode):not(.walkguide) .top { min-height: 187px; }
+html.f1lay:root.paper:not(.night) body:not(.navmode):not(.walkguide) .mapwrap.tall:has(#profile:not([hidden])) { height: 446px !important; }
+html.f1lay:root.paper:not(.night) body:not(.navmode):not(.walkguide) .mapwrap.tall #profile { height: 60px !important; min-height: 0 !important; }
+html.f1lay:root.paper:not(.night) body:not(.navmode):not(.walkguide) .mapwrap.tall #profile :is(svg, canvas) { height: 100% !important; }
+}
+html.f1lay:root.paper:not(.night) body:not(.navmode):not(.walkguide) #map .leaflet-bottom.leaflet-left > .leaflet-bar.offsave { margin-bottom: 30px !important; }
+html.f1lay:root.paper:not(.night) body:not(.navmode):not(.walkguide) #map:not(.ontrack) .leaflet-bottom.leaflet-left > .leaflet-bar.offsave { margin-bottom: 52px !important; }
