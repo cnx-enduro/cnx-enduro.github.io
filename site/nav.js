@@ -91,7 +91,7 @@ function startNavigate(o) {
   ui.className = "navui";
   ui.innerHTML = `
     <button type="button" class="navmini" aria-label="Arrival time. Tap for more"><b class="nm-eta">🏁 --:--</b>
-      <span class="nm-cells"><span class="nmc-arr"><small>Arrive</small><b>–</b></span><span class="nmc-left"><b>${t.km} km</b><small>to go</small></span><b class="nmc-pct">–</b></span>
+      <span class="nm-cells"><span class="nmc-arr"><small>Arrive</small><b>–</b></span><span class="nmc-left"><b>${t.km} km</b><small>${document.documentElement.classList.contains("f1lay") ? "left" : "to go"}</small></span><b class="nmc-pct">–</b></span>
       <span class="nm-row"><span class="nm-bar"><i></i></span>${SUN(16)}<i class="nm-dot"></i></span></button>
     <div class="navclock" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2.6"/><path d="M12 7v5.5l3.5 2" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg><b></b></div>
     <div class="navbig" hidden>

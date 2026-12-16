@@ -189,3 +189,15 @@ html.f1lay:root.paper:not(.night) body.navmode .leaflet-bottom.leaflet-right > .
 html.f1lay:root.paper:not(.night) body.navmode .leaflet-bottom.leaflet-right > .leaflet-control-attribution { position: absolute !important; right: 76px; bottom: 0; }
 /* the route's darker paper shadow, down-right (nav.js puts the shadow lines in this layer) */
 html.f1lay .leaflet-pane.navshadow { transform: translate(2px, 4px); filter: blur(1.6px); pointer-events: none; }
+
+/* F2: Navigating (gpt_F1_navigating2): one column of four cream buttons on the right (compass, +, −, menu), Lock and Walk
+   move into the menu, thick green progress bar */
+html.f1lay:root.paper:not(.night) body.navmode:not(.walkguide) #map :is(.leaflet-bar.rainlock, .leaflet-bar.walkbtn):not(:has(a.on)) { visibility: hidden !important; }
+html.f1lay:root.paper:not(.night) body.navmode:not(.walkguide) .leaflet-bar.compass { position: fixed !important; right: 9px !important; left: auto !important; top: auto !important; bottom: 372px !important; margin: 0 !important; }
+html.f1lay:root.paper:not(.night) body.navmode:not(.walkguide) .leaflet-control-zoom.navzoom { position: fixed !important; right: 9px !important; left: auto !important; top: auto !important; bottom: 262px !important; margin: 0 !important; }
+html.f1lay:root.paper:not(.night) body.navmode:not(.walkguide) .navmenu { position: fixed !important; right: 9px !important; left: auto !important; top: auto !important; bottom: 205px !important; margin: 0 !important; }
+html.f1lay:root.paper:not(.night) body.navmode:not(.walkguide) :is(.leaflet-bar.compass a, .leaflet-control-zoom.navzoom a, .navmenu) { width: 50px !important; height: 50px !important; min-height: 0 !important; line-height: 48px !important; }
+html.f1lay:root.paper:not(.night) body.navmode:not(.walkguide) .leaflet-control-zoom.navzoom a + a { margin-top: 5px !important; }
+html.f1lay:root.paper:not(.night) body.navmode .nm-row :is(svg, .nm-dot) { display: none !important; }
+html.f1lay:root.paper:not(.night) body.navmode .nm-bar { width: 100% !important; flex: 1 !important; height: 12px !important; border-radius: 999px !important; background: #cfe8a8 !important; box-shadow: none !important; overflow: hidden; }
+html.f1lay:root.paper:not(.night) body.navmode .nm-bar > i { height: 100% !important; border-radius: 999px 0 0 999px !important; background: #1f8a2e !important; box-shadow: none !important; border: 0 !important; }
