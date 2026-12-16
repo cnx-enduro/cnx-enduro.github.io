@@ -381,3 +381,24 @@ body.f1p .topnav .card:not(#f1) { text-decoration: none !important; padding: 8px
 body.f1p.privacy h1:not(#f1) { font-size: 54px !important; }
 body.f1p.privacy section.pv h2:not(#f1) { font-size: 27px !important; padding: 0 10px; }
 body.f1p.privacy section.pv::before { width: 120px !important; height: 120px !important; }
+
+/* Chu 16 Dec: "exactly as GPT means everything": inner pages on GPT's beige paper (#fcedc0, sampled), not mint */
+html body.f1p:not(#f1) { background-color: #fcedc0 !important; }
+html body.f1p.deckpage .topbar:not(#f1) { background-color: #fcedc0 !important; }
+/* Riders "Before you ride" as gpt_F1_grouprules: big picture, one big line */
+body.f1p .f1rules .rc p b:not(#f1) { font: 800 29px/1.05 "GPT Cond", sans-serif !important; color: #0e2f12 !important; }
+body.f1p .f1rules h1:not(#f1) { font-size: 46px !important; }
+body.f1p .f1rules .rc img { width: 140px !important; height: auto !important; }
+body.f1p .f1rules .rc:not(.open) p span { display: none !important; }
+body.f1p .f1rules .rc:has(span) { cursor: pointer; }
+body.f1p .f1rules .rc.open p span:not(#f1) { display: block; font: 700 16px/1.2 "GPT Cond", sans-serif !important; color: #2c4a33 !important; margin-top: 4px; }
+/* Riders cards at GPT's size: picture ~130x78, one heavy rounded line */
+body.f1p .f1rules .rc img:not(#f1) { width: 130px !important; height: 78px !important; object-fit: contain; }
+body.f1p .f1rules .rc:not(#f1) { min-height: 84px; padding: 4px 14px 4px 6px !important; gap: 10px; }
+body.f1p .f1rules .rc p b:not(#f1) { font: 900 26px/1.05 "Nunito F1", sans-serif !important; letter-spacing: -.02em !important; }
+/* the rules tab row as GPT: one cream bar, plain names, the page you're on a dark-green pill */
+body.f1p .topnav:not(#f1) { flex-wrap: nowrap !important; justify-content: space-between; gap: 0 !important; padding: 5px !important; border-radius: 999px; background: linear-gradient(#fdf6e1, #f6eac6); box-shadow: 0 3px 0 #d8c690, 0 5px 10px rgba(19,61,36,.12); }
+body.f1p .topnav .card:not(#f1) { background: transparent !important; box-shadow: none !important; min-height: 38px; padding: 6px 9px !important; display: grid; place-items: center; }
+body.f1p .topnav .card b:not(#f1) { font: 800 16.5px/1 "GPT Cond", sans-serif !important; color: #0e2f12 !important; white-space: nowrap; }
+body.f1p .topnav .card.on:not(#f1) { background: linear-gradient(#17642a, #0d4a1b) !important; box-shadow: 0 2px 0 #073014 !important; }
+body.f1p .topnav .card.on b:not(#f1) { color: #fdf6dc !important; }
