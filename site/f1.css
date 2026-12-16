@@ -1101,3 +1101,6 @@ html.f1lay:root.paper:not(.night) body:not(.navmode):not(.walkguide) #map:not(.o
 html.f1lay:root.paper:not(.night) .leaflet-bar.compass a.off { opacity: 1 !important; }
 html.f1lay:root.paper:not(.night) .leaflet-bar.compass a.off .n { fill: #9a9f92 !important; }
 html.f1lay:root.paper:not(.night) .locate .locsign { display: none !important; }
+/* F2 #6 (Chu): track number one solid GPT green (#5d9006, sampled), no gradient, digits closer */
+html:root.paper:not(.night) #list .card .num { background: none !important; -webkit-background-clip: border-box !important; background-clip: border-box !important;
+  color: #5d9006 !important; -webkit-text-fill-color: #5d9006 !important; filter: none !important; letter-spacing: -.07em !important; }
