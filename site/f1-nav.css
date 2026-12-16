@@ -195,7 +195,7 @@ html.f1lay .leaflet-pane.navshadow { transform: translate(2px, 4px); filter: blu
 
 /* F2: Navigating (gpt_F1_navigating2): one column of four cream buttons on the right (compass, +, −, menu), Lock and Walk
    move into the menu, thick green progress bar */
-html.f1lay:root.paper:not(.night) body.navmode:not(.walkguide) #map :is(.leaflet-bar.rainlock, .leaflet-bar.walkbtn):not(:has(a.on)) { visibility: hidden !important; }
+/* F2 #1 (Chu 16 Dec): Lock and Walk back on the map, out of the menu; Apps and 1669 out of the menu */
 html.f1lay:root.paper:not(.night) body.navmode:not(.walkguide) /* F2 #1 fix: even 8 px gaps, compass no longer over + */ .leaflet-bar.compass { position: fixed !important; right: 9px !important; left: auto !important; top: auto !important; bottom: 379px !important; margin: 0 !important; }
 html.f1lay:root.paper:not(.night) body.navmode:not(.walkguide) .leaflet-control-zoom.navzoom { position: fixed !important; right: 9px !important; left: auto !important; top: auto !important; bottom: 243px !important; margin: 0 !important; }
 html.f1lay:root.paper:not(.night) body.navmode:not(.walkguide) .navmenu { position: fixed !important; right: 9px !important; left: auto !important; top: auto !important; bottom: 205px !important; margin: 0 !important; }
@@ -204,3 +204,9 @@ html.f1lay:root.paper:not(.night) body.navmode:not(.walkguide) .leaflet-control-
 html.f1lay:root.paper:not(.night) body.navmode .nm-row :is(svg, .nm-dot) { display: none !important; }
 html.f1lay:root.paper:not(.night) body.navmode .nm-bar { width: 100% !important; flex: 1 !important; height: 12px !important; border-radius: 999px !important; background: #cfe8a8 !important; box-shadow: none !important; overflow: hidden; }
 html.f1lay:root.paper:not(.night) body.navmode .nm-bar > i { height: 100% !important; border-radius: 999px 0 0 999px !important; background: #1f8a2e !important; box-shadow: none !important; border: 0 !important; }
+/* F2 #1: Lock and Walk on the left, bottoms in line with the right column (8 px gap) */
+html.f1lay:root.paper:not(.night) body.navmode:not(.walkguide) .leaflet-bar.walkbtn { position: fixed !important; left: 9px !important; right: auto !important; top: auto !important; bottom: 205px !important; margin: 0 !important; }
+html.f1lay:root.paper:not(.night) body.navmode:not(.walkguide) .leaflet-bar.rainlock { position: fixed !important; left: 9px !important; right: auto !important; top: auto !important; bottom: 271px !important; margin: 0 !important; }
+/* F2 #1: menu lines in the exact centre of the circle (SVG, not the ☰ glyph) */
+html.f1lay body.navmode .navui .navmenu { display: grid !important; place-items: center !important; padding: 0 !important; line-height: 0 !important; }
+html.f1lay body.navmode .navui .navmenu svg { display: block; }

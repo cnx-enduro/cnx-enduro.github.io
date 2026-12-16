@@ -1010,13 +1010,9 @@
       <button class="mrow" data-m="page" type="button"><i>⬅</i><span>Back to track page<small>Navigate keeps running</small></span></button>
       ${nav ? `<button class="mrow" data-m="rep" type="button"><i>📝</i><span>Report a change<small>sign, closed trail, paved… Navigate keeps running</small></span></button>` : ""}
       ${nav && HOME_LIVE ? `<button class="mrow" data-m="home" type="button"><i>🏠</i><span>${homeStore.get() ? "Home is following" : "Send home a live link"}<small>${homeStore.get() ? "send the link again, or stop sharing" : "family see where you are until you stop NAV"}</small></span></button>` : ""}
-      ${document.documentElement.classList.contains("f1lay") ? `<button class="mrow" type="button" onclick="document.querySelector('.leaflet-bar.rainlock a')?.click()"><i>🔒</i><span>Lock the screen</span></button>
-      <button class="mrow" type="button" onclick="document.querySelector('.leaflet-bar.walkbtn a')?.click()"><i>🚶</i><span>Walk</span></button>` : ""}
       <button class="mrow" data-m="map" type="button"><i>🗂</i><span>Map type<small>${esc(mapTypeNow())}</small></span></button>
       <button class="mrow" data-m="gpx" type="button"><i>📤</i><span>Share GPX</span></button>
       <button class="mrow" data-m="loc" type="button"><i>📍</i><span>Send my location</span></button>
-      <div class="mrow"><i>💬</i><span>Apps</span><span class="mapps"><a href="whatsapp://send" style="background:#25d366">WA</a><a href="fb-messenger://" style="background:#0084ff">M</a><a href="line://" style="background:#06c755">LINE</a></span></div>
-      <a class="mrow" href="tel:1669"><i>📞</i><span>1669 <small class="inl">emergency</small></span></a>
       <p class="rs-small">Navigate keeps running. Come back here when done.</p>`;
     menu.hidden = false;
     mbox.querySelector(".rs-x").onclick = closeMenu;
