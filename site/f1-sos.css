@@ -42,3 +42,8 @@ html.f1lay body.navmode .ridesosbtn { display: none !important; }
   font: 900 20px/1 var(--f1-disp, sans-serif); touch-action: none; -webkit-user-select: none; user-select: none; }
 .sossheet .ss-alert.holding { background: #8e1b1b; transform: scale(.97); transition: background 2s linear, transform .1s; }
 .sossheet .ss-alert.mine { background: #1e9e4a; box-shadow: 0 3px 0 #0f5a2a; }
+/* F2: SOS while walking / finding the bike (same red button as Navigate), under the top card on the right */
+.walksos { display: none; }
+html.f1lay body:is(.walking, .walkguide):not(.navmode) .walksos { display: flex; position: absolute; z-index: 1004; right: 14px; top: 104px; width: 56px; height: 56px; padding: 0;
+  align-items: center; justify-content: center; border-radius: 50%; border: 3px solid #fbf3d6; background: #d32f2f; color: #fff;
+  font: 900 18px/1 var(--f1-disp, "Arial Narrow", sans-serif); letter-spacing: .02em; box-shadow: 0 3px 0 #8e1b1b, 0 4px 12px rgba(0,0,0,.35); cursor: pointer; }

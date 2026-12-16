@@ -1281,7 +1281,10 @@ function addWalk(map) {
   // back to normal after, so it doesn't stop the rider's music the rest of the time.
   // After it, back to the sound type Navigate uses when it's running (music + voice sharing), else the phone's normal one.
   const loud = on => { map.cnxLoud = on; try { if (!on && map.cnxSoundBack) map.cnxSoundBack(); else if (navigator.audioSession) navigator.audioSession.type = on ? "playback" : "auto"; } catch (e) {} };
-  [status, find, warn].forEach(el => { map.getContainer().appendChild(el); L.DomEvent.disableClickPropagation(el); L.DomEvent.disableScrollPropagation(el); });
+  // F2 (Chu 16 Dec): SOS one tap away while walking or finding the bike too (only Navigate had it); not in the menu
+  const sos = document.createElement("button"); sos.type = "button"; sos.className = "walksos"; sos.textContent = "SOS"; sos.setAttribute("aria-label", "SOS: get help");
+  sos.onclick = () => window.cnxSOS && window.cnxSOS.open(() => map.cnxLocate && map.cnxLocate.where && map.cnxLocate.where());
+  [status, find, warn, sos].forEach(el => { map.getContainer().appendChild(el); L.DomEvent.disableClickPropagation(el); L.DomEvent.disableScrollPropagation(el); });
   if (navigator.getBattery) navigator.getBattery().then(b => { battery = b; }).catch(() => {});
   const bikeIcon = () => L.divIcon({ className: "", iconSize: [44, 44], iconAnchor: [22, 22], html: `<div class="bikepin">${BIKE_SVG}</div>` });
   const ll = p => L.latLng(p[0], p[1]);
