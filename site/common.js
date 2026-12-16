@@ -230,7 +230,9 @@ const cnxAwake = (() => {
     if (vid.paused) vid.play().catch(e => {
       log("video refused " + (e && e.name));
       // neither way is on (Low Power Mode blocks the video until a touch): ask for one tap, at most once a minute
-      if (!lock && typeof cnxToast === "function" && Date.now() - askedT > 60000) { askedT = Date.now(); cnxToast("🔆 Tap the map once<small>so the screen stays on</small>", 6000); }
+      // never in the installed app (Play Store / home-screen app): it keeps the screen on by itself (Chu 16 Dec)
+      const app = matchMedia("(display-mode: standalone), (display-mode: fullscreen)").matches || navigator.standalone || document.referrer.startsWith("android-app://");
+      if (!app && !lock && typeof cnxToast === "function" && Date.now() - askedT > 60000) { askedT = Date.now(); cnxToast("🔆 Tap the map once<small>so the screen stays on</small>", 6000); }
     });
   };
   const note = () => { const s = !want.size ? "off" : lock ? "lock" : vid && !vid.paused ? "video" : "none"; if (s !== lastState) { lastState = s; log("state " + s); } };
@@ -1343,11 +1345,13 @@ function addWalk(map) {
         status.innerHTML = `<i class="fbc" aria-hidden="true"></i><b>Finding your bike…</b>`;
         find.innerHTML = `<span class="fb-row"><i class="fb-arrow" style="transform:rotate(${deg.toFixed(0)}deg)" aria-hidden="true"></i><b>${lastM == null ? "…" : fmt(lastM)}</b></span>` +
           `<small>Walk this way</small><span class="fb-done">Done</span>`;
-        if (here && layers) {
-          if (!layers.me) layers.me = L.marker(here, { interactive: false, keyboard: false, zIndexOffset: 1200,
-            icon: L.divIcon({ className: "", iconSize: [58, 58], iconAnchor: [29, 29], html: '<div class="fbme" aria-hidden="true"></div>' }) }).addTo(layers.g);
-          else layers.me.setLatLng(here);
-        }
+      }
+      // you on the map: the glowing walker while finding the bike, GPT's cream walker disc while walking (F2 #17, gpt_F1_walk)
+      if (here && layers && W) {
+        const kind = guiding ? "fbme" : "wkme", sz = guiding ? 58 : 50;
+        const icon = L.divIcon({ className: "", iconSize: [sz, sz], iconAnchor: [sz / 2, sz / 2], html: `<div class="${kind}" aria-hidden="true"></div>` });
+        if (!layers.me) { layers.me = L.marker(here, { interactive: false, keyboard: false, zIndexOffset: 1200, icon }).addTo(layers.g); layers.me._k = kind; }
+        else { layers.me.setLatLng(here); if (layers.me._k !== kind) { layers.me.setIcon(icon); layers.me._k = kind; } }
       } else if (layers && layers.me) { layers.me.remove(); layers.me = null; }
       if (was !== guiding) setTimeout(() => map.invalidateSize(), 60);
     }

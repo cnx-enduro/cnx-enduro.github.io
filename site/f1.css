@@ -1135,3 +1135,18 @@ html.f1lay:root.paper:not(.night) body.walking:not(.walkguide):not(.navmode) .le
   font: 900 21px/1 "Nunito F1", sans-serif; letter-spacing: -0.035em; color: #103819; }
 html.f1lay:root.paper:not(.night) body.walking:not(.walkguide):not(.navmode) .mapwrap:not(#_):not(#__) { height: 100dvh !important; inset: 0 !important; }
 html.f1lay:root.paper:not(.night) body.walking:not(.walkguide):not(.navmode) .leaflet-bar.walkbtn .wink { width: 40px !important; height: 40px !important; }
+/* F2 #17 (Chu: bike and you as GPT): GPT's own bike pin (cut from gpt_F1_walk), tip on the spot; you = GPT's cream walker disc */
+html.f1lay:root.paper:not(.night) .bikepin { width: 66px !important; height: 84px !important; margin: -62px 0 0 -11px !important; background: url("img/f1/walk/bikepin.webp") center bottom / contain no-repeat !important; }
+.wkme { width: 50px; height: 50px; background: url("img/f1/walk/me.webp") center / contain no-repeat; filter: drop-shadow(0 2px 3px rgba(19,61,36,.4)); }
+/* top card words fit at 360 px; the walker sits in the middle of its circle */
+html.f1lay:root.paper:not(.night) body.walking:not(.walkguide):not(.navmode) .mapwrap::before { font-size: clamp(19px, 6.4vw, 27px); padding-left: 66px; background-size: 44px 44px, auto, auto; background-position: 12px center, 0 0, 0 0; }
+html.f1lay:root.paper:not(.night) body.walking:not(.walkguide):not(.navmode) .leaflet-bar.walkbtn a { display: grid !important; place-items: center !important; padding: 0 !important; line-height: 0 !important; }
+html.f1lay:root.paper:not(.night) body.walking:not(.walkguide):not(.navmode) .leaflet-bar.walkbtn a > :not(.wink) { display: none !important; }
+html.f1lay:root.paper:not(.night) body.walking:not(.walkguide):not(.navmode) .leaflet-bar.walkbtn .wink { margin: 0 !important; transform: none !important; position: static !important; }
+html.f1lay:root.paper:not(.night) body.walking:not(.walkguide):not(.navmode) .leaflet-bar.walkbtn::after { font-size: clamp(16px, 5.2vw, 21px); }
+/* F2 #17 (Chu): Find my bike as GPT: deep green, cream words, GPT's cream dirt bike (cut from gpt_F1_walk) */
+html.f1lay:root.paper:not(.night) body.walking:not(.walkguide):not(.navmode) .findbike:not(.on) { background: var(--f1-grain), linear-gradient(#0a6a1c, #035012) !important; color: #fbf3d6 !important; border: 0 !important;
+  box-shadow: 0 4px 0 #023a0c, 0 6px 12px rgba(0,0,0,.2) !important; }
+html.f1lay:root.paper:not(.night) body.walking:not(.walkguide):not(.navmode) .findbike:not(.on) > svg { display: none !important; }
+html.f1lay:root.paper:not(.night) body.walking:not(.walkguide):not(.navmode) .findbike:not(.on)::before { content: ""; flex: none; width: 74px; height: 45px; background: url("img/f1/walk/fbbike.webp") center / contain no-repeat; }
+html.f1lay:root.paper:not(.night) body.walking:not(.walkguide):not(.navmode) .findbike:not(.on) span { color: #fbf3d6 !important; }
