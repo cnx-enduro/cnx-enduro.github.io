@@ -87,6 +87,7 @@ function startNavigate(o) {
     <button type="button" class="navstop" aria-label="Stop navigating" title="Stop navigating"><i></i><span>NAV</span></button>
     <button type="button" class="navmenu" aria-label="Menu" title="Menu">☰</button>
     <div class="navsun" hidden><button type="button" class="ns-x" aria-label="Close">✕</button><div class="ns-body"></div></div>
+    <div class="navprof" hidden></div>
     <div class="navahead"></div>
     <div class="navoff" hidden></div>
     <div class="navglow" hidden></div>
@@ -191,6 +192,32 @@ function startNavigate(o) {
     for (let i = 1; i < p.length; i++) if (p[i][0] > km0 && p[i][0] <= km1 && p[i][1] > p[i - 1][1]) up += p[i][1] - p[i - 1][1];
     return up;
   };
+  // ⛰ Height (Chu 17 Dec): a small strip at the bottom with your height (from the track's own height profile at the km
+  // you're at; phone GPS height is often 10-30 m off), the climbing still to come, and the whole track's profile with
+  // what's ridden filled in (red line = you).
+  const prof = t.profile || [];
+  const eleAt = km => { if (!prof.length) return null; let i = prof.findIndex(p => p[0] >= km); if (i <= 0) return prof[i < 0 ? prof.length - 1 : 0][1];
+    const a = prof[i - 1], b = prof[i], f = (km - a[0]) / ((b[0] - a[0]) || 1); return a[1] + (b[1] - a[1]) * f; };
+  const profK = prof.length > 1 ? (prof[prof.length - 1][0] || t.km) : 0;
+  if (profK) {
+    const lo = Math.min(...prof.map(p => p[1])), hi = Math.max(...prof.map(p => p[1]));
+    const pts = prof.map(p => [(p[0] / profK * 100).toFixed(2), (96 - (p[1] - lo) / ((hi - lo) || 1) * 90).toFixed(2)]);
+    const line = pts.map((p, i) => (i ? "L" : "M") + p[0] + " " + p[1]).join(" "), area = line + " L100 100 L0 100 Z";
+    const el = q(".navprof");
+    el.innerHTML = `<span class="np-lbl"><b class="np-alt"></b><b class="np-up"></b></span><span class="np-box"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+      <defs><clipPath id="npdone"><rect class="np-clip" x="0" y="0" width="0" height="100"/></clipPath></defs>
+      <path class="np-all" d="${area}"/><path class="np-done" d="${area}" clip-path="url(#npdone)"/><path class="np-line" d="${line}" vector-effect="non-scaling-stroke"/>
+      <line class="np-you" x1="0" x2="0" y1="0" y2="100" vector-effect="non-scaling-stroke"/></svg></span>`;
+    el.hidden = false;
+  }
+  const paintHeight = (km, onTrack) => {
+    if (!profK) return;
+    const e = onTrack ? eleAt(km) : null, x = onTrack ? Math.max(0, Math.min(100, km / profK * 100)) : 0;
+    q(".np-alt").textContent = e == null ? "⛰ –" : `⛰ ${Math.round(e)} m`;
+    q(".np-up").textContent = onTrack ? `↑ ${Math.round(climbFrom(km, t.km) / 10) * 10} m to climb` : `↑ ${Math.round((t.climb || climbFrom(0, t.km)) / 10) * 10} m climb`;
+    q(".np-clip").setAttribute("width", x);
+    const y = q(".np-you"); y.setAttribute("x1", x); y.setAttribute("x2", x); y.style.display = onTrack ? "" : "none";
+  };
   const speedKmh = now => {  // moving speed of the last 15 min, stops left out; the notes' pace until 10 min of riding
     nav.fixes = nav.fixes.filter(f => now - f.t <= NAV.SPEED_WINDOW_MIN * 60000);
     let md = 0, mt = 0;
@@ -266,6 +293,7 @@ function startNavigate(o) {
     q(".nm-bar i").style.width = q(".nb-bar i").style.width = pct + "%";
     q(".nb-pct").textContent = pct + "%"; q(".nb-left").textContent = `${kmLeft < 10 ? kmLeft.toFixed(1) : Math.round(kmLeft)} km`;
     q(".nb-dark").textContent = hhmm(dark);
+    paintHeight(nav.km, onTrack);
     q(".nb-dot").textContent = state === "ok" ? "✓" : "!";
     ui.dataset.sun = onTrack ? state : "ok";
     if (!onTrack) { q(".nm-bar i").style.width = q(".nb-bar i").style.width = "0%"; q(".nb-pct").textContent = "–"; }
