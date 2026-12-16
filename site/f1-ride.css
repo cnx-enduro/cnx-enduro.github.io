@@ -120,3 +120,14 @@ html.f1lay:root.paper:not(.night) .ridesheet .rs-seg.stat > .rs-sos:has(.rs-sosw
 html.f1lay:root.paper:not(.night) .ridesheet .rs-seg.stat > .rs-sos .rs-sosw { display: flex; flex-direction: column; align-items: center; gap: 6px; }
 html.f1lay:root.paper:not(.night) .ridesheet .rs-seg.stat > .rs-sos .rs-sosw b { font: 900 15px/1.12 "Nunito F1", sans-serif; letter-spacing: -0.025em; color: #fbf3d6; max-width: 140px; white-space: normal; text-align: center; }
 html.f1lay:root.paper:not(.night) .ridesheet .rs-seg.stat > .rs-sos .rs-sosw i { font: 900 15px/1 "Nunito F1", sans-serif; font-style: normal; letter-spacing: -0.03em; color: #103819; background: #fbf3d6; border-radius: 999px; padding: 6px 12px; white-space: nowrap; }
+/* F2 #13 (Chu: graphics as GPT): GPT's own cup, hourglass and leaf (cut from gpt_F1_ridestatus), GPT green tiles, bigger icons, words and SOS circle */
+html.f1lay:root.paper:not(.night) .ridesheet .rs-seg.stat > button:not(.rs-sos) { background: var(--f1-grain), #0a6a1c !important; }
+html.f1lay:root.paper:not(.night) .ridesheet .rs-seg.stat > button.rs-sos { background: var(--f1-grain), #0a6a1c !important; justify-content: center !important; }
+html.f1lay:root.paper:not(.night) .ridesheet .rs-box.rs-tell:not(.rs-all) .rs-seg.stat > button:not(.rs-sos) { min-height: 150px; font: 900 29px/1.02 "Nunito F1", sans-serif !important; letter-spacing: -0.03em; gap: 6px; }
+html.f1lay:root.paper:not(.night) .ridesheet .rs-seg.stat > button :is([data-ic="cup"], [data-ic="wait"], [data-ic="leaf"]) { width: 96px !important; height: 82px !important; background: center / contain no-repeat !important; }
+html.f1lay:root.paper:not(.night) .ridesheet .rs-seg.stat > button [data-ic="cup"] { background-image: url("img/f1/tell/cup.webp") !important; }
+html.f1lay:root.paper:not(.night) .ridesheet .rs-seg.stat > button [data-ic="wait"] { background-image: url("img/f1/tell/hour.webp") !important; }
+html.f1lay:root.paper:not(.night) .ridesheet .rs-seg.stat > button [data-ic="leaf"] { background-image: url("img/f1/tell/leaf.webp") !important; }
+html.f1lay:root.paper:not(.night) .ridesheet .rs-seg.stat > .rs-sos::before { width: 78px !important; height: 78px !important; font-size: 28px !important; background: #d8352a !important; box-shadow: inset 0 -4px 0 rgba(0,0,0,.18) !important; border: 0 !important; }
+html.f1lay:root.paper:not(.night) .ridesheet .rs-seg.stat > .rs-sos .rs-sosw b { font-size: 16px; }
+html.f1lay:root.paper:not(.night) .ridesheet .rs-box.rs-tell:not(.rs-all) .rs-seg.stat > button.rs-sos { min-height: 150px; }
