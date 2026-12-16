@@ -402,3 +402,6 @@ body.f1p .topnav .card:not(#f1) { background: transparent !important; box-shadow
 body.f1p .topnav .card b:not(#f1) { font: 800 16.5px/1 "GPT Cond", sans-serif !important; color: #0e2f12 !important; white-space: nowrap; }
 body.f1p .topnav .card.on:not(#f1) { background: linear-gradient(#17642a, #0d4a1b) !important; box-shadow: 0 2px 0 #073014 !important; }
 body.f1p .topnav .card.on b:not(#f1) { color: #fdf6dc !important; }
+body.f1p .f1rules .rc.wet:not(#f1) { min-height: 66px; padding: 4px 16px 4px 10px !important; border-radius: 999px !important; }
+body.f1p .f1rules .rc.wet img:not(#f1) { width: 64px !important; height: 58px !important; }
+body.f1p .f1rules .rc.wet p b:not(#f1) { white-space: nowrap; font-size: 27px !important; }
