@@ -366,3 +366,18 @@ html.paper body.f1p #sumGrid .rule:nth-child(4) .rn:not(#f1) { background-image:
 html.paper body.f1p:has(#sumGrid) h1 .sh-h1:not(#f1) { font: 800 40px/1 "GPT Cond", sans-serif !important; color: #0e2f12 !important; white-space: nowrap; }
 html.paper body.f1p .sitecard .sc-r b:not(#f1) { font: 800 25px/1.1 "GPT Cond", sans-serif !important; white-space: nowrap; color: #0e2f12 !important; }
 html.paper body.f1p .sitecard #siteCopy:not(#f1) { font: 800 26px/1 "GPT Cond", sans-serif !important; height: 52px; padding: 0 22px; }
+
+/* Privacy as gpt_F1_privacy (Chu 16 Dec): big centred "Privacy", three big cards (picture + title only); tap a card to read it */
+body.f1p.privacy .lead { display: none; }
+body.f1p.privacy h1:not(#f1) { text-align: center; font-size: 60px !important; line-height: 1 !important; margin: 6px 0 2px; }
+body.f1p.privacy section.pv { cursor: pointer; padding: 16px 16px 18px !important; margin: 0 0 12px !important; border-radius: 22px !important; text-align: center; }
+body.f1p.privacy section.pv::before { width: 130px !important; height: 130px !important; margin: 0 auto 4px !important; }
+body.f1p.privacy section.pv h2:not(#f1) { font-size: 31px !important; line-height: 1.05 !important; margin: 0 !important; letter-spacing: -.01em !important; }
+body.f1p.privacy section.pv:not(.open) > :not(h2) { display: none !important; }
+body.f1p.privacy section.pv.open { text-align: left; }
+body.f1p.privacy section.pv.open h2 { text-align: center; margin-bottom: 10px !important; }
+body.f1p .topnav:not(#f1) { flex-wrap: wrap !important; overflow: visible !important; justify-content: center; }
+body.f1p .topnav .card:not(#f1) { text-decoration: none !important; padding: 8px 13px !important; }
+body.f1p.privacy h1:not(#f1) { font-size: 54px !important; }
+body.f1p.privacy section.pv h2:not(#f1) { font-size: 27px !important; padding: 0 10px; }
+body.f1p.privacy section.pv::before { width: 120px !important; height: 120px !important; }
