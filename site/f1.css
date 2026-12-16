@@ -1064,3 +1064,4 @@ html.f1lay:root.paper:not(.night) .leaflet-control-layers-expanded label[data-ma
 html.f1lay:root.paper:not(.night) .leaflet-control-layers-expanded label[data-map="paper"] > :is(span, div) > span::after { content: "Track"; font-size: 19px; }
 .lay-more { display: none; }
 html.f1lay:root.paper:not(.night) .leaflet-control-layers-expanded .lay-more { display: block; margin: 8px auto 0; padding: 6px 16px; border: 0; border-radius: 999px; background: #fbf3d6; box-shadow: 0 2px 0 #d8c690; font: 800 14px/1 "Nunito F1", sans-serif; color: #1d5a30; cursor: pointer; }
+html.f1lay:root.paper:not(.night) body.walkguide:not(.navmode):has(.findbike.on) .leaflet-bar.locate .locsign { display: none !important; }
