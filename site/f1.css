@@ -704,8 +704,6 @@ html:root.paper:not(.night) .tn-news div small { font-size: 13.5px; }
 html:root.paper:not(.night) body .raincover .rl-knob { font-size: 18px; }
 /* #5 Home: the park key in ink with a green swatch (Chu: green instead of red); the strip under the pills gets a drop shadow */
 html.f1lay:root.paper:not(.night) .areakey { color: var(--f1-ink) !important; }
-html.f1lay:root.paper:not(.night) :is(.areakey, .noride) i { border-color: #1f6f35 !important; background: repeating-linear-gradient(0deg, rgba(31,111,53,.75) 0 1px, rgba(31,111,53,.1) 1px 4px) !important; }
-html.f1lay:root.paper:not(.night) #noticeRows .sw, html.f1lay:root.paper:not(.night) .ag-ic .sw { border-color: #1f6f35 !important; background: repeating-linear-gradient(0deg, rgba(31,111,53,.15) 0 3px, #1f6f35 3px 4px) !important; }
 @media (max-width: 820px) {
   html:root.paper:not(.night) body:not(.navmode) .top { position: relative; z-index: 5; padding-bottom: 10px; border-bottom: 3px solid #9fcf6e; box-shadow: 0 6px 10px -2px rgba(19,61,36,.4); }
   html:root.paper:not(.night) body:not(.navmode) .mapwrap { position: relative; z-index: 0; }
@@ -790,3 +788,129 @@ html:root.paper:not(.night) .mrow > i { transform: scale(1.5); width: 52px; }
 html:root.paper:not(.night) .mrow > span { font-size: 24px; }
 html:root.paper:not(.night) .rs-box:has(.mrow) h2 { font-size: 34px; }
 html:root.paper:not(.night) .recbox.ef :is(h3, .ef-h) { font-size: 32px !important; }
+
+/* Round 2b (Chu 16 Dec): F1 only. No scale bar; every map circle the same size (58) with the same gap (22, room for
+   the word under LOCK / WALK / OFFLINE); the right column lines up with the left. */
+html.f1lay .leaflet-control-scale { display: none !important; }
+html.f1lay:root.paper:not(.night) .leaflet-bar.compass a,
+html.f1lay body.navmode .leaflet-bottom.leaflet-right .leaflet-bar a { width: 58px !important; height: 58px !important; line-height: 58px !important; }
+html.f1lay:root.paper:not(.night) .leaflet-bottom.leaflet-right > .leaflet-bar { margin-bottom: 22px !important; margin-top: 0 !important; }
+html.f1lay body.navmode .leaflet-control-zoom.navzoom a + a { margin-top: 22px; }
+html.f1lay body.navmode .navui .navmenu { width: 58px; height: 58px; }
+
+/* Map circles exactly as gpt_phone_F1_paperhills (Chu 16 Dec): 58 px cream circle, thin dark-green ring, icon on top and
+   the word INSIDE underneath in GPT's narrow heavy letters, 5 px between circles. OFFLINE is gone in F1: Navigate saves
+   the track's map by itself (Chu: "we never need offline button"). */
+/* (GPT Cond faces: see "real weights" below) */
+html.f1lay .leaflet-bar.offsave { display: none !important; }
+html.f1lay:root.paper:not(.night) :is(.leaflet-bar.walkbtn, .leaflet-bar.recbtn, .leaflet-bar.rainlock, .leaflet-bar.locate, .leaflet-bar.compass, .leaflet-control-zoom.navzoom) {
+  box-shadow: none !important; background: transparent !important; border: 0 !important; }
+html.f1lay:root.paper:not(.night) :is(.leaflet-bar.walkbtn, .leaflet-bar.recbtn, .leaflet-bar.rainlock, .leaflet-bar.locate, .leaflet-bar.compass) a,
+html.f1lay:root.paper:not(.night) body.navmode .leaflet-control-zoom.navzoom a, html.f1lay:root.paper:not(.night) body.navmode .navui .navmenu {
+  width: 58px !important; height: 58px !important; border: 2px solid #1f6a2a !important; border-radius: 50% !important;
+  background: radial-gradient(circle at 50% 38%, #fcf2cc, #f6e7b9) !important; color: #06471c !important;
+  box-shadow: 0 2px 0 rgba(13,58,28,.25), 0 4px 8px rgba(13,58,28,.25) !important; box-sizing: border-box !important; }
+html.f1lay:root.paper:not(.night) :is(.leaflet-bar.walkbtn, .leaflet-bar.recbtn, .leaflet-bar.rainlock) a::before {
+  top: auto !important; bottom: 7px !important; font: 900 15px/1 "GPT Cond", "Arial Narrow", sans-serif !important; letter-spacing: .01em !important;
+  color: #06471c !important; text-shadow: none !important; }
+html.f1lay:root.paper:not(.night) :is(.leaflet-bar.rainlock a svg, .leaflet-bar.walkbtn .wink, .leaflet-bar.recbtn a > *:not(.recsign)) {
+  width: 23px !important; height: 23px !important; transform: translateY(-7px); }
+html.f1lay:root.paper:not(.night) .leaflet-bottom.leaflet-left > .leaflet-control:not(.leaflet-control-scale) { margin-bottom: 5px !important; }
+html.f1lay:root.paper:not(.night) .leaflet-bottom.leaflet-right > .leaflet-bar { margin-bottom: 5px !important; }
+
+/* Map credits as GPT (Chu 16 Dec): home = a cream strip along the map's bottom edge (park line + "© OpenStreetMap
+   contributors", GPT's narrow letters); other maps = a small © chip; a tap shows the full credits */
+html.f1lay:root.paper:not(.night) body:not(.navmode) #map:not(.ontrack) .leaflet-bottom.leaflet-right { left: 0; }
+html.f1lay:root.paper:not(.night) body:not(.navmode) #map:not(.ontrack) .leaflet-control-attribution {
+  float: none !important; clear: both; width: auto !important; max-width: none !important; margin: 0 !important; height: 46px; box-sizing: border-box;
+  padding: 6px 12px 0 !important; text-align: left !important; background: linear-gradient(#f8efcc, #f3e6bb) !important; border-top: 2px solid #cdbb83;
+  font-size: 0 !important; line-height: 0 !important; color: #06471c !important; }
+html.f1lay:root.paper:not(.night) body:not(.navmode) #map:not(.ontrack) .leaflet-control-attribution .areakey {
+  display: flex !important; align-items: center; gap: 7px; font: 800 15px/1.15 "GPT Cond", "Arial Narrow", sans-serif !important; letter-spacing: .01em; text-transform: uppercase; color: #06471c !important; white-space: nowrap; }
+html.f1lay:root.paper:not(.night) body:not(.navmode) #map:not(.ontrack) .leaflet-control-attribution .areakey i {
+  flex: none; width: 15px !important; height: 15px !important; border-radius: 50% !important; border: 0 !important;
+  background: radial-gradient(circle, #fff 0 0) center / 9px 2.5px no-repeat, #d32f2f !important; }
+html.f1lay:root.paper:not(.night) body:not(.navmode) #map:not(.ontrack) .leaflet-control-attribution::after {
+  content: "© OpenStreetMap contributors"; display: block; margin: 2px 0 0 22px; font: 700 11px/1.1 "GPT Cond", "Arial Narrow", sans-serif; letter-spacing: .03em; text-transform: uppercase; color: #3d5a37; }
+html.f1lay:root.paper:not(.night) body:not(.navmode) #map:not(.ontrack) .leaflet-control-attribution.open { height: auto; font-size: 11px !important; line-height: 1.3 !important; padding-bottom: 6px !important; }
+html.f1lay:root.paper:not(.night) body:not(.navmode) #map:not(.ontrack) .leaflet-control-attribution.open::after { display: none; }
+html.f1lay:root.paper:not(.night) body:not(.navmode) #map:not(.ontrack) .leaflet-bottom.leaflet-left { bottom: 50px; }
+/* track page, Navigate and other maps: a small © chip in the corner */
+html.f1lay:root.paper:not(.night) :is(body.navmode #map, #map.ontrack, .mapwrap ~ * .leaflet-container) .leaflet-control-attribution:not(.open) {
+  width: 24px !important; height: 24px !important; padding: 0 !important; overflow: hidden; border-radius: 50% !important; font-size: 0 !important; line-height: 0 !important;
+  background: rgba(252,242,204,.92) !important; border: 1.5px solid #1f6a2a !important; margin: 0 6px 6px 0 !important; text-align: center !important; }
+html.f1lay:root.paper:not(.night) :is(body.navmode #map, #map.ontrack, .mapwrap ~ * .leaflet-container) .leaflet-control-attribution:not(.open)::before {
+  content: "©"; font: 900 14px/21px "Nunito F1", sans-serif; color: #06471c; }
+html.f1lay:root.paper:not(.night) body:not(.navmode) #map:not(.ontrack) .leaflet-bottom.leaflet-right { width: auto !important; max-width: none !important; right: 0 !important; }
+html.f1lay:root.paper:not(.night) body:not(.navmode) #map:not(.ontrack) .leaflet-bottom.leaflet-right > .leaflet-bar.locate { margin-bottom: 9px !important; margin-right: 12px !important; }
+html.f1lay:root.paper:not(.night) body:not(.navmode) #map:not(.ontrack) .leaflet-bottom.leaflet-right > .leaflet-bar.compass { margin-right: 12px !important; }
+
+/* Home strip under the map as gpt_phone_F1_paperhills (Chu 16 Dec "pixel by pixel"): sizes measured off the picture
+   (564 px wide = our 390). GPT's narrow heavy letters here (Barlow Condensed 900). */
+html.f1lay:root.paper:not(.night) #overview .readfirst { min-height: 49px !important; height: 49px; margin-top: 9px !important; padding: 0 12px 0 13px !important; gap: 0 !important;
+  border: 0 !important; border-radius: 12px !important; background: linear-gradient(#fde56b, #fbdf5c) !important;
+  box-shadow: 0 3px 0 #d8b93a, 0 5px 10px rgba(19,61,36,.18) !important; display: flex !important; align-items: center; }
+html.f1lay:root.paper:not(.night) #overview .readfirst .rf-i { flex: none; width: 30px; height: 28px; margin-right: 12px; background-size: 30px 28px !important;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 28'%3E%3Cpath d='M15 2.2 1.6 25.8h26.8z' fill='none' stroke='%230e4a1c' stroke-width='2.6' stroke-linejoin='round'/%3E%3Cpath d='M15 10v7.4' stroke='%230e4a1c' stroke-width='2.9' stroke-linecap='round'/%3E%3Ccircle cx='15' cy='21.6' r='1.7' fill='%230e4a1c'/%3E%3C/svg%3E") !important; }
+html.f1lay:root.paper:not(.night) #overview .readfirst b { flex: 1; text-align: left; font: 900 21.5px/1 "GPT Cond", "Arial Narrow", sans-serif !important; letter-spacing: .025em !important; color: #0e4a1c !important; }
+html.f1lay:root.paper:not(.night) #overview .readfirst .rf-a { font-size: 0 !important; width: 12px; height: 16px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 16'%3E%3Cpath d='M2.5 2 9.5 8l-7 6' fill='none' stroke='%230e4a1c' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat; }
+html.f1lay:root.paper:not(.night) .lvfold { margin-top: 14px !important; }
+html.f1lay:root.paper:not(.night) .lvfold > summary { min-height: 52px !important; height: 52px; padding: 0 12px 0 13px !important; border: 0 !important; border-radius: 12px !important;
+  background: linear-gradient(#f8efcd, #f1e6bd) !important; box-shadow: 0 3px 0 #d6c48f, 0 5px 10px rgba(19,61,36,.15) !important; display: flex !important; align-items: center; gap: 0; }
+html.f1lay:root.paper:not(.night) .lvfold .lvf-t { flex: 1; font: 900 20px/1 "GPT Cond", "Arial Narrow", sans-serif !important; letter-spacing: .01em !important; color: #0e4a1c !important; white-space: nowrap; }
+html.f1lay:root.paper:not(.night) .lvf-dots { display: flex; gap: 3.5px; margin-right: 8px; }
+html.f1lay:root.paper:not(.night) .lvf-dots i { width: 33px; height: 28px; padding: 0 !important; display: grid !important; place-items: center; border-radius: 6px !important;
+  font: 900 17px/1 "GPT Cond", "Arial Narrow", sans-serif !important; font-style: normal; box-shadow: inset 0 -2px 0 rgba(0,0,0,.18), 0 2px 2px rgba(0,0,0,.22) !important; }
+html.f1lay:root.paper:not(.night) .lvf-dots i:nth-child(1) { background: #b0b0a6 !important; color: #233127 !important; }
+html.f1lay:root.paper:not(.night) .lvf-dots i:nth-child(2) { background: #148f39 !important; color: #f4f1df !important; }
+html.f1lay:root.paper:not(.night) .lvf-dots i:nth-child(3) { background: #0268c6 !important; color: #f4f1df !important; }
+html.f1lay:root.paper:not(.night) .lvf-dots i:nth-child(4) { background: #dc191e !important; color: #f4f1df !important; }
+html.f1lay:root.paper:not(.night) .lvf-dots i:nth-child(5) { background: #1a1a1a !important; color: #f4f1df !important; }
+html.f1lay:root.paper:not(.night) .lvfold > summary::after { content: "" !important; flex: none; width: 12px; height: 16px; margin: 0 !important;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 16'%3E%3Cpath d='M2.5 2 9.5 8l-7 6' fill='none' stroke='%230e4a1c' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat; }
+html.f1lay:root.paper:not(.night) #listHead { font: 900 20px/1 "GPT Cond", "Arial Narrow", sans-serif !important; letter-spacing: .3em !important; color: #1d5a30 !important; margin-top: 21px !important; }
+/* second pass after the side-by-side */
+html.f1lay:root.paper:not(.night) body:not(.navmode) aside.panel { background: linear-gradient(#f5edcb 0 70px, #dff3df 190px) !important; }
+html.f1lay:root.paper:not(.night) body:not(.navmode) #map:not(.ontrack) .leaflet-control-attribution { border-top: 0 !important; background: #f5edcb !important; height: 40px; padding-top: 7px !important; }
+html.f1lay:root.paper:not(.night) body:not(.navmode) #map:not(.ontrack) .leaflet-control-attribution .areakey { font-size: 12.3px !important; gap: 6px; }
+html.f1lay:root.paper:not(.night) body:not(.navmode) #map:not(.ontrack) .leaflet-control-attribution .areakey i { width: 13px !important; height: 13px !important; background-size: 8px 2.4px, auto !important; }
+html.f1lay:root.paper:not(.night) body:not(.navmode) #map:not(.ontrack) .leaflet-control-attribution::after { font-size: 9.6px; margin: 2px 0 0 19px; }
+html.f1lay:root.paper:not(.night) body:not(.navmode) #map:not(.ontrack) .leaflet-bottom.leaflet-left { bottom: 44px; }
+html.f1lay:root.paper:not(.night) #overview .readfirst { margin-top: -8px !important; }
+html.f1lay:root.paper:not(.night) #overview .readfirst b { font-size: 24px !important; }
+html.f1lay:root.paper:not(.night) .lvfold { margin-top: 4px !important; }
+html.f1lay:root.paper:not(.night) .lvfold .lvf-t { font-size: 19px !important; }
+html.f1lay:root.paper:not(.night) #listHead { margin-top: 11px !important; }
+
+/* Paper texture as GPT (Chu 16 Dec): soft fibres + fine grain, drawn by the browser from two tiny built-in patterns
+   (no picture files, < 1 KB). Laid over the cards, circles, strips and the turn card. */
+:root { --f1-fibre: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.014 .06' numOctaves='4' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .42 0 0 0 0 .36 0 0 0 0 .2 .55 0 0 0 -.22'/%3E%3C/filter%3E%3Crect width='260' height='260' filter='url(%23f)'/%3E%3C/svg%3E"); }
+html.f1lay:root.paper:not(.night) #overview .readfirst { background: var(--f1-fibre), var(--f1-grain), linear-gradient(#fde56b, #fbdf5c) !important; }
+html.f1lay:root.paper:not(.night) .lvfold > summary { background: var(--f1-fibre), var(--f1-grain), linear-gradient(#f8efcd, #f1e6bd) !important; }
+html.f1lay:root.paper:not(.night) body:not(.navmode) aside.panel { background: var(--f1-fibre), var(--f1-grain), linear-gradient(#f5edcb 0 70px, #dff3df 190px) !important; }
+html.f1lay:root.paper:not(.night) body:not(.navmode) #map:not(.ontrack) .leaflet-control-attribution { background: var(--f1-fibre), var(--f1-grain), #f5edcb !important; }
+html.f1lay:root.paper:not(.night) :is(.leaflet-bar.walkbtn, .leaflet-bar.recbtn, .leaflet-bar.rainlock, .leaflet-bar.locate, .leaflet-bar.compass) a,
+html.f1lay:root.paper:not(.night) body.navmode .leaflet-control-zoom.navzoom a, html.f1lay:root.paper:not(.night) body.navmode .navui .navmenu {
+  background: var(--f1-fibre), var(--f1-grain), radial-gradient(circle at 50% 38%, #fcf2cc, #f6e7b9) !important; }
+html.f1lay:root.paper:not(.night) #list .card { background-image: var(--f1-fibre), var(--f1-grain) !important; }
+html.f1lay body.navmode .navahead .na.turn { background: var(--f1-fibre), var(--f1-grain), linear-gradient(#fdf2c9, #fbecba) !important; }
+
+/* GPT's narrow letters in their real weights (Barlow Condensed 700 / 800 / 900, Google Fonts, SIL OFL) */
+@font-face { font-family: "GPT Cond"; src: url("fonts/barlow-condensed-700.woff2") format("woff2"); font-weight: 700; font-display: swap; }
+@font-face { font-family: "GPT Cond"; src: url("fonts/barlow-condensed-800.woff2") format("woff2"); font-weight: 800; font-display: swap; }
+@font-face { font-family: "GPT Cond"; src: url("fonts/barlow-condensed-900.woff2") format("woff2"); font-weight: 900; font-display: swap; }
+html.f1lay:root.paper:not(.night) #overview .readfirst b, html.f1lay:root.paper:not(.night) .lvfold .lvf-t,
+html.f1lay:root.paper:not(.night) #listHead, html.f1lay:root.paper:not(.night) :is(.leaflet-bar.walkbtn, .leaflet-bar.recbtn, .leaflet-bar.rainlock) a::before { font-weight: 800 !important; }
+html.f1lay:root.paper:not(.night) body:not(.navmode) #map:not(.ontrack) .leaflet-control-attribution .areakey { font-weight: 700 !important; font-size: 13px !important; }
+html.f1lay:root.paper:not(.night) body:not(.navmode) #map:not(.ontrack) .leaflet-control-attribution::after { font-weight: 700; font-size: 10px; }
+html.f1lay:root.paper:not(.night) body:not(.navmode) #map:not(.ontrack) .leaflet-control-attribution { border-left: 0 !important; }
+html.f1lay:root.paper:not(.night) .lvfold { margin-top: -6px !important; }
+
+/* Paper texture everywhere by default (Chu 16 Dec): one see-through layer of paper fibres over the whole screen, so every
+   card, button and map gets it; built-in pattern, no picture file, nothing to tap (clicks pass through) */
+:root { --f1-fibre-tex: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.018 .07' numOctaves='4' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .38 0 0 0 0 .32 0 0 0 0 .16 .32 0 0 0 -.12'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23f)'/%3E%3C/svg%3E"); --f1-fibre: none; }
+html.f1lay:root.paper:not(.night) body::after { content: ""; position: fixed; inset: 0; z-index: 2147483000; pointer-events: none;
+  background: var(--f1-fibre-tex), var(--f1-grain); opacity: .8; }
+html.f1lay:root.paper:not(.night) .lvfold .lvf-t { flex: 1 1 auto; margin-right: 8px; }
+html.f1lay:root.paper:not(.night) .lvf-dots i { font-weight: 800 !important; }

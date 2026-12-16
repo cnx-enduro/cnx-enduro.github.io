@@ -66,6 +66,11 @@ function startNavigate(o) {
   const turns = (t.turns || []).slice().sort((a, b) => a.km - b.km), turnTold = {}, latTold = {};
   // bent arrow: a stem up, then the way you turn (by the real angle), arrow head at the end
   const TURN = (dir, deg) => {
+    // F1, a plain turn (60–120°): the arrow drawn as in gpt_F1_navigating2 (Chu 16 Dec: "exactly same"): a thick stem,
+    // a round outer corner, a flat arm and a big solid head; a left turn is the same arrow mirrored
+    if (document.documentElement.classList.contains("f1lay") && deg >= 60 && deg <= 120)
+      return `<svg class="turnic f1turn gpt" viewBox="0 0 215 220" width="78" height="80" aria-hidden="true"><path ${dir === "L" ? 'transform="matrix(-1 0 0 1 215 0)" ' : ""}` +
+        `d="M0 212V133Q0 46 87 46H140V4Q140 0 144 3L212 68Q215 72 212 76L144 141Q140 144 140 140V98H73Q52 98 52 119V212Q52 220 44 220H8Q0 220 0 212Z" fill="currentColor"/></svg>`;
     if (document.documentElement.classList.contains("f1lay")) {  // F1 (gpt_F1_navigating2): a thick curved arrow with a solid head, still by the real angle
       const a = Math.min(150, Math.max(35, deg)) * (dir === "L" ? -1 : 1) * R, g = dir === "L" ? -1 : 1, k = Math.max(0, Math.min(1, (deg - 90) / 60)), sx = 16 - g * (4 + 4 * k);  // stem leans away so the turn fits
       const cx = sx, cy = 12, ex = sx + 12 * Math.sin(a) + g * 6 * k, ey = 18 - 12 * Math.cos(a) - 3;
@@ -151,15 +156,20 @@ function startNavigate(o) {
   const { pts: sm, at } = roundLine(line);
   const lenM = (a, b) => Math.hypot((b[0] - a[0]) * 111320, (b[1] - a[1]) * 111320 * Math.cos(a[0] * R));
   const g = L.featureGroup().addTo(map);
-  const rCase = L.polyline([], { color: "#000", weight: 8, opacity: 0.45, interactive: false }).addTo(g);
+  // F1 (Chu 16 Dec, gpt_F1_ride2): the route's shadow is darker and falls down-right like paper on paper: the two shadow
+  // lines go in their own layer, shifted 2/4 px and softly blurred (f1-nav.css .navshadow)
+  const f1 = document.documentElement.classList.contains("f1lay");
+  if (f1 && !map.getPane("navshadow")) { const p = map.createPane("navshadow", map.getPane("rotatePane") || undefined); p.style.zIndex = 390; p.classList.add("navshadow"); }
+  const shOpt = f1 ? { pane: "navshadow", renderer: map.cnxShadowR || (map.cnxShadowR = L.canvas({ pane: "navshadow" })) } : {};
+  const rCase = L.polyline([], { color: "#000", weight: 8, opacity: 0.45, interactive: false, ...shOpt }).addTo(g);
   const ridden = L.polyline([], { color: "#a7adb6", weight: 5, opacity: 1, interactive: false }).addTo(g);
-  const aEdge = L.polyline(sm, { color: "#fff", weight: 12, opacity: 0.9, interactive: false, lineJoin: "round" }).addTo(g);
+  const aEdge = L.polyline(sm, { color: "#fff", weight: 12, opacity: 0.9, interactive: false, lineJoin: "round", ...shOpt }).addTo(g);
   const aLine = L.polyline(sm, { color: "#1a73ff", weight: 8, opacity: 1, interactive: false, lineJoin: "round" }).addTo(g);
   // F1 look (Chu 15 Dec, gpt_F1_navigating2): the route orange and fatter, a soft shadow under it in place of the white edge,
   // the ridden part grey and as fat. Our white arrows stay. Every Navigate screen (Ride together uses this same line).
   if (document.documentElement.classList.contains("f1lay")) {
-    aEdge.setStyle({ color: "#1f3812", weight: 19, opacity: 0.16 }); aLine.setStyle({ color: "#f39a1e", weight: 12 });
-    rCase.setStyle({ color: "#1f3812", weight: 17, opacity: 0.14 }); ridden.setStyle({ color: "#a9aca3", weight: 12 });
+    aEdge.setStyle({ color: "#0d2a0a", weight: 13, opacity: 0.55 }); aLine.setStyle({ color: "#f39a1e", weight: 12 });
+    rCase.setStyle({ color: "#0d2a0a", weight: 13, opacity: 0.45 }); ridden.setStyle({ color: "#a9aca3", weight: 12 });
   }
   const chev = L.featureGroup().addTo(g);
   const stray = L.polyline([], { color: "#ff2d2d", weight: 4, opacity: 1, dashArray: "1 9", lineCap: "round", interactive: false }).addTo(g);

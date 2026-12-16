@@ -162,3 +162,30 @@ html.f1lay body.navmode .navglow { box-shadow: inset 0 0 0 5px #f4ad16, inset 0 
 html.f1lay body.navmode .navsun .ns-l.big { border-radius: 20px; padding: 12px 14px; background: linear-gradient(#2a7f3e, #1b6530); color: #fffdf6; font: 900 24px/1.1 var(--f1-disp); }
 html.f1lay body.navmode .navui:has(.navbig:not([hidden])) .navmenu { display: none; }
 html.f1lay body.navmode .navbig { background: linear-gradient(#fbf1cf, #f4e4b0) !important; }
+
+/* Round 2b (Chu 16 Dec): every Navigate circle 58 px, 22 px apart, right column on the same rows as the left
+   (LOCK / compass, WALK / +, ☰ / −); the scale bar is hidden (f1.css) */
+html.f1lay body.navmode .leaflet-bottom.leaflet-left { bottom: 224px; }
+html.f1lay body.navmode .navui .navmenu { width: 58px !important; height: 58px !important; bottom: 166px !important; }
+html.f1lay body.navmode .leaflet-bottom.leaflet-right .leaflet-bar a { width: 58px !important; height: 58px !important; line-height: 58px !important; }
+html.f1lay:root.paper:not(.night) body.navmode .leaflet-bottom.leaflet-right > .leaflet-control-zoom.navzoom { margin-bottom: 3px !important; }
+html.f1lay body.navmode .leaflet-control-zoom.navzoom a + a { margin-top: 22px !important; }
+
+/* Turn card as gpt_F1_navigating2 (Chu 16 Dec "same colour, same size, same font"): sizes measured off the picture
+   (540 px wide = our 390): card 12 px from the edges, 107 tall, cream #fcefc0, arrow 78×80, a thin divider,
+   "200 m" and "Turn right" in GPT's dark greens */
+html.f1lay body.navmode .navahead { left: 12px !important; right: 14px !important; top: 12px !important; }
+html.f1lay body.navmode .navahead .na.turn { min-height: 107px; padding: 8px 14px 8px 21px; border-radius: 18px;
+  background: linear-gradient(#fdf2c9, #fbecba); box-shadow: 0 3px 0 #d9c58f, 0 6px 14px rgba(19,61,36,.25); }
+html.f1lay body.navmode .navahead .na.turn svg.gpt { width: 78px; height: 80px; margin-right: 16px; color: #03570f; }
+html.f1lay body.navmode .navahead .na.turn > span { padding-left: 16px; border-left: 2px solid #255918; }
+html.f1lay body.navmode .navahead .na.turn b { font-size: var(--gpt-b, 66px) !important; line-height: .9 !important; color: #015911 !important; letter-spacing: -.045em; }
+html.f1lay body.navmode .navahead .na.turn small { font: 900 var(--gpt-s, 29px)/1.05 var(--f1-disp) !important; color: #0f470c !important; margin-top: 4px; }
+html.f1lay body.navmode .navui:has(.navahead .na.turn) .navclock { top: 129px; }
+html.f1lay body.navmode .navui:has(.navahead .na.turn) .navsos { top: 125px; }
+/* GPT circles 5 px apart in Navigate too; rows: LOCK / compass, WALK / +, ☰ / −; the © chip sits left of − */
+html.f1lay:root.paper:not(.night) body.navmode .leaflet-control-zoom.navzoom a + a { margin-top: 5px !important; }
+html.f1lay:root.paper:not(.night) body.navmode .leaflet-bottom.leaflet-right > .leaflet-control-zoom.navzoom { margin-bottom: 20px !important; }
+html.f1lay:root.paper:not(.night) body.navmode .leaflet-bottom.leaflet-right > .leaflet-control-attribution { position: absolute !important; right: 76px; bottom: 0; }
+/* the route's darker paper shadow, down-right (nav.js puts the shadow lines in this layer) */
+html.f1lay .leaflet-pane.navshadow { transform: translate(2px, 4px); filter: blur(1.6px); pointer-events: none; }

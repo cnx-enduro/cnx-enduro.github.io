@@ -105,6 +105,12 @@ function baseMap(el, opts = {}) {
   const map = L.map(el, { layers: [paperFirst() ? paper : osm], zoomControl: true, preferCanvas: true,
     ...(turns ? { rotate: true, bearing: 0, rotateControl: false, touchRotate: false, shiftKeyRotate: false, compassBearing: false } : {}) }).setView([18.85, 98.98], 9);
   map.attributionControl.setPrefix(false);  // drop the "Leaflet" + flag credit; the map data credits stay
+  // F1 (Chu 16 Dec): the credits fold up as GPT draws them (home: "© OpenStreetMap contributors" under the park line;
+  // other maps: a small © chip). First tap opens the full list (OSM's guideline allows it on small screens), then the links work.
+  if (root.classList.contains("f1lay")) map.attributionControl.getContainer().addEventListener("click", e => {
+    const c = e.currentTarget; if (c.classList.contains("open")) return;
+    e.preventDefault(); e.stopPropagation(); c.classList.add("open"); clearTimeout(c.cnxT); c.cnxT = setTimeout(() => c.classList.remove("open"), 10000);
+  });
   // Satellite (Esri World Imagery, key locked to the site's address in Chu's Esri account, expires 2027-11-13).
   // Tiles download only after someone picks Satellite, so it costs nothing for everyone else.
   const bases = { "Streets": osm, "Topo": topo };
@@ -1125,7 +1131,7 @@ function addRecord(map) {
 // No-ride zones, on every map: Doi Suthep-Pui National Park striped red under the tracks, and a "No-ride zone"
 // label while the cursor is inside it (a tap on a phone). key: true adds the legend in the corner.
 // F1 look: dark green instead of red, as in the ChatGPT picture (Chu 15 Dec, review #5)
-const RESTRICTED = document.documentElement.classList.contains("f1lay") ? "#1f6f35" : "#ff2a2a";
+const RESTRICTED = "#ff2a2a";  // red everywhere, F1 too (Chu 16 Dec: "it should be red, not green")
 let zoneData = null;
 function addNoRideZones(map, opts = {}) {
   zoneData = zoneData || fetch("areas/doi-suthep-pui.geojson").then(r => r.json());
