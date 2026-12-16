@@ -210,3 +210,5 @@ html.f1lay:root.paper:not(.night) body.navmode:not(.walkguide) .leaflet-bar.rain
 /* F2 #1: menu lines in the exact centre of the circle (SVG, not the ☰ glyph) */
 html.f1lay body.navmode .navui .navmenu { display: grid !important; place-items: center !important; padding: 0 !important; line-height: 0 !important; }
 html.f1lay body.navmode .navui .navmenu svg { display: block; }
+/* F2 #4 (Chu): while the big time box is open the menu button hides too (it closes by itself after 8 s or on a tap, so no Close) */
+html.f1lay body.navmode .navui:has(.navbig:not([hidden])) .navmenu { display: none !important; }

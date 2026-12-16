@@ -100,7 +100,7 @@ function startNavigate(o) {
       <div class="nb-bar"><i></i></div><div class="nb-foot"><b class="nb-pct">0%</b><span><b class="nb-left">${t.km} km</b> to go</span></div>
       <div class="nb-f1"><div class="nbf-time"><b class="nbf-eta">–</b><small>Arrive</small></div>
         <div class="nbf-cells"><span><b class="nbf-left">${t.km}</b><small>km left</small></span><span><b class="nbf-pct">–</b><i class="nbf-bar"><i></i></i></span><span class="nbf-dark">${SUN(22)}<b>--:--</b><small>Dark</small></span><span class="nbf-dur"><b>–</b></span></div>
-        <p class="nbf-name"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M5 22V3" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M5 4h15l-3 5 3 5H5z" fill="currentColor"/></svg><span></span></p><span class="nbf-close">Close</span></div>
+        <p class="nbf-name"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M5 22V3" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M5 4h15l-3 5 3 5H5z" fill="currentColor"/></svg><span></span></p></div>
     </div>
     <button type="button" class="navstop" aria-label="Stop navigating" title="Stop navigating"><i></i><span>${document.documentElement.classList.contains("f1lay") ? "End" : "NAV"}</span></button>
     <button type="button" class="navmenu" aria-label="Menu" title="Menu"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M5 7h14M5 12h14M5 17h14" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button>
