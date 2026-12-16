@@ -123,7 +123,7 @@ html.f1lay body.navmode .navahead, html.f1lay body.navmode .navoff { right: 8px 
 html.f1lay body.navmode .navahead .na.turn { padding: 10px 16px 10px 12px; border-radius: 24px; min-height: 96px; }
 html.f1lay body.navmode .navahead .na.turn svg { width: 76px; height: 76px; margin-right: 12px; }
 html.f1lay body.navmode .navahead .na.turn svg:not(.f1turn) path { stroke-width: 5.2; }
-html.f1lay body.navmode .cnxtoast { top: 176px; }
+html.f1lay body.navmode .cnxtoast { top: max(176px, var(--nav-below, 0px)); }
 html.f1lay body.navmode .navahead .na.turn > span { padding-left: 14px; border-left-width: 4px; }
 html.f1lay body.navmode .navahead .na.turn b { font-size: 50px !important; line-height: .95 !important; letter-spacing: -.01em; }
 html.f1lay body.navmode .navahead .na.turn small { font: 900 26px/1.05 var(--f1-disp) !important; white-space: normal; }

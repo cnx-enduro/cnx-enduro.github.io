@@ -144,6 +144,16 @@ function startNavigate(o) {
   let lastLL = null;
   const sosPaint = () => q(".navsos").classList.toggle("on", !!(window.cnxRide && window.cnxRide.sosMine()));
   q(".navsos").onclick = () => window.cnxSOS && window.cnxSOS.open(() => lastLL);
+  // F2 #4 (Chu): a long sign ("Turn left, then left") wraps to two lines; push the clock and SOS below it so nothing covers them
+  const pushBelow = () => {
+    const els = [q(".navclock"), q(".navsos")]; els.forEach(e => { e.style.top = ""; });
+    if (!document.documentElement.classList.contains("f1lay")) return;
+    const top = ui.getBoundingClientRect().top;
+    const b = Math.max(...[aheadBox, offBox].map(e => e && !e.hidden && e.offsetHeight ? e.getBoundingClientRect().bottom : 0));
+    if (b) els.forEach(e => { if (e.getBoundingClientRect().top < b + 6) e.style.top = (b - top + 9) + "px"; });
+    document.body.style.setProperty("--nav-below", Math.round(b + 9 + 38) + "px");  // the "Tap the map once" toast goes under the clock
+  };
+  if (window.ResizeObserver) { const ro = new ResizeObserver(() => requestAnimationFrame(pushBelow)); [aheadBox, offBox].forEach(e => e && ro.observe(e)); }
   document.addEventListener("cnxsos", sosPaint); sosPaint();
   q(".ns-x").onclick = () => { sunBox.hidden = true; };
   map.on("click", closeSun);
