@@ -1050,3 +1050,17 @@ html.f1lay:root.paper:not(.night) body.walkguide:not(.navmode) .walkst.wide b { 
 html.f1lay:root.paper:not(.night) body.walkguide:not(.navmode):has(.findbike.on) .leaflet-bar.compass :is(::before, ::after),
 html.f1lay:root.paper:not(.night) body.walkguide:not(.navmode):has(.findbike.on) .leaflet-bar.compass > :not(a) { display: none !important; }
 html.f1lay:root.paper:not(.night) body.walkguide:not(.navmode):has(.findbike.on) .leaflet-bar.compass::after { display: none !important; }
+
+/* F2: map layers (gpt_F1_layers): one column, Streets, Satellite, Track; Topo and Saved map behind More */
+html.f1lay:root.paper:not(.night) .leaflet-control-layers-expanded .leaflet-control-layers-base { grid-template-columns: 1fr !important; gap: 12px !important; }
+html.f1lay:root.paper:not(.night) .leaflet-control-layers-expanded .leaflet-control-layers-base label > :is(span, div) { width: 118px; }
+html.f1lay:root.paper:not(.night) .leaflet-control-layers-expanded .leaflet-control-layers-base label > :is(span, div)::before { height: 76px; }
+html.f1lay:root.paper:not(.night) .leaflet-control-layers-expanded .leaflet-control-layers-base label[data-map="streets"] { order: 1; }
+html.f1lay:root.paper:not(.night) .leaflet-control-layers-expanded .leaflet-control-layers-base label[data-map="satellite"] { order: 2; }
+html.f1lay:root.paper:not(.night) .leaflet-control-layers-expanded .leaflet-control-layers-base label[data-map="paper"] { order: 3; }
+html.f1lay:root.paper:not(.night) .leaflet-control-layers-expanded .leaflet-control-layers-base label:is([data-map="topo"], [data-map="saved"]) { order: 4; }
+html.f1lay:root.paper:not(.night) .leaflet-control-layers:not(.lay-all) .leaflet-control-layers-base label:is([data-map="topo"], [data-map="saved"]) { display: none !important; }
+html.f1lay:root.paper:not(.night) .leaflet-control-layers-expanded label[data-map="paper"] > :is(span, div) > span { font-size: 0 !important; }
+html.f1lay:root.paper:not(.night) .leaflet-control-layers-expanded label[data-map="paper"] > :is(span, div) > span::after { content: "Track"; font-size: 19px; }
+.lay-more { display: none; }
+html.f1lay:root.paper:not(.night) .leaflet-control-layers-expanded .lay-more { display: block; margin: 8px auto 0; padding: 6px 16px; border: 0; border-radius: 999px; background: #fbf3d6; box-shadow: 0 2px 0 #d8c690; font: 800 14px/1 "Nunito F1", sans-serif; color: #1d5a30; cursor: pointer; }

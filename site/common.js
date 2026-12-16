@@ -125,6 +125,9 @@ function baseMap(el, opts = {}) {
       this._container.querySelectorAll(".leaflet-control-layers-base label").forEach(l => { l.dataset.map = (l.textContent || "").trim().split(" ")[0].toLowerCase(); });
       return r; };
     layersCtl._update();
+    const more = L.DomUtil.create("button", "lay-more", layersCtl._section || layersCtl._container.querySelector("section"));
+    more.type = "button"; more.textContent = "More";
+    more.onclick = e => { e.preventDefault(); e.stopPropagation(); more.textContent = layersCtl._container.classList.toggle("lay-all") ? "Less" : "More"; };
   }
   map.cnxLayersCtl = layersCtl;  // Navigate shows the map types inside ☰ instead (app.js, Chu 11/27)
   map.cnxPaper = paper;
@@ -991,7 +994,7 @@ function addRecord(map) {
     let i = 0;
     const next = () => { i++; if (i >= steps.length) { closeSheet(); show(); return; } render(); };
     const letGo = () => { rec = null; forget(); undraw(); show(); };  // the ride is saved or skipped: off the phone
-    const nameRow = () => cnxName.get() ? "" : `<label>Your first name<span class="recname"><input class="ef-name" type="text" maxlength="16" autocomplete="given-name" placeholder="e.g. Ben"></span></label>`;
+    const nameRow = () => cnxName.get() ? "" : `<label>Your name on the map<span class="recname"><input class="ef-name" type="text" maxlength="16" autocomplete="given-name" placeholder="e.g. Ben"></span></label>`;
     const takeName = () => { const f = box.querySelector(".ef-name"); if (f && f.value.trim()) cnxName.set(f.value.trim().slice(0, 16)); return cnxName.get(); };
     const render = () => {
       const k = steps[i];
