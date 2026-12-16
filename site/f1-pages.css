@@ -571,3 +571,25 @@ html.paper body.f1p .gnav.ride .gn-row > span:not(#f1) { font-size: 22px !import
 
 /* F2: paper texture. GPT's cream-paper grain (cut from gpt_F1_sheettextures) over background, cards, buttons and bars. */
 body.f1p:not(#f1)::after { content: ""; position: fixed; inset: 0; z-index: 9990; pointer-events: none; background: url("img/f1/paper-grain.webp"); }
+/* Chu 16 Dec: Wet pill text must fit inside the pill on every phone width */
+body.f1p .f1rules .rc.wet p { min-width: 0; flex: 1; }
+body.f1p .f1rules .rc.wet p b:not(#f1) { white-space: nowrap; font-size: clamp(16px, 5.6vw, 26px) !important; letter-spacing: -.03em !important; }
+body.f1p .f1rules .rc.wet img:not(#f1) { width: clamp(44px, 14vw, 64px) !important; height: auto !important; flex: none; }
+
+/* F2: riders (gpt_F1_grouprules): GPT hills with the orange trail, tab bar on it, title and cards at GPT's positions */
+body.f1p.riders .rdh { height: 108px; background-image: url("img/f1/riders-hills.webp"); }
+body.f1p.riders .f1rules h1:not(#f1) { margin: 10px 0 14px !important; font-size: 40px !important; white-space: nowrap; }
+body.f1p.riders .f1rules .rc:not(.wet):not(#f1) { gap: 6px; padding: 0 6px 6px 4px !important; }
+body.f1p.riders .f1rules .rc:not(.wet) img:not(#f1) { width: 122px !important; }
+body.f1p.riders .f1rules .rc:not(.wet) p b:not(#f1) { font-size: 22px !important; }
+body.f1p.riders .rdh { height: 116px; }
+body.f1p.riders .f1rules h1:not(#f1) { margin: 17px 0 24px !important; font-size: 45.5px !important; }
+body.f1p.riders .f1rules .rc:not(.wet):not(#f1) { gap: 14px; padding: 0 2px 0 8px !important; min-height: 86px; }
+body.f1p.riders .f1rules .rc:not(.wet) img:not(#f1) { width: 132px !important; }
+body.f1p.riders .f1rules .rc:not(.wet) p b:not(#f1) { font-size: clamp(22px, 6.9vw, 27px) !important; line-height: 1.1 !important; }
+body.f1p.riders .f1rules .rc.wet p b:not(#f1) { font-size: clamp(16px, 6.35vw, 26px) !important; letter-spacing: -.04em !important; }
+/* F2: riders, join, privacy: tab bar and title fit at 360 px */
+body.f1p.gh .jtabs .card:not(#f1) { min-width: 0; padding: 0 clamp(3px, 1.6vw, 8px) !important; }
+body.f1p.gh .jtabs .card b:not(#f1) { font-size: clamp(13px, 4.3vw, 17px) !important; }
+body.f1p.gj h1:not(#f1) { font-size: min(44.5px, 11vw) !important; }
+body.f1p.gj h1 .jbike { width: min(104px, 25.5vw); }
