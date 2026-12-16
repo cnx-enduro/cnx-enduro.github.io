@@ -17,7 +17,7 @@ html:root.paper:not(.night) {
   --f1-font: "Nunito F1", ui-rounded, "SF Pro Rounded", system-ui, -apple-system, sans-serif;
   --f1-shadow: 0 2px 0 #d5e6cc, 0 6px 14px rgba(19,61,36,.08);
   --f1-btnshadow: 0 3px 0 rgba(19,61,36,.22);
-  --f1-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .1 0 0 0 0 .25 0 0 0 0 .1 0 0 0 .07 0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E");
+  --f1-grain: url("img/f1/paper-grain.webp");
   --bg: var(--f1-bg); --surface: var(--f1-card); --surface-2: var(--f1-card2); --line: var(--f1-line);
   --text: var(--f1-ink); --muted: var(--f1-muted); --accent: var(--f1-green); --gold: var(--f1-green);
 }

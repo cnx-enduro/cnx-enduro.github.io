@@ -568,3 +568,6 @@ html.paper body.f1p .gn-row > b:not(#f1) { font-size: 50px !important; }
 html.paper body.f1p .gn-row > img:not(#f1) { height: 62px; max-width: 104px; }
 html.paper body.f1p .gn-row.bat span:not(#f1) { font-size: 22px !important; }
 html.paper body.f1p .gnav.ride .gn-row > span:not(#f1) { font-size: 22px !important; }
+
+/* F2: paper texture. GPT's cream-paper grain (cut from gpt_F1_sheettextures) over background, cards, buttons and bars. */
+body.f1p:not(#f1)::after { content: ""; position: fixed; inset: 0; z-index: 9990; pointer-events: none; background: url("img/f1/paper-grain.webp"); }
