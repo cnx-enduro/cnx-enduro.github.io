@@ -184,6 +184,7 @@ footer { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wr
 .oi { width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; } .oi svg { width: 26px; height: 26px; }
 .ot { font-size: 15px; font-weight: 600; } .ot b { font-weight: 800; } .ot small { display: block; color: var(--muted); font-size: 13px; font-weight: 400; margin-top: 2px; }
 .og { color: var(--gold); font-family: Futura, "Avenir Next", sans-serif; text-transform: uppercase; letter-spacing: .12em; font-size: 11px; font-weight: 700; }
+.gnav, .gn-more { display: none; }
 </style>
 <script>
 // Paper look = the site's look for everyone (Chu 11/26). (The old dark look and its ?beta=0 switch were removed 11/27.)
@@ -198,6 +199,15 @@ footer { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wr
 <main>
 <header class="f1head"><a class="back" href="../">← All tracks</a><h1>Ride together</h1></header>
 <div class="hero"><img src="../img/rules/hero_together.jpg" alt="Two riders on a forest trail"><div class="q"><p>See everyone in your group on the map.</p><b>Chiang Mai Enduro Riders</b><small>Ride together</small></div></div>
+<!-- Paper hills look: the page as gpt_F1_rideguide (Chu 16 Dec); everything else folds under Details -->
+<div class="gnav ride">
+<div class="gn-hero"><img src="../img/f1/rideg/hero.webp" alt="Three riders on the same track on our map"></div>
+<div class="gn-row"><b>1</b><span>Open a track</span><img src="../img/f1/rideg/s1.webp" alt=""></div>
+<div class="gn-row"><b>2</b><span>Tap Ride together</span><img src="../img/f1/rideg/s2.webp" alt=""></div>
+<div class="gn-row"><b>3</b><span>Start a ride, share the 4-digit code</span><img src="../img/f1/rideg/s3.webp" alt=""></div>
+<div class="gn-row bat"><img src="../img/f1/navg/bat.webp" alt=""><span>Uses battery and data<small>Turn it off when you get home</small></span></div>
+</div>
+<button type="button" class="gn-more" onclick="document.body.classList.toggle('gn-open'); this.setAttribute('aria-expanded', document.body.classList.contains('gn-open'))" aria-expanded="false">Details</button>
 <div class="disc redline" style="margin:0 0 12px"><b>Needs phone signal. Join at the meeting point or the track start.</b></div>
 <div class="how">Open a track → <em>👥 Ride together</em> → Start a ride → share the 4-digit code</div>
 <div class="shots">

@@ -92,8 +92,8 @@ function setupRide(h) {  // h: { map, current(), startNav(), navOn(), count(trac
 
   function openJoin(name, code = "") {
     open(`<h2>🔢 Join a ride</h2>
-      <input class="rs-code" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="····" value="${esc(code)}" aria-label="Ride code">
-      <button class="rs-b p" data-go="join" type="button">✓ Join</button><p class="rs-msg"></p>${tip}`);
+      <span class="rs-codewrap"><span class="rs-tiles" aria-hidden="true"><i></i><i></i><i></i><i></i></span><input class="rs-code" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="····" value="${esc(code)}" aria-label="Ride code"></span>
+      <button class="rs-b p" data-go="join" type="button">Join ride</button><p class="rs-msg"></p>${tip}`);
     const inp = box.querySelector(".rs-code");
     inp.oninput = () => { inp.value = inp.value.replace(/\D/g, "").slice(0, 4); };
     box.querySelector("[data-go=join]").onclick = () => join(inp.value, name);
@@ -103,7 +103,7 @@ function setupRide(h) {  // h: { map, current(), startNav(), navOn(), count(trac
   // Opened from the leader's link (…?ride=4827#04): one box, name + Join.
   function openJoinFromLink(code) {
     open(`<h2>👥 Join ride ${esc(code)}?</h2>${nameField()}
-      <button class="rs-b p" data-go="join" type="button">✓ Join</button><p class="rs-msg"></p>${tip}`);
+      <button class="rs-b p" data-go="join" type="button">Join ride</button><p class="rs-msg"></p>${tip}`);
     box.querySelector("[data-go=join]").onclick = () => { const n = readName(); if (n) join(code, n); };
   }
 

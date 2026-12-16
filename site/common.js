@@ -119,6 +119,13 @@ function baseMap(el, opts = {}) {
       maxZoom: 19, attribution: 'Powered by <a href="https://www.esri.com">Esri</a> | Esri, Maxar, Earthstar Geographics, and the GIS User Community',
     });
   const layersCtl = opts.layersControl !== false ? L.control.layers({ "Paper hills": paper, ...bases }, null, { position: "topright" }).addTo(map) : null;
+  if (layersCtl && document.documentElement.classList.contains("f1lay")) {  // F1: each map type a picture tile (f1.css, gpt_F1_layers)
+    const up = layersCtl._update;
+    layersCtl._update = function () { const r = up.apply(this, arguments);
+      this._container.querySelectorAll(".leaflet-control-layers-base label").forEach(l => { l.dataset.map = (l.textContent || "").trim().split(" ")[0].toLowerCase(); });
+      return r; };
+    layersCtl._update();
+  }
   map.cnxLayersCtl = layersCtl;  // Navigate shows the map types inside ☰ instead (app.js, Chu 11/27)
   map.cnxPaper = paper;
   let nightSwap = false;
@@ -993,8 +1000,7 @@ function addRecord(map) {
           <h3 class="ef-h">Save your ride</h3><p class="ef-sub">A GPX file of the way you rode, for your phone or another map app</p>
           <div class="recstats"><span><b>${km.toFixed(1)}</b> km</span><span><b>${dur(done.end - rec.start)}</b></span>${climb != null ? `<span><b>⛰ ${climb}</b> m</span>` : ""}</div>
           <label>File name<span class="recname"><input class="ef-file" type="text" maxlength="80" autocomplete="off" spellcheck="false"><i>.gpx</i></span></label>
-          ${IOS ? `<button type="button" class="btn primary recsave ef-go">📁 Save GPX to Files…</button>
-          <p class="rechint">Next: a list opens. Scroll down and tap <b>📁 Save to Files</b>, then pick a folder and <b>Save</b>.</p>` :
+          ${IOS ? `<button type="button" class="btn primary recsave ef-go"><b class="ic" data-ic="folder">📁</b> Save GPX to Files…</button>` :  /* the "Next: a list opens…" help line is gone (Chu 16 Dec) */
           `<button type="button" class="btn primary recsave ef-go"><b class="ic" data-ic="save">💾</b> Save GPX file…</button>`}
           ${steps.length > 1 ? `<button type="button" class="ef-skip">Skip</button>` : ""}
           <div class="ef-foot"><button type="button" class="reckeep">↩ Keep riding</button><button type="button" class="recdel">Delete ride</button></div>
@@ -1019,9 +1025,9 @@ function addRecord(map) {
       } else if (k === "track") {
         let pick = null;
         box.innerHTML = `${bar(i)}<h3 class="ef-h">How was the track?</h3><p class="ef-sub">Track ${esc(trk.id)} · ${esc(trk.name)} · today</p>
-          <div class="ef-opts"><button type="button" data-k="good">👍 Good</button><button type="button" data-k="muddy">🟤 Muddy</button>
-          <button type="button" class="wide" data-k="closed">🚧 Closed at km <input class="ef-km" inputmode="decimal" maxlength="5" value="${trk.km != null ? trk.km.toFixed(1) : ""}" aria-label="km"></button>
-          <button type="button" class="wide" data-k="other">✏️ Other… <small>type your own</small></button></div>
+          <div class="ef-opts"><button type="button" data-k="good"><i class="efi">👍</i> Good</button><button type="button" data-k="muddy"><i class="efi">🟤</i> Muddy</button>
+          <button type="button" class="wide" data-k="closed"><i class="efi">🚧</i> Closed at km <input class="ef-km" inputmode="decimal" maxlength="5" value="${trk.km != null ? trk.km.toFixed(1) : ""}" aria-label="km"></button>
+          <button type="button" class="wide" data-k="other"><i class="efi">✏️</i> Other… <small>type your own</small></button></div>
           <textarea class="ef-txt" maxlength="140" rows="2" placeholder="What was it like?" hidden></textarea>
           ${nameRow()}
           <button type="button" class="btn primary ef-go" disabled>Post for other riders</button><button type="button" class="ef-skip">Skip</button>
@@ -1062,8 +1068,8 @@ function addRecord(map) {
           <p class="ef-sub">${live ? "Home was following you: their page now says ride ended ✓" : "They get your ride on a map"}</p>
           <div class="ef-card">${mini}<div><b>${who} ride · finished ✓</b><small>${trk ? esc(trk.name) + " · " : ""}${km.toFixed(1)} km · ${hm}</small></div></div>
           ${live ? `<button type="button" class="btn primary ef-go ef-done">Done</button>` :
-          `${nameRow()}<button type="button" class="btn primary ef-go">🏠 Send to home…</button><button type="button" class="ef-skip">Skip · Done</button>
-          <p class="ef-small">LINE, WhatsApp, Messages… your phone asks which</p>`}<p class="recmsg small" role="status"></p>`;
+          `${nameRow()}<button type="button" class="btn primary ef-go"><b class="ic" data-ic="home">🏠</b> Send to home…</button>
+          <p class="ef-small">LINE, WhatsApp, Messages… your phone asks which</p><button type="button" class="ef-skip">Skip · Done</button>`}<p class="recmsg small" role="status"></p>`;
         const msg = box.querySelector(".recmsg");
         if (live) { box.querySelector(".ef-done").onclick = next; return; }
         box.querySelector(".ef-skip").onclick = next;
@@ -1072,7 +1078,7 @@ function addRecord(map) {
           if (!takeName()) { msg.textContent = "Add your first name, so home knows it's you."; return; }
           go.disabled = true; go.textContent = "Making the link…";
           let r = null; try { r = await end.home(done); } catch (e) {}
-          go.disabled = false; go.textContent = "🏠 Send to home…";
+          go.disabled = false; go.innerHTML = `<b class="ic" data-ic="home">🏠</b> Send to home…`;
           if (!r || !r.url) { msg.textContent = "📵 No signal: try again when you have signal."; return; }
           const text = `🏠 ${cnxName.get()}: ride finished ✓ ${trk ? trk.name + ", " : ""}${km.toFixed(1)} km`;
           if (await cnxShareLink(text, r.url) !== "cancel") next();
@@ -1315,7 +1321,30 @@ function addWalk(map) {
     const nb = status.querySelector(".wnav"); if (nb) nb.onclick = () => end(true);
     find.innerHTML = `${BIKE_SVG}<span>${guiding ? "Finding your bike…" : bat != null && bat < 15 ? "🔋 " + bat + "% · Find my bike" : "Find my bike"}</span>`;
     find.classList.toggle("on", guiding); find.classList.toggle("batlow", bat != null && bat < 15);
-    status.classList.toggle("wide", guiding); document.body.classList.toggle("walkguide", guiding);
+    status.classList.toggle("wide", guiding);
+    const was = document.body.classList.contains("walkguide"); document.body.classList.toggle("walkguide", guiding);
+    // F1 (Chu 16 Dec, gpt_F1_findbike): the map fills the screen; top card "Finding your bike…"; you are a walker in a
+    // glowing circle; the big bottom card points the way: arrow, metres, "Walk this way", Done (a tap ends, as before)
+    if (document.documentElement.classList.contains("f1lay")) {
+      const here = map.cnxLocate && map.cnxLocate.where && map.cnxLocate.where();
+      if (guiding) {
+        let deg = 0;
+        if (here && W.bike) {
+          const r = Math.PI / 180, p1 = here.lat * r, p2 = W.bike[0] * r, dl = (W.bike[1] - here.lng) * r;
+          deg = Math.atan2(Math.sin(dl) * Math.cos(p2), Math.cos(p1) * Math.sin(p2) - Math.sin(p1) * Math.cos(p2) * Math.cos(dl)) / r;
+          if (map.getBearing) deg -= map.getBearing();
+        }
+        status.innerHTML = `<i class="fbc" aria-hidden="true"></i><b>Finding your bike…</b>`;
+        find.innerHTML = `<span class="fb-row"><i class="fb-arrow" style="transform:rotate(${deg.toFixed(0)}deg)" aria-hidden="true"></i><b>${lastM == null ? "…" : fmt(lastM)}</b></span>` +
+          `<small>Walk this way</small><span class="fb-done">Done</span>`;
+        if (here && layers) {
+          if (!layers.me) layers.me = L.marker(here, { interactive: false, keyboard: false, zIndexOffset: 1200,
+            icon: L.divIcon({ className: "", iconSize: [58, 58], iconAnchor: [29, 29], html: '<div class="fbme" aria-hidden="true"></div>' }) }).addTo(layers.g);
+          else layers.me.setLatLng(here);
+        }
+      } else if (layers && layers.me) { layers.me.remove(); layers.me = null; }
+      if (was !== guiding) setTimeout(() => map.invalidateSize(), 60);
+    }
   };
   const tick = () => {  // parking-sensor buzz: from 100 m, faster as you get closer
     clearTimeout(buzzT); buzzT = null;
