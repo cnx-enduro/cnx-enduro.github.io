@@ -3,12 +3,14 @@
    paper-pages.css / its own styles. Mint header with hills, cream cards, dark-green rounded type, big green numbers. */
 @font-face { font-family: "Nunito F1"; src: url("fonts/nunito-800.woff2") format("woff2"); font-weight: 500 850; font-display: swap; }
 @font-face { font-family: "Nunito F1"; src: url("fonts/nunito-900.woff2") format("woff2"); font-weight: 851 900; font-display: swap; }
-@font-face { font-family: "Barlow Cond F1"; src: url("fonts/nunito-900.woff2") format("woff2"); font-weight: 700 900; font-display: swap; }
-@font-face { font-family: "GPT Cond"; src: url("fonts/barlow-condensed-700.woff2") format("woff2"); font-weight: 700; font-display: swap; }
-@font-face { font-family: "GPT Cond"; src: url("fonts/barlow-condensed-800.woff2") format("woff2"); font-weight: 800; font-display: swap; }
+@font-face { font-family: "Nunito F1"; src: url("fonts/nunito-1000.woff2") format("woff2"); font-weight: 901 1000; font-display: swap; }
+/* titles: Nunito 1000 (the GPT chat's font table, 16 Dec) */
+@font-face { font-family: "Barlow Cond F1"; src: url("fonts/nunito-1000.woff2") format("woff2"); font-weight: 700 1000; font-display: swap; }
+/* narrow labels and tabs: Asap Condensed 700 (GPT font table) */
+@font-face { font-family: "GPT Cond"; src: url("fonts/asap-condensed-700.woff2") format("woff2"); font-weight: 600 1000; font-display: swap; }
 
-html:has(body.f1p) { --ink: #133d24; --muted: #4c6b55; --cream: #fbf3d6; --mint: #bef3d0; --green: #1f7a3a; --deep: #0f4a22;
-  --bg: #dff3df; --surface: #fbf3d6; --line: #e2d3a4; --text: #133d24; --accent: #1f7a3a; --gold: #1f7a3a; color-scheme: light; }
+html:has(body.f1p) { --ink: #103819; --muted: #4c6b55; --cream: #fbf3d6; --mint: #bef3d0; --green: #1f7a3a; --deep: #0f4a22;
+  --bg: #dff3df; --surface: #fbf3d6; --line: #e2d3a4; --text: #103819; --accent: #1f7a3a; --gold: #1f7a3a; color-scheme: light; }
 body.f1p { margin: 0; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 .1 0 0 0 0 .2 0 0 0 0 .1 0 0 0 .05 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E"), #dff3df !important;
   color: var(--ink) !important; font: 800 16px/1.4 "Nunito F1", ui-rounded, system-ui, sans-serif !important; }
 body.f1p :is(h1, h2, h3, h4, b, strong, summary, label, button, dt, dd, .rl, .lead, .back, footer, .thanks, small, span, p, a, i, li, td, th, div):not(#f1) {
@@ -150,7 +152,7 @@ body.f1p.join .f1head .group { margin: 0 !important; color: var(--ink) !importan
 body.f1p.join #heroWrap { margin: 0 0 10px; padding: 6px 10px 0; border-radius: 20px; background: var(--mint); overflow: hidden; }
 body.f1p.join .hero path[fill="url(#hill)"] { fill: #4f9a35; }
 body.f1p.join .hero .dust { fill: #c9a96a; }
-body.f1p.join .hero [stroke="#ecedef"], body.f1p.join .hero [stroke="#cfd3d8"] { stroke: #133d24; }
+body.f1p.join .hero [stroke="#ecedef"], body.f1p.join .hero [stroke="#cfd3d8"] { stroke: #103819; }
 body.f1p.join .draft { background: #fbf2a6 !important; border: 0 !important; color: #6b5212 !important; border-radius: 16px !important; box-shadow: 0 3px 0 #d8c660; }
 body.f1p.join .intro { color: var(--ink); font-size: 17px; }
 body.f1p.join .fuel .bar { background: #f1e6bf; border: 0; height: 16px; }
@@ -286,8 +288,8 @@ html.paper body.f1p .rtile { grid-template-columns: 66px 1fr !important; align-i
   border-radius: 18px !important; background: linear-gradient(#fdf6e1, #f6eac6) !important; box-shadow: 0 3px 0 #d8c690, 0 5px 10px rgba(19,61,36,.12) !important; }
 html.paper body.f1p .rtile .rn { font: 800 60px/.9 "GPT Cond", "Barlow Cond F1", sans-serif !important; color: transparent !important; letter-spacing: -.02em;
   background: linear-gradient(#5fb32a, #2f8a1a); -webkit-background-clip: text; background-clip: text; filter: drop-shadow(0 2px 0 rgba(20,70,10,.25)); }
-html.paper body.f1p .rtile .rl { font: 800 27px/1.05 "GPT Cond", "Barlow Cond F1", sans-serif !important; color: #0e2f12 !important; letter-spacing: 0; margin: 0 !important; }
-html.paper body.f1p .rtile .gl { display: block; font: 700 17px/1.15 "GPT Cond", "Barlow Cond F1", sans-serif; color: #12301a; }
+html.paper body.f1p .rtile .rl { font: 800 27px/1.05 "GPT Cond", "Barlow Cond F1", sans-serif !important; color: #103819 !important; letter-spacing: 0; margin: 0 !important; }
+html.paper body.f1p .rtile .gl { display: block; font: 700 17px/1.15 "GPT Cond", "Barlow Cond F1", sans-serif; color: #103819; }
 html.paper body.f1p .rtile:not(.open) .rt > :is(b, span) { display: none !important; }
 html.paper body.f1p .rtile.open .rt > :is(b, span) { font-size: 14px !important; margin-top: 4px; }
 html.paper body.f1p .rtile .chips span { font-size: 0 !important; }
@@ -316,11 +318,11 @@ html.paper body.f1p .gn-hero img { display: block; width: 100%; height: auto; bo
 html.paper body.f1p .gn-go:not(#f1) { display: flex; align-items: center; justify-content: center; height: 62px; margin: 6px 6px 0; border-radius: 999px; text-decoration: none;
   background: linear-gradient(#17642a, #0d4a1b); color: #fdf6dc !important; font: 900 30px/1 "Nunito F1", sans-serif !important; box-shadow: 0 4px 0 #073014, 0 6px 12px rgba(0,0,0,.2); }
 html.paper body.f1p .gn-row { display: flex; align-items: center; gap: 12px; min-height: 66px; padding: 4px 12px 4px 14px; }
-html.paper body.f1p .gn-row > b:not(#f1) { flex: none; width: 34px; padding-right: 10px; border-right: 2.5px solid #12301a; font: 800 50px/1 "GPT Cond", sans-serif !important; color: #0e2f12 !important; text-align: center; }
-html.paper body.f1p .gn-row > span:not(#f1) { flex: 1; font: 800 25px/1.05 "GPT Cond", sans-serif !important; color: #0e2f12 !important; }
+html.paper body.f1p .gn-row > b:not(#f1) { flex: none; width: 34px; padding-right: 10px; border-right: 2.5px solid #103819; font: 800 50px/1 "GPT Cond", sans-serif !important; color: #103819 !important; text-align: center; }
+html.paper body.f1p .gn-row > span:not(#f1) { flex: 1; font: 800 25px/1.05 "GPT Cond", sans-serif !important; color: #103819 !important; }
 html.paper body.f1p .gn-row > img { flex: none; height: 62px; width: auto; }
-html.paper body.f1p .gn-row.bat > img { height: 40px; padding-right: 12px; border-right: 2.5px solid #12301a; }
-html.paper body.f1p .gn-row.bat small:not(#f1) { display: block; font: 700 17px/1.1 "GPT Cond", sans-serif !important; color: #12301a !important; }
+html.paper body.f1p .gn-row.bat > img { height: 40px; padding-right: 12px; border-right: 2.5px solid #103819; }
+html.paper body.f1p .gn-row.bat small:not(#f1) { display: block; font: 700 17px/1.1 "GPT Cond", sans-serif !important; color: #103819 !important; }
 /* Guides (Navigate, Ride together): GPT's simple page first; all the old cards fold under a small Details button
    (Chu 16 Dec: "collapse everything into a detail button, very small"); no photo at the top. */
 html.paper body.f1p.guide:has(.gnav) .hero { display: none !important; }
@@ -334,7 +336,7 @@ html.paper body.f1p .gn-more::after { content: " ▾"; }
 html.paper body.f1p.gn-open .gn-more::after { content: " ▴"; }
 html.paper body.f1p .c-old { display: none; } html.paper body.f1p .c-f1 { display: inline; }
 html.paper body.f1p .gnav.ride .gn-hero { padding: 8px; }
-html.paper body.f1p .gnav.ride .gn-row > b:not(#f1) { color: #7a3fd6 !important; border-right-color: #12301a; }
+html.paper body.f1p .gnav.ride .gn-row > b:not(#f1) { color: #7a3fd6 !important; border-right-color: #103819; }
 html.paper body.f1p.guide h1 { font-size: 32px !important; white-space: nowrap; }
 
 /* Sharing GPX as gpt_F1_share (Chu 16 Dec "exactly same"): title "Share the easy stuff", the QR tag card, "Keep the rest
@@ -342,8 +344,8 @@ html.paper body.f1p.guide h1 { font-size: 32px !important; white-space: nowrap; 
 html.paper body.f1p:has(#sumGrid) :is(.lead, .topbar, .hero) { display: none !important; }
 html.paper body.f1p:has(#sumGrid) .sh-h0 { display: none; }
 html.paper body.f1p:has(#sumGrid) .sh-h1 { display: inline; }
-html.paper body.f1p:has(#sumGrid) h1:not(#f1) { font: 800 40px/1 "GPT Cond", sans-serif !important; color: #0e2f12 !important; }
-html.paper body.f1p .sh-keep:not(#f1) { display: block; margin: 14px 0 8px; text-align: center; font: 800 31px/1.05 "GPT Cond", sans-serif !important; color: #0e2f12 !important; }
+html.paper body.f1p:has(#sumGrid) h1:not(#f1) { font: 800 40px/1 "GPT Cond", sans-serif !important; color: #103819 !important; }
+html.paper body.f1p .sh-keep:not(#f1) { display: block; margin: 14px 0 8px; text-align: center; font: 800 31px/1.05 "GPT Cond", sans-serif !important; color: #103819 !important; }
 html.paper body.f1p #sumGrid { display: grid !important; gap: 9px !important; }
 html.paper body.f1p #sumGrid .rule { display: grid !important; grid-template-columns: 150px 1fr; align-items: center; gap: 12px; padding: 6px 12px 6px 6px !important; min-height: 92px;
   border-radius: 18px !important; background: linear-gradient(#fdf6e1, #f6eac6) !important; box-shadow: 0 3px 0 #d8c690, 0 5px 10px rgba(19,61,36,.12) !important; }
@@ -352,19 +354,19 @@ html.paper body.f1p #sumGrid .rule:nth-child(1) .rn { background-image: url("img
 html.paper body.f1p #sumGrid .rule:nth-child(2) .rn { background-image: url("img/f1/share/r2.webp"); }
 html.paper body.f1p #sumGrid .rule:nth-child(3) .rn { background-image: url("img/f1/share/r3.webp"); }
 html.paper body.f1p #sumGrid .rule:nth-child(4) .rn { background-image: url("img/f1/share/r4.webp"); }
-html.paper body.f1p #sumGrid .rule .rl:not(#f1) { display: block; font: 800 24px/1 "GPT Cond", sans-serif !important; color: #0e2f12 !important; margin: 0 0 3px; }
-html.paper body.f1p #sumGrid .rule span:not(#f1) { font: 700 16px/1.1 "GPT Cond", sans-serif !important; color: #12301a !important; }
+html.paper body.f1p #sumGrid .rule .rl:not(#f1) { display: block; font: 800 24px/1 "GPT Cond", sans-serif !important; color: #103819 !important; margin: 0 0 3px; }
+html.paper body.f1p #sumGrid .rule span:not(#f1) { font: 700 16px/1.1 "GPT Cond", sans-serif !important; color: #103819 !important; }
 html.paper body.f1p #sumGrid .rule .more { display: none; }
 html.paper body.f1p .sh-read:not(#f1) { display: block; width: 100%; margin: 10px 0 14px; height: 58px; border: 0; border-radius: 18px; cursor: pointer;
-  background: linear-gradient(#fdf6e1, #f6eac6); box-shadow: 0 3px 0 #d8c690, 0 5px 10px rgba(19,61,36,.12); font: 800 30px/1 "GPT Cond", sans-serif !important; color: #0e2f12 !important; }
+  background: linear-gradient(#fdf6e1, #f6eac6); box-shadow: 0 3px 0 #d8c690, 0 5px 10px rgba(19,61,36,.12); font: 800 30px/1 "GPT Cond", sans-serif !important; color: #103819 !important; }
 html.paper body.f1p:not(.sh-open) .sh-post { display: none !important; }
 html.paper body.f1p #sumGrid .rule .rn:not(#f1) { font-size: 0 !important; color: transparent !important; background-color: #8cc152 !important; background-size: cover !important; background-position: center !important; padding: 0 !important; }
 html.paper body.f1p #sumGrid .rule:nth-child(1) .rn:not(#f1) { background-image: url("img/f1/share/r1.webp") !important; }
 html.paper body.f1p #sumGrid .rule:nth-child(2) .rn:not(#f1) { background-image: url("img/f1/share/r2.webp") !important; }
 html.paper body.f1p #sumGrid .rule:nth-child(3) .rn:not(#f1) { background-image: url("img/f1/share/r3.webp") !important; }
 html.paper body.f1p #sumGrid .rule:nth-child(4) .rn:not(#f1) { background-image: url("img/f1/share/r4.webp") !important; }
-html.paper body.f1p:has(#sumGrid) h1 .sh-h1:not(#f1) { font: 800 40px/1 "GPT Cond", sans-serif !important; color: #0e2f12 !important; white-space: nowrap; }
-html.paper body.f1p .sitecard .sc-r b:not(#f1) { font: 800 25px/1.1 "GPT Cond", sans-serif !important; white-space: nowrap; color: #0e2f12 !important; }
+html.paper body.f1p:has(#sumGrid) h1 .sh-h1:not(#f1) { font: 800 40px/1 "GPT Cond", sans-serif !important; color: #103819 !important; white-space: nowrap; }
+html.paper body.f1p .sitecard .sc-r b:not(#f1) { font: 800 25px/1.1 "GPT Cond", sans-serif !important; white-space: nowrap; color: #103819 !important; }
 html.paper body.f1p .sitecard #siteCopy:not(#f1) { font: 800 26px/1 "GPT Cond", sans-serif !important; height: 52px; padding: 0 22px; }
 
 /* Privacy as gpt_F1_privacy (Chu 16 Dec): big centred "Privacy", three big cards (picture + title only); tap a card to read it */
@@ -386,7 +388,7 @@ body.f1p.privacy section.pv::before { width: 120px !important; height: 120px !im
 html body.f1p:not(#f1) { background-color: #fcedc0 !important; }
 html body.f1p.deckpage .topbar:not(#f1) { background-color: #fcedc0 !important; }
 /* Riders "Before you ride" as gpt_F1_grouprules: big picture, one big line */
-body.f1p .f1rules .rc p b:not(#f1) { font: 800 29px/1.05 "GPT Cond", sans-serif !important; color: #0e2f12 !important; }
+body.f1p .f1rules .rc p b:not(#f1) { font: 800 29px/1.05 "GPT Cond", sans-serif !important; color: #103819 !important; }
 body.f1p .f1rules h1:not(#f1) { font-size: 46px !important; }
 body.f1p .f1rules .rc img { width: 140px !important; height: auto !important; }
 body.f1p .f1rules .rc:not(.open) p span { display: none !important; }
@@ -399,9 +401,80 @@ body.f1p .f1rules .rc p b:not(#f1) { font: 900 26px/1.05 "Nunito F1", sans-serif
 /* the rules tab row as GPT: one cream bar, plain names, the page you're on a dark-green pill */
 body.f1p .topnav:not(#f1) { flex-wrap: nowrap !important; justify-content: space-between; gap: 0 !important; padding: 5px !important; border-radius: 999px; background: linear-gradient(#fdf6e1, #f6eac6); box-shadow: 0 3px 0 #d8c690, 0 5px 10px rgba(19,61,36,.12); }
 body.f1p .topnav .card:not(#f1) { background: transparent !important; box-shadow: none !important; min-height: 38px; padding: 6px 9px !important; display: grid; place-items: center; }
-body.f1p .topnav .card b:not(#f1) { font: 800 16.5px/1 "GPT Cond", sans-serif !important; color: #0e2f12 !important; white-space: nowrap; }
+body.f1p .topnav .card b:not(#f1) { font: 800 16.5px/1 "GPT Cond", sans-serif !important; color: #103819 !important; white-space: nowrap; }
 body.f1p .topnav .card.on:not(#f1) { background: linear-gradient(#17642a, #0d4a1b) !important; box-shadow: 0 2px 0 #073014 !important; }
 body.f1p .topnav .card.on b:not(#f1) { color: #fdf6dc !important; }
 body.f1p .f1rules .rc.wet:not(#f1) { min-height: 66px; padding: 4px 16px 4px 10px !important; border-radius: 999px !important; }
 body.f1p .f1rules .rc.wet img:not(#f1) { width: 64px !important; height: 58px !important; }
 body.f1p .f1rules .rc.wet p b:not(#f1) { white-space: nowrap; font-size: 27px !important; }
+
+/* ===== GPT font table (the ChatGPT chat that drew the pictures, 16 Dec): titles Nunito 1000 -0.045em, card text
+   Nunito 900 -0.025em, buttons Nunito 900 -0.03em, narrow labels Asap Condensed 700 +0.015em, tabs Asap Condensed
+   700 -0.015em, lettering #103819 on cream ===== */
+html body.f1p :is(b, strong, p, li, span, div, dt, dd, small, label, summary, td, th, i, a, .zz):not(#f1) { letter-spacing: -0.025em !important; }
+html body.f1p :is(button, .btn, .gn-more, [role="button"]):not(#f1), html body.f1p :is(button, .btn) :is(b, span, i, .zz):not(#f1) { letter-spacing: -0.03em !important; }
+html body.f1p :is(h1, h2, h3, .zz):not(#f1) { font-family: "Barlow Cond F1", "Nunito F1", sans-serif !important; font-weight: 1000 !important; letter-spacing: -0.045em !important; }
+html body.f1p .topnav .card b:not(#f1) { font-family: "GPT Cond", "Arial Narrow", sans-serif !important; font-weight: 700 !important; letter-spacing: -0.015em !important; }
+html.paper body.f1p .rtile :is(.rl, .gl, .rn):not(#f1), html.paper body.f1p:not(.guide) .hero .q p:not(#f1) { letter-spacing: .015em !important; }
+
+/* ===== Join page as gpt_F1_joingroup (Chu 16 Dec): hills picture, tab bar with dividers, big title, three GPT tick cards
+   (+ our 4th), dark-green "Let's ride" button, cream "Brap brap" card; the rest folds under Details ===== */
+html.paper body.f1p.gj main:not(#f1) { padding-top: 0 !important; }
+body.f1p.gj .jhead { position: relative; height: 128px; margin: 0 -12px; background: url("img/f1/join-hills.webp") center top / 100% 100% no-repeat; }
+body.f1p.gj .jhead .back { position: absolute; top: 10px; left: 12px; font-size: 14px; padding: 4px 12px; }
+body.f1p.gj .jtabs:not(#f1) { position: relative; margin: -13px 0 0 !important; height: 52px; padding: 0 4px !important; border-radius: 16px; justify-content: space-evenly;
+  background: linear-gradient(#fdf4d6, #f7e8bc); box-shadow: 0 3px 0 #ddc993, 0 6px 12px rgba(16,56,25,.14); }
+body.f1p.gj .jtabs .card:not(#f1) { flex: 1 1 auto; min-height: 0; padding: 0 2px !important; border-radius: 0; }
+body.f1p.gj .jtabs .card + .card:not(#f1) { border-left: 2.5px solid #d4c38f !important; }
+body.f1p.gj .jtabs .card b:not(#f1) { font-size: 17.5px !important; }
+body.f1p.gj h1:not(#f1) { margin: 36px 0 30px 8px !important; font-size: 46px !important; line-height: 1 !important; color: #103819 !important; white-space: nowrap; }
+body.f1p.gj .steps:not(#f1) { gap: 13px; margin: 0 7px 14px; }
+body.f1p.gj .tick:not(#f1) { grid-template-columns: 45px 1fr; gap: 20px; min-height: 75px; padding: 10px 14px 10px 16px !important; border-radius: 17px !important;
+  background: linear-gradient(#fdf5da, #f8eac3) !important; box-shadow: inset 0 0 0 1.5px #fbf3dc, 0 3px 0 #ddc993, 0 6px 12px rgba(16,56,25,.12) !important; }
+body.f1p.gj .tick .ico, body.f1p.gj .tick .sub { display: none; }
+body.f1p.gj.gn-open .tick .sub { display: block; grid-column: 2; margin-top: 3px; font-size: 14px !important; color: #3d5a43 !important; }
+body.f1p.gj .tick > span:not(.ico) { grid-column: 2; grid-row: 1; }
+body.f1p.gj .tick input:not(#f1) { grid-column: 1; grid-row: 1; width: 45px; height: 45px; border: 3px solid #17612a !important; border-radius: 11px; background: #fffaea !important; box-shadow: 0 2px 0 rgba(16,56,25,.25); }
+body.f1p.gj .tick input:checked:not(#f1) { background: linear-gradient(#1c6d2f, #10511f) !important; border-color: #10511f !important; }
+body.f1p.gj .tick input:checked::after { content: ""; width: 20px; height: 11px; border: solid #fdf6dc; border-width: 0 0 5px 5px; border-radius: 2px; transform: translateY(-3px) rotate(-45deg); }
+body.f1p.gj .tick b:not(#f1) { font: 900 23.5px/1.12 "Nunito F1", sans-serif !important; color: #103819 !important; }
+body.f1p.gj .tick a:not(#f1) { color: inherit !important; text-decoration: underline 2px rgba(16,56,25,.25); text-underline-offset: 3px; }
+body.f1p.gj .tick:has(input:checked):not(#f1) { box-shadow: inset 0 0 0 1.5px #fbf3dc, 0 3px 0 #ddc993, 0 6px 12px rgba(16,56,25,.12) !important; }
+body.f1p.gj label.name:not(#f1) { margin: 4px 9px 6px; font-size: 16px; color: #103819; }
+body.f1p.gj input[type=text]:not(#f1) { width: calc(100% - 14px); margin: 0 7px; height: 56px; border: 0 !important; border-radius: 17px; background: #fffaea !important;
+  box-shadow: inset 0 2px 4px rgba(16,56,25,.12), 0 0 0 2px #e6d6a4; font: 800 19px "Nunito F1", sans-serif; color: #103819; }
+body.f1p.gj button.go:not(#f1) { height: 73px; margin: 32px 0 8px; padding: 0 12px; border-radius: 30px !important; background: linear-gradient(#1d7232, #0f4f1e) !important;
+  color: #fdf6dc !important; font: 1000 31px/1 "Nunito F1", sans-serif !important; letter-spacing: -0.03em !important; box-shadow: 0 4px 0 #093614, 0 8px 16px rgba(16,56,25,.25) !important; }
+body.f1p.gj button.go:disabled:not(#f1) { background: linear-gradient(#1d7232, #0f4f1e) !important; color: #fdf6dc !important; opacity: .55; }
+body.f1p.gj .left:not(#f1) { font-size: 14px; color: #3d5a43 !important; }
+body.f1p.gj .jdet { display: none; }
+body.f1p.gj.gn-open .jdet { display: block; }
+body.f1p.gj .gn-more:not(#f1) { margin-top: 6px; }
+body.f1p.gj .done:not(#f1) { margin: 24px 16px 0; padding: 8px 16px 16px; border-radius: 26px !important; background: linear-gradient(#fdf5da, #f8eac3) !important;
+  box-shadow: 0 3px 0 #ddc993, 0 6px 12px rgba(16,56,25,.14) !important; }
+body.f1p.gj .done h2:not(#f1) { margin: 6px 0 4px !important; font: 1000 26px/1.1 "Nunito F1", sans-serif !important; color: #103819 !important; }
+body.f1p.gj .done #heroWrap { margin: 0 -8px; }
+/* Join: sizes measured against the picture (text widths) */
+body.f1p.gj h1:not(#f1) { font-size: 41.5px !important; margin: 38px 0 32px 4px !important; }
+body.f1p.gj .tick:not(#f1) { gap: 16px; padding: 10px 8px 10px 16px !important; }
+body.f1p.gj .tick b:not(#f1) { font-size: 22.5px !important; }
+body.f1p.gj button.go:not(#f1) { font-size: 30px !important; }
+body.f1p.gj .jtabs .card b:not(#f1) { font-size: 16.5px !important; }
+body.f1p.gj h1 .jbike { width: 107px; height: auto; margin-left: 2px; vertical-align: -6px; }
+body.f1p.gj h1:not(#f1) { font-size: 44.5px !important; margin-left: 8px !important; }
+body.f1p.gj h1 .jbike { width: 104px; mix-blend-mode: multiply; }
+body.f1p.gj .tick:not(#f1) { min-height: 75px; padding: 13px 8px 13px 16px !important; }
+body.f1p.gj .tick b:not(#f1) { font-size: 23.5px !important; line-height: 1.13 !important; }
+body.f1p.gj button.go:not(#f1) { font-size: 32.5px !important; }
+body.f1p.gj .jtabs .card b:not(#f1) { font-size: 20px !important; -webkit-text-stroke: .35px currentColor; }
+body.f1p.gj h1 .jbike { mix-blend-mode: normal; }
+/* "you're in" as GPT's cream pill; the thanks line under it; the old bike picture is not part of the GPT page */
+body.f1p.gj .done:not(#f1) { margin: 0; padding: 0; background: none !important; box-shadow: none !important; }
+body.f1p.gj .done #heroWrap { display: none; }
+body.f1p.gj .done h2:not(#f1) { display: grid; place-items: center; height: 60px; margin: 8px 16px 14px !important; border-radius: 26px; background: linear-gradient(#fdf5da, #f8eac3);
+  box-shadow: inset 0 0 0 1.5px #fbf3dc, 0 3px 0 #ddc993, 0 6px 12px rgba(16,56,25,.14); font-size: 25px !important; }
+body.f1p.gj .done p { font-size: 17px; color: #103819; }
+/* Riders: the Wet pill on one line inside the pill (GPT: rain cloud, 26px text) */
+body.f1p .f1rules .rc.wet:not(#f1) { gap: 8px; padding: 4px 12px 4px 8px !important; }
+body.f1p .f1rules .rc.wet img:not(#f1) { width: 56px !important; height: 52px !important; }
+body.f1p .f1rules .rc.wet p b:not(#f1) { font-size: 25px !important; }

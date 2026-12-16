@@ -5,7 +5,7 @@
    LOCK and WALK stay on the left, ☰ stays top right (features the mockup doesn't show). ===== */
 .nm-cells, .navclock { display: none; }
 html.f1lay body.navmode {
-  --nv-cream: #f6ecc8; --nv-ink: #133d24; --nv-green: #1f6f35; --nv-shadow: 0 3px 0 rgba(19,61,36,.28), 0 4px 12px rgba(0,0,0,.18);
+  --nv-cream: #f6ecc8; --nv-ink: #103819; --nv-green: #1f6f35; --nv-shadow: 0 3px 0 rgba(19,61,36,.28), 0 4px 12px rgba(0,0,0,.18);
 }
 
 /* --- top card: turn ahead, and riding to the track (same card) --- */
