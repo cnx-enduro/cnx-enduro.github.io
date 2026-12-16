@@ -1404,6 +1404,7 @@ function addWalk(map) {
     }
     status.hidden = false; find.hidden = false; if (btn) { btn.classList.add("on"); btn.title = "Walk on. Tap twice to end"; }
     draw(); paintStatus(); map.fire("walkchange", { on: true });
+    if (document.documentElement.classList.contains("f1lay")) setTimeout(() => map.invalidateSize(), 60);  // F2 #17: Walk fills the screen
   };
   const start = () => {
     if (map.cnxUnlockSound) map.cnxUnlockSound();
@@ -1423,6 +1424,7 @@ function addWalk(map) {
     status.hidden = true; find.hidden = true; warn.hidden = true;
     if (btn) { btn.classList.remove("on"); btn.title = "Walk: exploring on foot. Pins your bike"; }
     map.fire("walkchange", { on: false });
+    if (document.documentElement.classList.contains("f1lay")) setTimeout(() => map.invalidateSize(), 60);
     if (walkZoom0 != null && map.getZoom() === 18) map.setZoom(walkZoom0);
     walkZoom0 = null;
   }

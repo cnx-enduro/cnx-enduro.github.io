@@ -1104,3 +1104,34 @@ html.f1lay:root.paper:not(.night) .locate .locsign { display: none !important; }
 /* F2 #6 (Chu): track number one solid GPT green (#5d9006, sampled), no gradient, digits closer */
 html:root.paper:not(.night) #list .card .num { background: none !important; -webkit-background-clip: border-box !important; background-clip: border-box !important;
   color: #5d9006 !important; -webkit-text-fill-color: #5d9006 !important; filter: none !important; letter-spacing: -.07em !important; }
+/* F2 #17 Walk (Chu: Walk is part of navigation; gpt_F1_walk): the map fills the screen, no page around it.
+   Top card "Walk: exploring on foot. Pins your bike"; bottom left the glowing walker with "Walk on. Tap twice to end";
+   bottom card: Find my bike and "N m to your bike". Lock, layers, offline, compass and locate are not in the picture. */
+html.f1lay:root.paper:not(.night) body.walking:not(.walkguide):not(.navmode) :is(header.top, .top, aside.panel) { display: none !important; }
+html.f1lay:root.paper:not(.night) body.walking:not(.walkguide):not(.navmode) .mapwrap { position: fixed !important; inset: 0 !important; height: auto !important; z-index: 50 !important; margin: 0 !important; border-radius: 0 !important; }
+html.f1lay:root.paper:not(.night) body.walking:not(.walkguide):not(.navmode) #map { position: absolute !important; inset: 0 !important; height: 100% !important; border-radius: 0 !important; }
+html.f1lay:root.paper:not(.night) body.walking:not(.walkguide):not(.navmode) #profile { display: none !important; }
+html.f1lay:root.paper:not(.night) body.walking:not(.walkguide):not(.navmode) :is(.leaflet-bar.rainlock, .leaflet-bar.offsave, .leaflet-bar.recbtn, .leaflet-control-layers, .leaflet-bar.locate, .leaflet-bar.compass, .leaflet-control-attribution, .leaflet-control-scale, .leaflet-control-zoom) { display: none !important; }
+html.f1lay:root.paper:not(.night) body.walking:not(.walkguide):not(.navmode) .mapwrap::before { content: "Walk: exploring on foot.\A Pins your bike"; white-space: pre; position: absolute; z-index: 1001; left: 14px; right: 14px; top: 14px;
+  padding: 12px 14px 12px 78px; min-height: 64px; display: flex; align-items: center; border-radius: 22px; box-shadow: 0 3px 0 rgba(19,61,36,.22), 0 6px 14px rgba(0,0,0,.15);
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='13.6' cy='3.9' r='2.3' fill='%23103819'/%3E%3Cpath d='M12.6 7.6 10.2 13.2l3 3.1V21.5M10.2 13.2 7.8 20.6M12.6 7.6l3.3 3.1 3 .9M12.2 8.4 8.6 10.4 7.2 13.4' fill='none' stroke='%23103819' stroke-width='2.3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") 14px center / 54px 54px no-repeat, var(--f1-grain), #fbf3d6;
+  font: 900 27px/1.12 "Nunito F1", sans-serif; letter-spacing: -0.035em; color: #103819; }
+/* bottom card = the status line ("5 m to your bike"), with Find my bike on top of it */
+html.f1lay:root.paper:not(.night) body.walking:not(.walkguide):not(.navmode) .walkst { position: absolute !important; left: 14px !important; right: 14px !important; bottom: 14px !important; top: auto !important; width: auto !important; max-width: none !important;
+  height: 150px; box-sizing: border-box; padding: 0 0 18px !important; display: flex !important; align-items: flex-end !important; justify-content: center !important; border-radius: 24px !important;
+  background: var(--f1-grain), #fbf3d6 !important; box-shadow: 0 3px 0 rgba(19,61,36,.22), 0 6px 14px rgba(0,0,0,.15) !important; z-index: 1000 !important; }
+html.f1lay:root.paper:not(.night) body.walking:not(.walkguide):not(.navmode) .walkst > svg, html.f1lay:root.paper:not(.night) body.walking:not(.walkguide):not(.navmode) .walkst .bikeic { display: none !important; }
+html.f1lay:root.paper:not(.night) body.walking:not(.walkguide):not(.navmode) .walkst span { display: flex !important; flex-direction: row !important; align-items: baseline; gap: 8px; }
+html.f1lay:root.paper:not(.night) body.walking:not(.walkguide):not(.navmode) .walkst :is(b, small) { font: 900 31px/1 "Nunito F1", sans-serif !important; letter-spacing: -0.035em !important; color: #103819 !important; }
+html.f1lay:root.paper:not(.night) body.walking:not(.walkguide):not(.navmode) .findbike:not(.on) { position: absolute !important; left: 30px !important; right: 30px !important; bottom: 80px !important; top: auto !important; width: auto !important; max-width: none !important;
+  height: 64px !important; z-index: 1002 !important; border-radius: 22px !important; justify-content: center !important; gap: 14px !important; font: 900 32px/1 "Nunito F1", sans-serif !important; letter-spacing: -0.035em; }
+html.f1lay:root.paper:not(.night) body.walking:not(.walkguide):not(.navmode) .findbike:not(.on) svg { width: 70px !important; height: 44px !important; }
+/* the walker button, glowing, with its pill */
+html.f1lay:root.paper:not(.night) body.walking:not(.walkguide):not(.navmode) .leaflet-bar.walkbtn { position: fixed !important; left: 18px !important; bottom: 182px !important; top: auto !important; margin: 0 !important; z-index: 1003; overflow: visible !important; }
+html.f1lay:root.paper:not(.night) body.walking:not(.walkguide):not(.navmode) .leaflet-bar.walkbtn a { width: 70px !important; height: 70px !important; box-shadow: 0 0 0 4px #fbf3d6, 0 0 0 9px #7ad84a, 0 0 22px 10px rgba(122,216,74,.6) !important; font-size: 0 !important; }
+html.f1lay:root.paper:not(.night) body.walking:not(.walkguide):not(.navmode) .leaflet-bar.walkbtn a::before { display: none !important; }
+html.f1lay:root.paper:not(.night) body.walking:not(.walkguide):not(.navmode) .leaflet-bar.walkbtn::after { content: "Walk on. Tap twice to end"; position: absolute; left: 62px; top: 50%; transform: translateY(-50%); z-index: -1; white-space: nowrap;
+  padding: 9px 16px 9px 22px; border-radius: 0 999px 999px 0; background: var(--f1-grain), #fbf3d6; box-shadow: 0 2px 0 rgba(19,61,36,.2);
+  font: 900 21px/1 "Nunito F1", sans-serif; letter-spacing: -0.035em; color: #103819; }
+html.f1lay:root.paper:not(.night) body.walking:not(.walkguide):not(.navmode) .mapwrap:not(#_):not(#__) { height: 100dvh !important; inset: 0 !important; }
+html.f1lay:root.paper:not(.night) body.walking:not(.walkguide):not(.navmode) .leaflet-bar.walkbtn .wink { width: 40px !important; height: 40px !important; }
