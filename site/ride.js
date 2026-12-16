@@ -64,7 +64,7 @@ function setupRide(h) {  // h: { map, current(), startNav(), navOn(), count(trac
   document.body.appendChild(sheet);
   const box = sheet.querySelector(".rs-box");
   sheet.querySelector(".rs-dim").onclick = () => close();
-  const open = html => { sheet.classList.remove("rs-page"); box.innerHTML = `<button class="rs-x" type="button" aria-label="Close">✕</button>` + html; sheet.hidden = false;
+  const open = html => { sheet.classList.remove("rs-page"); box.classList.remove("rs-tell"); box.innerHTML = `<button class="rs-x" type="button" aria-label="Close">✕</button>` + html; sheet.hidden = false;
     box.querySelector(".rs-x").onclick = close; };
   const close = () => { sheet.hidden = true; sheet.classList.remove("rs-page"); box.innerHTML = ""; };
   const nameField = () => `<label class="rs-l">Your name on the map</label>
@@ -270,7 +270,7 @@ function setupRide(h) {  // h: { map, current(), startNav(), navOn(), count(trac
     const mineR = riders[me] || {};
     const ic = e => `<b data-ic="${f1Key(e)}">${e}</b>`;  // emoji; F1 draws its own icon over it (f1.css)
     const listHtml = `<div class="rs-list">${meRow}${rows.map(row).join("")}</div>`;
-    const sosBtn = `<button type="button" class="rs-b r sm rs-sos" data-go="sos" data-words="${sosMine ? "✓ I'm OK now" : "Hold 2 s for help"}">${sosMine ? "✓ I'm OK now" : "🆘 Hold 2 s for help"}</button>`;
+    const sosBtn = `<button type="button" class="rs-b r sm rs-sos" data-go="sos" data-words="${sosMine ? "✓ I'm OK now" : "Hold 2 s for help"}">${sosMine ? "✓ I'm OK now" : "🆘 Hold 2 s for help"}${!sosMine && lead && document.documentElement.classList.contains("paper") && !document.documentElement.classList.contains("night") ? `<span class="rs-sosw"><b>Emergency. A rider needs help.</b><i>Hold 2 seconds</i></span>` : ""}</button>`;
     const waitBtn = `<button type="button" class="rs-b w sm" data-go="wait">${waitMine ? "✓ Found you" : `${ic("😕")} I lost you guys`}</button>`;
     const f1 = document.documentElement.classList.contains("paper") && !document.documentElement.classList.contains("night");
     open(`<h2><span data-ic="group">👥</span> Ride ${g.code} · ${rows.length + 1} rider${rows.length ? "s" : ""}</h2>${f1 ? "" : listHtml}
@@ -284,6 +284,13 @@ function setupRide(h) {  // h: { map, current(), startNav(), navOn(), count(trac
       <p class="rs-msg"></p>
       <button type="button" class="rs-b d" data-go="leave">${lead ? "End ride for everyone" : "Leave ride"}</button>
       <p class="rs-small">Code ${g.code} · <a href="#" data-go="code">show code / QR</a></p>${f1 ? listHtml : ""}`);
+    if (f1 && lead) {  // F2 (gpt_F1_ridestatus): only the title and the four tiles; everything else behind More
+      const more = document.createElement("button"); more.type = "button"; more.className = "rs-more";
+      const paintMore = () => { more.textContent = box.classList.contains("rs-all") ? "Less" : "More"; };
+      more.onclick = () => { box.classList.toggle("rs-all"); paintMore(); }; paintMore();
+      box.querySelector(".rs-seg.stat").after(more);
+    }
+    box.classList.toggle("rs-tell", f1 && lead);
     box.querySelectorAll(".rs-row").forEach(b => b.onclick = () => {
       const r = riders[b.dataset.id]; if (r && r.lat) { close(); h.map.panTo([r.lat, r.lng]); }
     });
