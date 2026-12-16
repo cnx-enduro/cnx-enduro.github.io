@@ -64,9 +64,9 @@ function setupRide(h) {  // h: { map, current(), startNav(), navOn(), count(trac
   document.body.appendChild(sheet);
   const box = sheet.querySelector(".rs-box");
   sheet.querySelector(".rs-dim").onclick = () => close();
-  const open = html => { box.innerHTML = `<button class="rs-x" type="button" aria-label="Close">✕</button>` + html; sheet.hidden = false;
+  const open = html => { sheet.classList.remove("rs-page"); box.innerHTML = `<button class="rs-x" type="button" aria-label="Close">✕</button>` + html; sheet.hidden = false;
     box.querySelector(".rs-x").onclick = close; };
-  const close = () => { sheet.hidden = true; box.innerHTML = ""; };
+  const close = () => { sheet.hidden = true; sheet.classList.remove("rs-page"); box.innerHTML = ""; };
   const nameField = () => `<label class="rs-l">Your name on the map</label>
     <input class="rs-name" maxlength="16" autocomplete="nickname" placeholder="e.g. Ben" value="${esc(myName.get())}">`;
   const tip = `<p class="rs-tip">No phone mount? 👥 → 👖 Pocket screen, phone in pocket. Bring a power bank: the screen stays on.</p>`;
@@ -90,14 +90,38 @@ function setupRide(h) {  // h: { map, current(), startNav(), navOn(), count(trac
     box.querySelector("[data-go=join]").onclick = () => { const n = readName(); if (n) openJoin(n); };
   }
 
+  // Join a ride (gpt_F1_join, Chu 16 Dec "copy GPT in everything"): one page. The code tiles and your name in one card,
+  // purple Join ride, a map card that names the ride once the 4 numbers are in, "Start a new ride instead";
+  // the pocket-screen tip under Details.
   function openJoin(name, code = "") {
-    open(`<h2>🔢 Join a ride</h2>
+    const t = h.current();
+    open(`<div class="rs-jhead"><button class="rs-jback" type="button">← Track page</button><h2>Join a ride</h2></div>
+      <div class="rs-jcard"><p class="rs-jl">Enter the 4-digit code</p>
       <span class="rs-codewrap"><span class="rs-tiles" aria-hidden="true"><i></i><i></i><i></i><i></i></span><input class="rs-code" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="····" value="${esc(code)}" aria-label="Ride code"></span>
-      <button class="rs-b p" data-go="join" type="button">Join ride</button><p class="rs-msg"></p>${tip}`);
-    const inp = box.querySelector(".rs-code");
-    inp.oninput = () => { inp.value = inp.value.replace(/\D/g, "").slice(0, 4); };
-    box.querySelector("[data-go=join]").onclick = () => join(inp.value, name);
-    if (!code) setTimeout(() => inp.focus(), 50);
+      <label class="rs-l">Your name</label><input class="rs-name" maxlength="16" autocomplete="nickname" placeholder="e.g. Ben" value="${esc(name || myName.get())}">
+      <button class="rs-b p" data-go="join" type="button">Join ride</button><p class="rs-msg"></p></div>
+      <div class="rs-jmap"><i class="rs-jpic"></i><p class="rs-jcap">${t ? esc(t.name || "") : ""}</p></div>
+      <button class="rs-b s rs-jnew" data-go="start" type="button">Start a new ride instead</button>
+      <details class="rs-jmore"><summary>Details</summary>${tip}</details>`);
+    sheet.classList.add("rs-page");
+    const inp = box.querySelector(".rs-code"), cap = box.querySelector(".rs-jcap");
+    let asked = "";
+    const peek = async () => {  // 4 numbers in: say how many riders are on that ride (real data; nothing if it can't be read)
+      const c = inp.value; if (c.length !== 4 || c === asked) return; asked = c;
+      try {
+        await connect();
+        const m = (await fb.D.get(fb.r(`groups/${c}/meta`))).val();
+        if (!m || m.ends < Date.now() || inp.value !== c) return;
+        const n = Object.keys((await fb.D.get(fb.r(`groups/${c}/riders`))).val() || {}).length;
+        const on = t && t.id === m.track ? ` on ${t.name}` : "";
+        if (inp.value === c) cap.textContent = `${n} rider${n === 1 ? "" : "s"}${on}`;
+      } catch (e) {}
+    };
+    inp.oninput = () => { inp.value = inp.value.replace(/\D/g, "").slice(0, 4); peek(); };
+    box.querySelector(".rs-jback").onclick = close;
+    box.querySelector("[data-go=join]").onclick = () => { const n = readName(); if (n) join(inp.value, n); };
+    box.querySelector("[data-go=start]").onclick = () => { const n = readName(); if (n) start(n); };
+    if (code) peek(); else setTimeout(() => inp.focus(), 50);
   }
 
   // Opened from the leader's link (…?ride=4827#04): one box, name + Join.

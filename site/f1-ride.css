@@ -68,3 +68,45 @@ html.f1lay:root.paper:not(.night) .ridesheet .rs-seg.stat > button [data-ic="wai
 html.f1lay:root.paper:not(.night) .ridesheet .rs-seg.stat > button [data-ic="leaf"] { background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%239be15a'/%3E%3Cstop offset='1' stop-color='%235fae2c'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M12 58C22 46 33 31 50 9' fill='none' stroke='%23fbf3d6' stroke-width='3.5' stroke-linecap='round'/%3E%3Cpath d='M0 0C5-7 15-8 22-3C17 4 7 6 0 0Z' transform='translate%2827 38%29 rotate%28-95%29 scale%281.05%29' fill='url%28%23g%29'/%3E%3Cpath d='M0 0C5-7 15-8 22-3C17 4 7 6 0 0Z' transform='translate%2831 31%29 rotate%28-15%29 scale%281.0%29' fill='url%28%23g%29'/%3E%3Cpath d='M0 0C5-7 15-8 22-3C17 4 7 6 0 0Z' transform='translate%2837 24%29 rotate%28-100%29 scale%281.0%29' fill='url%28%23g%29'/%3E%3Cpath d='M0 0C5-7 15-8 22-3C17 4 7 6 0 0Z' transform='translate%2841 19%29 rotate%28-20%29 scale%280.95%29' fill='url%28%23g%29'/%3E%3Cpath d='M0 0C5-7 15-8 22-3C17 4 7 6 0 0Z' transform='translate%2845 13%29 rotate%28-75%29 scale%280.9%29' fill='url%28%23g%29'/%3E%3Cpath d='M0 0C5-7 15-8 22-3C17 4 7 6 0 0Z' transform='translate%2822 44%29 rotate%28-5%29 scale%281.0%29' fill='url%28%23g%29'/%3E%3C/svg%3E") center / contain no-repeat !important; }
 html.f1lay:root.paper:not(.night) .ridesheet .rs-seg.stat > button:not(.rs-sos) { background: var(--f1-grain), linear-gradient(#237a35, #1a6a2c) !important; border-radius: 18px !important; font: 800 25px/1.05 "Nunito F1", sans-serif !important; color: #fbf3d6 !important;
   box-shadow: inset 0 2px 0 rgba(255,255,255,.12), 0 4px 0 #11461d, 0 6px 12px rgba(0,0,0,.25) !important; }
+
+/* ===== #16 Join a ride as gpt_F1_join (Chu 16 Dec "copy GPT in everything"): a whole mint page, GPT's header art (pin and
+   road, text taken out), the code + name card, purple Join ride, the map card, "Start a new ride instead", hills at the foot ===== */
+.rs-jhead .rs-jback, .rs-jmap .rs-jpic { display: none; }
+html.f1lay:root.paper:not(.night) .ridesheet.rs-page { z-index: 9500; }
+html.f1lay:root.paper:not(.night) .ridesheet.rs-page .rs-dim { display: none; }
+html.f1lay:root.paper:not(.night) .ridesheet.rs-page .rs-box { position: fixed; inset: 0; max-width: none; max-height: none; height: 100%; margin: 0; padding: 0 16px 70px !important; border-radius: 0 !important;
+  overflow-y: auto; box-sizing: border-box; background: url("img/f1/join/foot.webp") center bottom / 100% auto no-repeat, #aef5d1 !important; box-shadow: none !important; transform: none !important; }
+html.f1lay:root.paper:not(.night) .ridesheet.rs-page .rs-x { display: none !important; }
+html.f1lay:root.paper:not(.night) .ridesheet.rs-page .rs-jhead { position: relative; height: 155px; margin: 0 -16px 3px; background: url("img/f1/join/head.webp") center top / 100% 100% no-repeat; }
+html.f1lay:root.paper:not(.night) .ridesheet.rs-page .rs-jback { display: block; position: absolute; left: 22px; top: 9px; height: 29px; padding: 0 12px; border: 0; border-radius: 999px; cursor: pointer;
+  background: linear-gradient(#fdf5da, #f6e8bf); box-shadow: 0 2px 0 #d8c690; color: #103819; font: 900 19px/29px "Nunito F1", sans-serif; letter-spacing: -0.03em; }
+html.f1lay:root.paper:not(.night) .ridesheet.rs-page .rs-jhead h2 { position: absolute; left: 27px; top: 45px; margin: 0 !important; padding: 0 !important; border: 0 !important; background: none !important;
+  font: 1000 46px/1 "Nunito F1", sans-serif !important; letter-spacing: -0.045em !important; color: #103819 !important; text-transform: none !important; }
+html.f1lay:root.paper:not(.night) .ridesheet.rs-page :is(.rs-jcard, .rs-jmap) { margin: 0 0 12px; padding: 14px 14px 15px; border-radius: 22px;
+  background: linear-gradient(#fdf5da, #f8eac3); box-shadow: inset 0 0 0 1.5px #fbf3dc, 0 3px 0 #ddc993, 0 6px 12px rgba(16,56,25,.14); }
+html.f1lay:root.paper:not(.night) .ridesheet.rs-page .rs-jl { margin: 4px 0 10px; text-align: center; font: 900 23px/1.1 "Nunito F1", sans-serif; letter-spacing: -0.025em; color: #103819; }
+html.f1lay:root.paper:not(.night) .ridesheet.rs-page .rs-codewrap { width: 318px; margin: 0 auto 14px; }
+html.f1lay:root.paper:not(.night) .ridesheet.rs-page .rs-tiles { gap: 6px; }
+html.f1lay:root.paper:not(.night) .ridesheet.rs-page .rs-tiles i { border-radius: 14px; }
+html:root.f1lay.paper:not(.night) .ridesheet.rs-page .rs-box .rs-codewrap .rs-code { height: 86px; padding: 0 0 0 21px !important; font: 1000 56px/86px "Nunito F1", sans-serif !important; letter-spacing: 48px !important; }
+html.f1lay:root.paper:not(.night) .ridesheet.rs-page .rs-l { display: block; margin: 0 0 4px 6px !important; font: 900 22px/1.2 "Nunito F1", sans-serif !important; letter-spacing: -0.025em; color: #103819 !important; text-transform: none !important; }
+html:root.f1lay.paper:not(.night) .ridesheet.rs-page .rs-name { width: 322px; max-width: 100%; height: 52px; margin: 0 auto 16px !important; padding: 0 14px !important; border: 0 !important; border-radius: 12px !important;
+  background: #f4e7c0 !important; box-shadow: inset 0 2px 5px rgba(120,95,40,.25), 0 1px 0 #fffaf0 !important; font: 900 26px/52px "Nunito F1", sans-serif !important; color: #103819 !important; letter-spacing: -0.025em; }
+html.f1lay:root.paper:not(.night) .ridesheet.rs-page .rs-box .rs-b.p { width: 334px; max-width: 100%; height: 55px; margin: 0 auto; padding: 0 !important; display: block; font-size: 34px !important; letter-spacing: -0.03em !important; }
+html.f1lay:root.paper:not(.night) .ridesheet.rs-page .rs-msg:empty { display: none; }
+html.f1lay:root.paper:not(.night) .ridesheet.rs-page .rs-jmap { padding: 10px 14px 12px; }
+html.f1lay:root.paper:not(.night) .ridesheet.rs-page .rs-jpic { display: block; height: 166px; border-radius: 16px; background: url("img/f1/rideg/hero.webp") center / cover no-repeat; }
+html.f1lay:root.paper:not(.night) .ridesheet.rs-page .rs-jcap { margin: 10px 0 0; text-align: center; font: 900 22px/1.1 "Nunito F1", sans-serif; letter-spacing: -0.025em; color: #103819; }
+html.f1lay:root.paper:not(.night) .ridesheet.rs-page .rs-jcap:empty { display: none; }
+html.f1lay:root.paper:not(.night) .ridesheet.rs-page .rs-box .rs-b.s.rs-jnew { display: block; width: 100%; height: 52px; margin: 0 0 10px; padding: 0 !important; border: 0 !important; border-radius: 18px !important;
+  background: linear-gradient(#fdf5da, #f8eac3) !important; box-shadow: inset 0 0 0 1.5px #fbf3dc, 0 3px 0 #ddc993, 0 6px 12px rgba(16,56,25,.14) !important;
+  color: #103819 !important; font: 900 25px/52px "Nunito F1", sans-serif !important; letter-spacing: -0.03em !important; }
+html.f1lay:root.paper:not(.night) .ridesheet.rs-page .rs-jmore { margin: 0 0 8px; text-align: center; }
+html.f1lay:root.paper:not(.night) .ridesheet.rs-page .rs-jmore summary { display: inline-block; padding: 5px 16px; border-radius: 999px; background: #fbf3d6; box-shadow: 0 2px 0 #d8c690;
+  font: 800 15px/1 "Nunito F1", sans-serif; color: #1d5a30; cursor: pointer; list-style: none; }
+html.f1lay:root.paper:not(.night) .ridesheet.rs-page .rs-jmore summary::-webkit-details-marker { display: none; }
+html.f1lay:root.paper:not(.night) .ridesheet.rs-page .rs-jmore .rs-tip { margin-top: 8px; text-align: left; }
+html.f1lay:root.paper:not(.night) .ridesheet.rs-page :is(.rs-jl, .rs-jcap, .rs-l) { color: #103819 !important; }
+html.f1lay:root.paper:not(.night) .ridesheet.rs-page .rs-codewrap { margin-bottom: 22px; }
+html:root.f1lay.paper:not(.night) .ridesheet.rs-page .rs-name { background: #f9eecb !important; box-shadow: inset 0 2px 4px rgba(120,95,40,.18), 0 0 0 1.5px #e3d2a0 !important; margin-bottom: 18px !important; }
+html:root.f1lay.paper:not(.night) .ridesheet.rs-page .rs-box .rs-codewrap .rs-code { padding: 0 0 0 19px !important; font: 1000 62px/86px "Nunito F1", sans-serif !important; letter-spacing: 43.8px !important; }

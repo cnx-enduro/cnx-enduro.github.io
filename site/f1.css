@@ -1028,3 +1028,25 @@ html.f1lay:root.paper:not(.night) .leaflet-control-layers-expanded .leaflet-cont
 html.f1lay:root.paper:not(.night) .leaflet-control-layers-expanded .leaflet-control-layers-base label > :is(span, div) > span { font-size: 18px !important; }
 html.f1lay:root.paper:not(.night) .leaflet-control-layers-expanded input[type=radio] { top: 7px; right: 7px; width: 26px !important; height: 26px !important; }
 html.f1lay:root.paper:not(.night) .leaflet-control-layers-expanded label[data-map="saved"] > :is(span, div) > span { font-size: 14px !important; }
+
+/* Find my bike, round 3 (Chu 16 Dec "copy GPT in everything"): the top card in the round face; GPT's two cream map buttons
+   (compass, target) sit on the right above the big card; the lock and the map-type button are not in the picture */
+html.f1lay:root.paper:not(.night) body.walkguide:not(.navmode) .walkst.wide b { font: 1000 34px/1 "Nunito F1", sans-serif !important; letter-spacing: -0.045em !important; }
+html.f1lay:root.paper:not(.night) body.walkguide:not(.navmode):has(.findbike.on) :is(.leaflet-control-layers, .leaflet-bar.rainlock) { display: none !important; }
+html.f1lay:root.paper:not(.night) body.walkguide:not(.navmode):has(.findbike.on) :is(.leaflet-bar.compass, .leaflet-bar.locate) { display: block !important; position: fixed !important; right: 26px !important; left: auto !important; top: auto !important;
+  margin: 0 !important; z-index: 1001; border: 0 !important; background: none !important; box-shadow: none !important; }
+html.f1lay:root.paper:not(.night) body.walkguide:not(.navmode):has(.findbike.on) .leaflet-bar.compass { bottom: 361px !important; }
+html.f1lay:root.paper:not(.night) body.walkguide:not(.navmode):has(.findbike.on) .leaflet-bar.locate { bottom: 282px !important; }
+html.f1lay:root.paper:not(.night) body.walkguide:not(.navmode):has(.findbike.on) :is(.leaflet-bar.compass, .leaflet-bar.locate) a { width: 66px !important; height: 66px !important; border-radius: 50% !important; font-size: 0 !important; color: transparent !important;
+  background: var(--fbic) center / 44px no-repeat, radial-gradient(circle at 50% 35%, #fffbe8, #f4e6b8) !important; box-shadow: inset 0 0 0 1.5px #e3d29e, 0 3px 0 #cdbf8e, 0 6px 12px rgba(19,61,36,.3) !important; }
+html.f1lay:root.paper:not(.night) body.walkguide:not(.navmode):has(.findbike.on) :is(.leaflet-bar.compass, .leaflet-bar.locate) a > *,
+html.f1lay:root.paper:not(.night) body.walkguide:not(.navmode):has(.findbike.on) :is(.leaflet-bar.compass, .leaflet-bar.locate) a::before,
+html.f1lay:root.paper:not(.night) body.walkguide:not(.navmode):has(.findbike.on) :is(.leaflet-bar.compass, .leaflet-bar.locate) a::after { display: none !important; }
+html.f1lay:root.paper:not(.night) body.walkguide:has(.findbike.on) .leaflet-bar.compass a { --fbic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Ccircle cx='24' cy='24' r='20' fill='none' stroke='%23103819' stroke-width='4'/%3E%3Cpath d='M33 15 27 27 24 24z' fill='%23103819'/%3E%3Cpath d='M33 15 21 21 24 24z' fill='%23103819'/%3E%3Cpath d='M15 33 21 21 24 24 27 27z' fill='%23fffbe8' stroke='%23103819' stroke-width='2' stroke-linejoin='round'/%3E%3Ccircle cx='24' cy='24' r='2' fill='%23103819'/%3E%3C/svg%3E"); }
+html.f1lay:root.paper:not(.night) body.walkguide:has(.findbike.on) .leaflet-bar.locate a { --fbic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48' fill='none' stroke='%23103819' stroke-width='4' stroke-linecap='round'%3E%3Ccircle cx='24' cy='24' r='14'/%3E%3Cpath d='M24 3v8M24 37v8M3 24h8M37 24h8'/%3E%3Ccircle cx='24' cy='24' r='5' fill='%23103819' stroke='none'/%3E%3C/svg%3E"); }
+html.f1lay:root.paper:not(.night) body.walkguide:not(.navmode):has(.findbike.on) :is(.leaflet-bar.compass, .leaflet-bar.locate) { visibility: visible !important; right: 14px !important; }
+html.f1lay:root.paper:not(.night) body.walkguide:not(.navmode):has(.findbike.on) .leaflet-bar.locate { bottom: 274px !important; }
+html.f1lay:root.paper:not(.night) body.walkguide:not(.navmode) .walkst.wide b { font-size: 30px !important; }
+html.f1lay:root.paper:not(.night) body.walkguide:not(.navmode):has(.findbike.on) .leaflet-bar.compass :is(::before, ::after),
+html.f1lay:root.paper:not(.night) body.walkguide:not(.navmode):has(.findbike.on) .leaflet-bar.compass > :not(a) { display: none !important; }
+html.f1lay:root.paper:not(.night) body.walkguide:not(.navmode):has(.findbike.on) .leaflet-bar.compass::after { display: none !important; }
