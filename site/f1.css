@@ -1097,3 +1097,7 @@ html.f1lay:root.paper:not(.night) body:not(.navmode):not(.walkguide) .mapwrap.ta
 }
 html.f1lay:root.paper:not(.night) body:not(.navmode):not(.walkguide) #map .leaflet-bottom.leaflet-left > .leaflet-bar.offsave { margin-bottom: 30px !important; }
 html.f1lay:root.paper:not(.night) body:not(.navmode):not(.walkguide) #map:not(.ontrack) .leaflet-bottom.leaflet-left > .leaflet-bar.offsave { margin-bottom: 52px !important; }
+/* F2 #5/#7 (Chu): compass with location off = a normal solid cream button (grey needle), no "OFF" pill on the location button */
+html.f1lay:root.paper:not(.night) .leaflet-bar.compass a.off { opacity: 1 !important; }
+html.f1lay:root.paper:not(.night) .leaflet-bar.compass a.off .n { fill: #9a9f92 !important; }
+html.f1lay:root.paper:not(.night) .locate .locsign { display: none !important; }
