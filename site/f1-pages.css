@@ -478,3 +478,93 @@ body.f1p.gj .done p { font-size: 17px; color: #103819; }
 body.f1p .f1rules .rc.wet:not(#f1) { gap: 8px; padding: 4px 12px 4px 8px !important; }
 body.f1p .f1rules .rc.wet img:not(#f1) { width: 56px !important; height: 52px !important; }
 body.f1p .f1rules .rc.wet p b:not(#f1) { font-size: 25px !important; }
+
+/* ===== GPT page header (join, privacy, …): the page's own hills picture cut from its GPT picture, the cream tab bar laid
+   over the bottom of it, the big title under the bar ===== */
+html.paper body.f1p.gh main:not(#f1) { padding-top: 0 !important; }
+body.f1p.gh .jhead { position: relative; height: 101px; margin: 0 -12px; background: center top / 100% 100% no-repeat; }
+body.f1p.gh .jhead .back { position: absolute; top: 10px; left: 12px; font-size: 14px; padding: 4px 12px; }
+body.f1p.gh .jtabs:not(#f1) { position: relative; margin: -12px 0 0 !important; height: 44px; padding: 0 4px !important; border-radius: 16px; justify-content: space-between;
+  background: linear-gradient(#fdf4d6, #f7e8bc); box-shadow: 0 3px 0 #ddc993, 0 6px 12px rgba(16,56,25,.14); }
+body.f1p.gh .jtabs .card:not(#f1) { min-height: 34px; padding: 0 8px !important; }
+body.f1p.gh .jtabs .card b:not(#f1) { font-size: 18px !important; -webkit-text-stroke: .35px currentColor; }
+body.f1p.gh .jtabs .card.on b:not(#f1) { -webkit-text-stroke: 0; }
+body.f1p.privacy .pvh { background-image: url("img/f1/priv-hills.webp"); }
+/* Privacy cards at GPT's size: 346 wide, picture ~112 tall, the title in two centred lines */
+body.f1p.privacy h1:not(#f1) { margin: 14px 0 12px !important; }
+body.f1p.privacy section.pv:not(#f1) { margin: 0 10px 15px !important; padding: 10px 18px 16px !important; border-radius: 22px !important;
+  background: linear-gradient(#fdf5da, #f8eac3) !important; box-shadow: inset 0 0 0 1.5px #fbf3dc, 0 3px 0 #ddc993, 0 6px 12px rgba(16,56,25,.12) !important; }
+body.f1p.privacy section.pv::before { width: 120px !important; height: 112px !important; margin: 0 auto 6px !important; }
+body.f1p.privacy section.pv h2:not(#f1) { font-size: 22px !important; line-height: 1.08 !important; max-width: 250px; margin: 0 auto !important; padding: 0 !important; }
+body.f1p.privacy section.pv h2:not(#f1) { font-size: 23.5px !important; max-width: 290px; }
+
+/* ===== GPT guide pages (rules, Navigate, Ride together, Sharing GPX): the pictures are on MINT paper (#b4f2d0 sampled),
+   and their card text is the round Nunito (titles 1000, lines 900), not the narrow face ===== */
+html body.f1p:is(.rulespage, .guide, :has(#sumGrid)):not(#f1) { background-color: #b4f2d0 !important; }
+html body.f1p:is(.rulespage, .guide, :has(#sumGrid)) .topbar:not(#f1) { background-color: transparent !important; }
+/* rules: GPT's compact cards, bright green numbers, warning/banned bar; the Disclaimer folds under the bar */
+html.paper body.f1p.rulespage .tiles6:not(#f1) { gap: 7px !important; }
+html.paper body.f1p.rulespage .rtile:not(#f1) { grid-template-columns: 64px 1fr !important; min-height: 56px; padding: 6px 12px 6px 8px !important; border-radius: 14px !important;
+  background: linear-gradient(#fdf5da, #f8eac3) !important; box-shadow: inset 0 0 0 1.5px #fbf3dc, 0 3px 0 #ddc993, 0 5px 10px rgba(16,56,25,.12) !important; }
+html.paper body.f1p.rulespage .rtile .rn:not(#f1) { font: 1000 50px/.9 "Nunito F1", sans-serif !important; letter-spacing: -0.05em !important;
+  background: linear-gradient(#a6d83a, #4f9a1a 70%) !important; -webkit-background-clip: text !important; background-clip: text !important; color: transparent !important; }
+html.paper body.f1p.rulespage .rtile .rl:not(#f1) { font: 900 23px/1.05 "Nunito F1", sans-serif !important; letter-spacing: -0.025em !important; color: #103819 !important; }
+html.paper body.f1p.rulespage .rtile .gl:not(#f1) { font: 900 14px/1.15 "Nunito F1", sans-serif !important; letter-spacing: -0.025em !important; color: #103819 !important; }
+html.paper body.f1p.rulespage #rules:not(#f1) { margin-top: 0 !important; }
+html.paper body.f1p.rulespage #break > :not(.f1strikes) { display: none !important; }
+body.f1p .f1strikes { display: flex; height: 44px; margin: 12px 0 14px; border-radius: 999px; overflow: hidden; box-shadow: 0 3px 0 #0a3a15, 0 5px 10px rgba(16,56,25,.2);
+  background: linear-gradient(#17642a, #0d4a1b); }
+body.f1p .f1strikes span:not(#f1) { display: flex; align-items: center; justify-content: center; font: 900 20px/1 "Nunito F1", sans-serif !important; letter-spacing: -0.025em !important; color: #fdf6dc !important; }
+body.f1p .f1strikes span:first-child:not(#f1) { flex: 1.15; position: relative; padding-right: 26px; border-radius: 999px; background: linear-gradient(#c9f08a, #8fd14f); color: #103819 !important; }
+body.f1p .f1strikes span:first-child::after { content: "→"; position: absolute; right: 12px; font-size: 24px; }
+body.f1p .f1strikes span:last-child:not(#f1) { flex: 1; }
+html:not(.paper) body.f1p .f1strikes { display: none; }
+html.paper body.f1p.rulespage .rtile .rn:not(#f1) { font-size: 45px !important; text-shadow: none !important; filter: drop-shadow(0 1.5px 0 #3f7d14); background: linear-gradient(#b5e04a, #6bb124 60%, #4c9416) !important; -webkit-background-clip: text !important; }
+html.paper body.f1p.rulespage .rtile:not(#f1) { min-height: 49px; padding: 4px 12px 4px 8px !important; grid-template-columns: 58px 1fr !important; }
+html.paper body.f1p.rulespage .rtile .rl:not(#f1) { font-size: 21.3px !important; }
+html.paper body.f1p.rulespage .rtile .gl:not(#f1) { font-size: 12.3px !important; }
+html.paper body.f1p.rulespage :is(#break, #rules):not(#f1) { margin: 0 !important; padding: 0 !important; }
+body.f1p .f1strikes span:first-child:not(#f1) { padding-right: 34px; }
+body.f1p .f1strikes span:first-child::after { right: 10px; font-weight: 1000; }
+html.paper body.f1p.rulespage .hero .q p:not(#f1) { font: 900 14px/1.2 "Nunito F1", sans-serif !important; letter-spacing: -0.025em !important; }
+html.paper body.f1p.rulespage .rtile .chips:not(#f1) { margin: 6px 0 2px -58px !important; width: calc(100% + 58px); gap: 4px; }
+html.paper body.f1p.rulespage .hero .q p:not(#f1) { font-size: 13px !important; }
+/* guides + sharing: the header is GPT's own header art (riders / pin and road, text taken out), our title on it */
+html.paper body.f1p:is(.guide, :has(#sumGrid)) .f1head:not(#f1) { height: 124px; margin: 0 -12px 8px; padding: 9px 14px 0 !important; background: url("img/f1/navg/head.webp") center top / 100% 100% no-repeat !important; }
+html.paper body.f1p.guide.ride .f1head:not(#f1) { background-image: url("img/f1/rideg/head.webp") !important; }
+html.paper body.f1p:has(#sumGrid) .f1head:not(#f1) { height: 116px; background-image: url("img/f1/share/head.webp") !important; }
+html.paper body.f1p:is(.guide, :has(#sumGrid)) .f1head::after { display: none; }
+html.paper body.f1p:is(.guide, :has(#sumGrid)) .f1head .back:not(#f1) { font-size: 15px; padding: 3px 12px; }
+html.paper body.f1p:is(.guide, :has(#sumGrid)) .f1head h1:not(#f1) { margin: 8px 0 0 2px !important; font: 1000 30px/1 "Nunito F1", sans-serif !important; letter-spacing: -0.045em !important; white-space: nowrap; }
+html.paper body.f1p:has(#sumGrid) .f1head h1 .sh-h1:not(#f1) { font: inherit !important; letter-spacing: inherit !important; }
+/* guide steps in the round face (GPT): number Nunito 1000, line Nunito 900 */
+html.paper body.f1p .gn-row > b:not(#f1) { font: 1000 44px/1 "Nunito F1", sans-serif !important; letter-spacing: 0 !important; }
+html.paper body.f1p .gn-row > span:not(#f1) { font: 900 22px/1.08 "Nunito F1", sans-serif !important; letter-spacing: -0.025em !important; }
+html.paper body.f1p .gn-row.bat small:not(#f1) { font: 800 16px/1.15 "Nunito F1", sans-serif !important; letter-spacing: -0.025em !important; }
+html.paper body.f1p .gn-go:not(#f1) { height: 50px; font-size: 28px !important; letter-spacing: -0.03em !important; }
+html.paper body.f1p .gnav .gn-code { display: block; width: 100%; height: auto; border-radius: 16px; }
+html.paper body.f1p.guide.ride:not(#x) .f1head:not(#f1) { background-image: url("img/f1/rideg/head.webp") !important; }
+html.paper body.f1p:has(#sumGrid):not(#x) .f1head:not(#f1) { background-image: url("img/f1/share/head.webp") !important; }
+/* GPT's guide cards run almost edge to edge (4-6 px side margins) */
+html.paper body.f1p:is(.guide, .rulespage, :has(#sumGrid)) main:not(#f1) { padding-left: 5px !important; padding-right: 5px !important; }
+html.paper body.f1p:is(.guide, .rulespage, :has(#sumGrid)) .f1head:not(#f1) { margin-left: -5px; margin-right: -5px; }
+html.paper body.f1p .gn-row > img:not(#f1) { height: 54px; max-width: 100px; object-fit: contain; }
+html.paper body.f1p .gn-row > span:not(#f1) { font-size: 21px !important; }
+/* Sharing GPX: GPT's round text everywhere, pictures recut from the GPT picture (no frame), GPT sizes */
+html.paper body.f1p:has(#sumGrid) main:not(#f1) { padding-left: 13px !important; padding-right: 13px !important; }
+html.paper body.f1p:has(#sumGrid) .f1head:not(#f1) { margin-left: -13px; margin-right: -13px; }
+html.paper body.f1p .sh-keep:not(#f1) { margin: 12px 0 8px; font: 1000 25px/1.05 "Nunito F1", sans-serif !important; letter-spacing: -0.045em !important; white-space: nowrap; }
+html.paper body.f1p #sumGrid .rule:not(#f1) { grid-template-columns: 153px 1fr; gap: 10px; min-height: 90px; padding: 4px 10px 4px 4px !important; border-radius: 16px !important;
+  background: linear-gradient(#fdf5da, #f8eac3) !important; box-shadow: inset 0 0 0 1.5px #fbf3dc, 0 3px 0 #ddc993, 0 5px 10px rgba(16,56,25,.12) !important; }
+html.paper body.f1p #sumGrid .rule .rn:not(#f1) { width: 153px; height: 82px; background-color: transparent !important; background-size: contain !important; border-radius: 10px; }
+html.paper body.f1p #sumGrid .rule:nth-child(4) .rn:not(#f1) { height: 94px; }
+html.paper body.f1p #sumGrid .rule .rl:not(#f1) { font: 900 21.5px/1.02 "Nunito F1", sans-serif !important; letter-spacing: -0.025em !important; margin: 0 0 3px; }
+html.paper body.f1p #sumGrid .rule span:not(#f1) { font: 800 13.5px/1.12 "Nunito F1", sans-serif !important; letter-spacing: -0.025em !important; }
+html.paper body.f1p .sitecard .sc-r b:not(#f1) { font: 900 19.5px/1.1 "Nunito F1", sans-serif !important; letter-spacing: -0.025em !important; }
+html.paper body.f1p .sitecard #siteCopy:not(#f1) { height: 45px; font: 1000 24px/1 "Nunito F1", sans-serif !important; letter-spacing: -0.03em !important; background: linear-gradient(#17642a, #0d4a1b) !important; box-shadow: 0 3px 0 #073014 !important; }
+html.paper body.f1p .sh-read:not(#f1) { height: 44px; border-radius: 16px; font: 1000 26px/1 "Nunito F1", sans-serif !important; letter-spacing: -0.045em !important; }
+html.paper body.f1p .gn-row > span:not(#f1) { font-size: 24px !important; }
+html.paper body.f1p .gn-row > b:not(#f1) { font-size: 50px !important; }
+html.paper body.f1p .gn-row > img:not(#f1) { height: 62px; max-width: 104px; }
+html.paper body.f1p .gn-row.bat span:not(#f1) { font-size: 22px !important; }
+html.paper body.f1p .gnav.ride .gn-row > span:not(#f1) { font-size: 22px !important; }
