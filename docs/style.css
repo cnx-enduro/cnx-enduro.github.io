@@ -1237,3 +1237,22 @@ html.paper .card-news.closed > span { color: #b42318; }
 .navprof .np-you { stroke: #d0342c; stroke-width: 2.5; }
 html.night .navprof { background: #1b1916; color: #ece4d4; border-color: #4a4338; }
 html.night .navprof .np-up { color: #a99f8c; } html.night .navprof .np-all { fill: #3a4a36; } html.night .navprof .np-line { stroke: #ece4d4; }
+
+/* 🔒 My tracks (Chu 12/18): private GPX kept on this phone. The add link is deliberately quiet: same size and grey as
+   "Recent updates" right under it (class "section"), no button look, but a 40 px tap area. */
+.addmine { display: block; width: 100%; min-height: 40px; margin: 14px 0 -6px; padding: 0; background: none; border: 0; text-align: left; cursor: pointer; color: var(--muted); }
+.addmine.section { color: var(--muted); }
+html.paper .addmine.section { color: #5e574a; }
+.addmine[hidden] { display: none; }
+#list .myhead { list-style: none; }
+#list .myhead .section { margin: 14px 0 0; }
+.card.mine .onlyhere { font-style: italic; }
+.card.mine .mylock { font-size: 13px; filter: grayscale(1); }
+html.paper #list .card.mine { grid-template-columns: 3px 1fr; }
+html.paper #list .card.mine .swatch { background: #8e24aa !important; }
+.mytools { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 4px; }
+.myabout { margin-top: 14px; }
+/* "+ Add my own GPX" sits tight above "Recent updates", one small list (Chu 18 Dec) */
+.addmine { min-height: 0; margin: 14px 0 0; padding: 6px 0 2px; }
+.addmine + .updates > summary.section, .addmine + * .updates > summary.section { margin-top: 0; padding-top: 2px; }
+.addmine::before { content: "+"; display: inline-block; width: calc(.86em + 1px); margin-left: -2px; }

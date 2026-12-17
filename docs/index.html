@@ -22,8 +22,8 @@
   if ((localStorage.getItem("cnx-night") || "auto") === "1") document.documentElement.classList.add("night");
   } catch (e) {} })();
 </script>
-<link rel="stylesheet" href="style.css?v=1ac8ae07">
-<link rel="stylesheet" href="night.css?v=1f0040d5">
+<link rel="stylesheet" href="style.css?v=d56144f4">
+<link rel="stylesheet" href="night.css?v=1772d5a2">
 </head>
 <body>
 <header class="top">
@@ -75,6 +75,8 @@
       <div id="levelsBox" hidden></div>  <!-- difficulty levels, right above the tracks (Chu 11/19) -->
       <h2 class="section" id="listHead">Tracks</h2>
       <ol id="list" class="list"></ol>
+      <!-- 🔒 My tracks (Chu 12/18): deliberately quiet, same look as "Recent updates" below; private GPX stays on this phone -->
+      <button type="button" class="section addmine" id="addMine" hidden>Add my own GPX</button>
       <details class="updates" id="changesHead"><summary class="section">Recent updates</summary>
         <ul id="changes" class="changes"></ul>
       </details>
@@ -99,10 +101,11 @@
 
 <script src="vendor/leaflet.min.js"></script>
 <script src="vendor/leaflet-rotate.js"></script>
-<script src="common.js?v=56c4e006"></script>
+<script src="common.js?v=35c7234c"></script>
+<script src="mytracks.js?v=9ae9c2a7"></script>
 <script src="nav.js?v=0aff5db9"></script>
 <script src="firebase-config.js?v=6fb37bcf"></script>
 <script src="ride.js?v=6440d675"></script>
-<script src="app.js?v=2d8d3bf0"></script>
+<script src="app.js?v=f488657c"></script>
 </body>
 </html>

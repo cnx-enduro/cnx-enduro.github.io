@@ -338,6 +338,9 @@ html.paper.night .ag-btns button { font-family: "Iowan Old Style", "Palatino", G
 html.paper.night .ag-btns button.ok { background: #ece4d4; color: #1b1916}
 html.paper.night .ver { color: var(--muted)}
 html.paper.night .card-news.closed > span { color: #b42318}
+html.paper.night .addmine.section { color: #a99f8c}
+html.paper.night #list .card.mine { grid-template-columns: 3px 1fr}
+html.paper.night #list .card.mine .swatch { background: #8e24aa !important}
 
 /* ---- Night only (not from Paper) ---- */
 html.paper.night .leaflet-tile-pane { filter: invert(1) hue-rotate(180deg) grayscale(.55) sepia(.2) brightness(.92) contrast(.92) !important; }

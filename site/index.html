@@ -75,6 +75,8 @@
       <div id="levelsBox" hidden></div>  <!-- difficulty levels, right above the tracks (Chu 11/19) -->
       <h2 class="section" id="listHead">Tracks</h2>
       <ol id="list" class="list"></ol>
+      <!-- 🔒 My tracks (Chu 12/18): deliberately quiet, same look as "Recent updates" below; private GPX stays on this phone -->
+      <button type="button" class="section addmine" id="addMine" hidden>Add my own GPX</button>
       <details class="updates" id="changesHead"><summary class="section">Recent updates</summary>
         <ul id="changes" class="changes"></ul>
       </details>
@@ -100,6 +102,7 @@
 <script src="vendor/leaflet.min.js"></script>
 <script src="vendor/leaflet-rotate.js"></script>
 <script src="common.js"></script>
+<script src="mytracks.js"></script>
 <script src="nav.js"></script>
 <script src="firebase-config.js"></script>
 <script src="ride.js"></script>
