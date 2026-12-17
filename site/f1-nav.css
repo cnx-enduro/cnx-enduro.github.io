@@ -216,14 +216,15 @@ html.f1lay body.navmode .navui:has(.navbig:not([hidden])) .navmenu { display: no
 html.f1lay.paper.night body.navmode .leaflet-bottom.leaflet-right .compass.leaflet-control { border: 0 !important; border-radius: 50% !important; background: transparent !important; box-shadow: none !important; }
 html.f1lay.paper.night body.navmode .leaflet-bar.compass a { border-radius: 50% !important; }
 /* ⛰ Height in Navigate (Chu 17 Dec): height in the clock chip; the bottom bar's progress line becomes the track's height
-   profile (ridden part filled dark green, orange line = you); "↑ m to climb" and the top height above it */
+   profile (ridden part filled dark green, orange line = you), under the progress bar */
 .navprof { display: none; }
 html.f1lay body.navmode .navclock .nc-alt:not([hidden]) { display: flex; align-items: center; gap: 5px; margin-left: 4px; padding-left: 9px; border-left: 2px solid currentColor; }
 html.f1lay body.navmode .navclock .nc-alt svg { color: #2f7a2a; }
 html.f1lay body.navmode .navmini .nm-prof:not([hidden]) { display: flex; flex-direction: column; flex: 1 1 auto; min-width: 0; gap: 2px; }
-html.f1lay body.navmode .navui.hasprof .navmini .nm-bar { display: none !important; }
-html.f1lay body.navmode .navmini .np-lbl { display: flex; justify-content: space-between; font: 800 14px/1 var(--f1-disp) !important; color: #4c5a40; text-transform: uppercase; letter-spacing: .02em; }
-html.f1lay body.navmode .navmini .np-lbl b { font: inherit !important; color: inherit !important; }
+/* Chu 17 Dec: progress bar back above the profile; no "to climb / top" text */
+html.f1lay body.navmode .navui.hasprof .navmini .nm-row { flex-direction: column !important; align-items: stretch !important; gap: 6px !important; }
+html.f1lay body.navmode .navui.hasprof .navmini .nm-bar { order: -1; flex: none !important; }
+html.f1lay body.navmode .navmini .np-lbl { display: none !important; }
 html.f1lay body.navmode .navmini .np-alt { display: none; }
 html.f1lay body.navmode .navmini .np-box { display: block; height: 34px; border-radius: 7px; overflow: hidden; background: #fdf7dc; box-shadow: inset 0 1px 2px rgba(0,0,0,.15); }
 html.f1lay body.navmode .navmini .np-box svg { display: block; width: 100%; height: 100%; }
