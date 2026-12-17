@@ -262,13 +262,13 @@ function startNavigate(o) {
     const lo = Math.min(...prof.map(p => p[1])), hi = Math.max(...prof.map(p => p[1])), K = prof[prof.length - 1][0] || t.km;
     const pts = prof.map(p => [(p[0] / K * 100).toFixed(2), (96 - (p[1] - lo) / ((hi - lo) || 1) * 90).toFixed(2)]);
     const line = pts.map((p, i) => (i ? "L" : "M") + p[0] + " " + p[1]).join(" "), area = line + " L100 100 L0 100 Z";
-    return { K, hi, svg: `<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><defs><clipPath id="npdone"><rect class="np-clip" x="0" y="0" width="0" height="100"/></clipPath></defs>
-      <rect class="np-bg" x="0" y="0" width="0" height="100"/><path class="np-all" d="${area}"/><path class="np-done" d="${area}" clip-path="url(#npdone)"/><path class="np-line" d="${line}" vector-effect="non-scaling-stroke"/>
+    return { K, hi, svg: `<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><defs><pattern id="nphatch" width="2" height="20" patternUnits="userSpaceOnUse"><rect width="2" height="20" class="np-hbg"/><polygon points="0,14 0,20 0.6,20 2,6 2,0 1.4,0" class="np-hl"/></pattern><clipPath id="npdone"><rect class="np-clip" x="0" y="0" width="0" height="100"/></clipPath></defs>
+      <rect class="np-bg" x="0" y="0" width="0" height="100"/><path class="np-all" d="${area}" fill="url(#nphatch)"/><path class="np-done" d="${area}" clip-path="url(#npdone)"/><path class="np-line" d="${line}" vector-effect="non-scaling-stroke"/>
       <line class="np-you" x1="0" x2="0" y1="0" y2="100" vector-effect="non-scaling-stroke"/></svg>` };
   })();
   if (profSvg) {
     const labels = `<span class="np-lbl"><b class="np-alt"></b><b class="np-up"></b><b class="np-top">top ${Math.round(profSvg.hi)} m</b></span>`;
-    [q(".nm-prof"), q(".navprof")].forEach((e, k) => { e.innerHTML = labels + `<span class="np-box">${profSvg.svg.replace(/npdone/g, "npdone" + k)}</span>`; e.hidden = false; });
+    [q(".nm-prof"), q(".navprof")].forEach((e, k) => { e.innerHTML = labels + `<span class="np-box">${profSvg.svg.replace(/npdone|nphatch/g, m => m + k)}</span>`; e.hidden = false; });
     ui.classList.add("hasprof");
   }
   const paintHeight = (km, onTrack) => {
