@@ -504,10 +504,11 @@
     <li><button class="card mine" data-id="${t.id}">
       <span class="swatch" style="background:${t.color}"></span>
       <span>
-        <h3><span class="num mylock" aria-hidden="true">🔒</span>${esc(t.name)}</h3>
+        <h3><span class="num mylock" aria-hidden="true"><svg viewBox="0 0 24 28"><path d="M7 13V8.5a5 5 0 0 1 10 0V13" fill="none" stroke="currentColor" stroke-width="3.4"/><rect x="2.5" y="12" width="19" height="15" rx="3.5" fill="currentColor"/><circle cx="12" cy="18.6" r="2.4" fill="#fbf3d6"/></svg></span>${esc(t.name)}</h3>${thumb(t)}
         <span class="stats">
           <span class="onlyhere">Only on this phone</span>
           ${stat("", t.km + " km")}
+          <span class="nohours"></span>
           ${stat("↑ ≈", t.climb != null ? t.climb + " m" : null)}
           ${stat("", t.loop ? "Loop" : "One way")}
         </span>
