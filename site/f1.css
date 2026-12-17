@@ -1154,3 +1154,5 @@ html:root.paper #list .card.mine .num.mylock { display: block; top: 4px; width: 
 html:root.paper #list .card.mine .num.mylock svg { display: block; width: 42px; height: 49px; margin: -2px 0 0 3px; }
 html:root.paper #list .card.mine .stats > .nohours { display: none !important; }
 html:root.paper #list .card.mine .stats .onlyhere { font-style: normal; font-weight: 800; color: #8e24aa; }
+/* F2 (Chu 12/18): tighter letter-spacing on the three small headings under the track list (was .3em); "+" over ▶ unchanged */
+html:root.paper :is(#list .myhead .section, .addmine.section, .updates > summary.section) { letter-spacing: .1em; }
