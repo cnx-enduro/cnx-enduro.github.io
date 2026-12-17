@@ -1259,3 +1259,5 @@ html.paper #list .card.mine .swatch { background: #8e24aa !important; }
 /* 40 px tap area kept without moving anything: an invisible strip reaching up into the gap above (not down over "Recent updates") */
 .addmine { position: relative; }
 .addmine::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; top: -16px; }
+/* "Delete from this phone": 2nd tap confirms, shown in red (Chu 18 Dec) */
+#myDelete.armed { background: #b3261e; border-color: #b3261e; color: #fff; }

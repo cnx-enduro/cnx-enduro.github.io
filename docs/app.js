@@ -1347,7 +1347,10 @@
       layers[t.id].line.setTooltipContent(tipName(t)); section = null; showTrack(t);
     };
     $("myDelete").onclick = async () => {
-      if (!confirm(`Delete "${t.name}" from this phone? It can't be brought back (unless you add the GPX file again).`)) return;
+      // Two taps, no pop-up box (some app/browser views never show confirm boxes): 1st tap arms, 2nd tap deletes.
+      const b = $("myDelete");
+      if (!b.classList.contains("armed")) { b.classList.add("armed"); b.textContent = "Tap again to delete"; clearTimeout(b._t); b._t = setTimeout(() => { b.classList.remove("armed"); b.textContent = "Delete from this phone"; }, 4000); return; }
+      clearTimeout(b._t);
       await CNXMy.remove(t.id).catch(() => {});
       all.removeLayer(layers[t.id].g); delete layers[t.id];
       tracks.splice(tracks.indexOf(t), 1); section = null; go("");
