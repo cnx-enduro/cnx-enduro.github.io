@@ -228,7 +228,7 @@ html.f1lay body.navmode .navmini .np-lbl { display: none !important; }
 html.f1lay body.navmode .navmini .np-alt { display: none; }
 html.f1lay body.navmode .navmini .np-box { display: block; height: 34px; border-radius: 7px; overflow: hidden; background: #fdf7dc; box-shadow: inset 0 1px 2px rgba(0,0,0,.15); }
 html.f1lay body.navmode .navmini .np-box svg { display: block; width: 100%; height: 100%; }
-.navui .np-all { fill: #c9dca0; } .navui .np-done { fill: #2f8a3e; } .navui .np-line { fill: none; stroke: #103819; stroke-width: 1.3; }
+.navui .np-bg { fill: #d3e3ad; } .navui .np-all { fill: #c9dca0; } .navui .np-done { fill: #2f8a3e; } .navui .np-line { fill: none; stroke: #103819; stroke-width: 1.3; }
 .navui .np-you { stroke: #e8742a; stroke-width: 3; }
 html.f1lay:root.paper body.navmode .nm-row .np-box svg { display: block !important; }
 html.f1lay:root.paper body.navmode .leaflet-container:has(.navui.hasprof) .leaflet-bottom.leaflet-right > .leaflet-control-attribution { bottom: 44px !important; }
