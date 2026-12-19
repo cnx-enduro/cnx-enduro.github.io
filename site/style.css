@@ -1223,7 +1223,7 @@ html.paper .ag-btns button.ok { background: #16140f; color: #fbf8f1; }
 /* Newest rider's report on a track card (Chu 12/12), and the version line readable on the Paper look */
 .card-news { display: block; margin-top: 4px; font-size: 13px; line-height: 1.35; color: var(--text); }
 .card-news[hidden] { display: none; }
-.card-news small { color: var(--muted); font-size: 12px; white-space: nowrap; }
+.card-news small { display: block; color: var(--muted); font-size: 12px; white-space: nowrap; }  /* always its own line under the note (Chu 12/20: track 03) */
 .card-news.closed > span { color: #e5484d; font-weight: 600; }
 html.paper .ver { color: var(--muted); }
 html.paper .card-news.closed > span { color: #b42318; }
