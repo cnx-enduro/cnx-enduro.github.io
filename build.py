@@ -237,7 +237,7 @@ def map_labels(text, fn):
 
 def label_stops(pts, labels):
     """Each map label also gets a pin halfway along its stretch (e.g. '40+ river crossings', km 21-30): water
-    symbol for rivers and streams, a star for anything else."""
+    symbol for rivers and streams, 💨 for dust, a star for anything else."""
     cum = [0.0]
     for a, b in zip(pts, pts[1:]):
         cum.append(cum[-1] + haversine(a, b))
@@ -245,7 +245,7 @@ def label_stops(pts, labels):
     for l in labels:
         mid = (l["from"] + l["to"]) / 2 * 1000
         i = min(range(len(pts)), key=lambda j: abs(cum[j] - mid))
-        kind = "water" if re.search(r"crossing|ford", l["text"], re.I) else "stop"  # ≈ = riding through water
+        kind = "water" if re.search(r"crossing|ford", l["text"], re.I) else "dust" if re.search(r"dust", l["text"], re.I) else "stop"  # ≈ = riding through water, 💨 dust
         stop = {"name": l["text"], "kind": kind, "lat": round(pts[i][0], 6), "lon": round(pts[i][1], 6), "km": l["from"]}
         if l["to"] != l["from"]:
             stop["kmTo"] = l["to"]

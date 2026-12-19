@@ -221,6 +221,7 @@ select, input[type=file] { font: inherit; color: var(--text); background: var(--
   background: #f5a524; color: #111; border: 2px solid #000; font: 700 12px/1 system-ui, sans-serif; box-sizing: border-box; }
 .poi.parking { background: #2f7cf6; color: #fff; border-radius: 5px; }
 .poi.water { background: #1e9bd7; color: #fff; font-size: 17px; }
+.poi.dust { background: #a8763e; font-size: 14px; }  /* 💨 dusty stretch (track 06) */
 .pois { list-style: none; padding: 0; margin: 0 0 8px; }
 .poirow { display: flex; align-items: center; gap: 8px; width: 100%; background: none; border: 0; color: inherit; font: inherit;
   padding: 5px 0; cursor: pointer; text-align: left; }
@@ -443,6 +444,7 @@ body.navmode #profile { display: none; }
 .na { display: flex; align-items: center; gap: 7px; padding: 5px 10px 5px 6px; border-radius: 12px; background: rgba(12,14,18,.92); color: #fff; box-shadow: 0 2px 8px rgba(0,0,0,.5); width: max-content; }
 .na > i { width: 30px; height: 30px; border-radius: 50%; background: #f5a524; color: #111; font: 700 18px/30px system-ui; text-align: center; font-style: normal; flex: none; }
 .na.water > i { background: #1e9bd7; color: #fff; font-size: 20px; }
+.na.dust > i { background: #a8763e; font-size: 18px; }
 .na > span { display: flex; flex-direction: column; line-height: 1.1; } .na b { font-size: 18px; } .na small { font-size: 11px; color: #8a93a0; max-width: 200px; }
 .na.laterite { border: 2px solid #d32f2f; } .na.laterite svg { flex: none; }
 .navpin { width: 26px; height: 26px; border-radius: 50%; background: #f5a524; color: #111; font: 700 16px/26px system-ui; text-align: center; border: 2px solid #fff; animation: navpp 1.4s infinite; }
