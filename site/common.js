@@ -100,9 +100,12 @@ function baseMap(el, opts = {}) {
   const turns = !!opts.routeBearing && typeof L.Map.prototype.setBearing === "function";
   // 🗺 Paper hills is the map everywhere (F1 look, Chu 12/14: "update the map everywhere"); Streets etc. stay in the
   // menu as the fallback. The Night look keeps its dark street map: Paper hills swaps out while Night is on.
+  // F2 (Chu 20 Dec): the map opens on Streets. A map type the rider picked before (☰ Map type or the corner picker) is
+  // kept on the phone (cnx-basemap) and opens next time instead.
   const paper = cnxPaperMap(), root = document.documentElement;
   const paperFirst = () => root.classList.contains("paper") && !root.classList.contains("night");
-  const map = L.map(el, { layers: [paperFirst() ? paper : osm], zoomControl: true, preferCanvas: true,
+  const BASE_KEY = "cnx-basemap", saved = (() => { try { return localStorage.getItem(BASE_KEY) || ""; } catch (e) { return ""; } })();
+  const map = L.map(el, { layers: [saved === "Paper hills" && paperFirst() ? paper : osm], zoomControl: true, preferCanvas: true,
     ...(turns ? { rotate: true, bearing: 0, rotateControl: false, touchRotate: false, shiftKeyRotate: false, compassBearing: false } : {}) }).setView([18.85, 98.98], 9);
   map.attributionControl.setPrefix(false);  // drop the "Leaflet" + flag credit; the map data credits stay
   // F1 (Chu 16 Dec): the credits fold up as GPT draws them (home: "© OpenStreetMap contributors" under the park line;
@@ -118,7 +121,13 @@ function baseMap(el, opts = {}) {
     "https://ibasemaps-api.arcgis.com/arcgis/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}?token=" + encodeURIComponent(opts.satelliteKey), {
       maxZoom: 19, attribution: 'Powered by <a href="https://www.esri.com">Esri</a> | Esri, Maxar, Earthstar Geographics, and the GIS User Community',
     });
+  if (saved && saved !== "Streets" && saved !== "Paper hills" && bases[saved]) { map.removeLayer(osm); map.addLayer(bases[saved]); }
   const layersCtl = opts.layersControl !== false ? L.control.layers({ "Paper hills": paper, ...bases }, null, { position: "topright" }).addTo(map) : null;
+  // remember only the rider's own pick, not the Night or no-signal switches (they add layers too)
+  let picking = false;
+  map.cnxPicked = fn => { picking = true; try { fn(); } finally { picking = false; } };
+  if (layersCtl) { const click = layersCtl._onInputClick; layersCtl._onInputClick = function () { picking = true; try { return click.apply(this, arguments); } finally { picking = false; } }; }
+  map.on("baselayerchange", e => { if (picking && e.name && !/^Saved map/.test(e.name)) try { localStorage.setItem(BASE_KEY, e.name); } catch (x) {} });
   if (layersCtl && document.documentElement.classList.contains("f1lay")) {  // F1: each map type a picture tile (f1.css, gpt_F1_layers)
     const up = layersCtl._update;
     layersCtl._update = function () { const r = up.apply(this, arguments);
@@ -131,7 +140,7 @@ function baseMap(el, opts = {}) {
   }
   map.cnxLayersCtl = layersCtl;  // Navigate shows the map types inside ☰ instead (app.js, Chu 11/27)
   map.cnxPaper = paper;
-  let nightSwap = false;
+  let nightSwap = saved === "Paper hills" && !paperFirst();  // picked Paper hills, opened at Night: back to it when Night ends
   addEventListener("cnxnight", () => {
     if (!paperFirst() && map.hasLayer(paper)) { map.removeLayer(paper); map.addLayer(osm); nightSwap = true; }
     else if (paperFirst() && nightSwap && map.hasLayer(osm)) { map.removeLayer(osm); map.addLayer(paper); nightSwap = false; }

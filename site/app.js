@@ -856,9 +856,11 @@
     mbox.querySelector(".rs-x").onclick = closeMenu;
     mbox.querySelectorAll("[data-k]").forEach(b => b.onclick = () => {
       const pick = mapLayers()[+b.dataset.k];
-      mapLayers().forEach(l => { if (l !== pick && map.hasLayer(l.layer)) map.removeLayer(l.layer); });
-      if (!map.hasLayer(pick.layer)) map.addLayer(pick.layer);
-      map.fire("baselayerchange", { layer: pick.layer, name: pick.name });  // the rider picked: the offline auto-switch leaves it alone
+      map.cnxPicked(() => {  // the rider's pick: remembered on the phone (common.js), the offline auto-switch leaves it alone
+        mapLayers().forEach(l => { if (l !== pick && map.hasLayer(l.layer)) map.removeLayer(l.layer); });
+        if (!map.hasLayer(pick.layer)) map.addLayer(pick.layer);
+        map.fire("baselayerchange", { layer: pick.layer, name: pick.name });
+      });
       closeMenu();
     });
   }
