@@ -1276,3 +1276,26 @@ html.paper #list .card.mine .swatch { background: #8e24aa !important; }
   padding: 6px 6px 6px 14px; border-radius: 999px; background: #1e9e4a; color: #fff; font-weight: 700; font-size: 15px; box-shadow: 0 3px 12px rgba(0,0,0,.35); white-space: nowrap; }
 .homegoing .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #fff; margin-right: 6px; animation: recblink 1s infinite; }
 .homegoing button { height: 36px; padding: 0 14px; border: 0; border-radius: 999px; background: #fff; color: #0f5a2a; font: inherit; font-weight: 800; cursor: pointer; }
+
+/* 🧭 Navigate (Chu 12/20): F2's layout in the live look. Right column compass, +, −, ☰ (8 px apart), the same 44 px
+   square cream buttons as LOCK / WALK (night: dark like them). No location button or ON/OFF. End sits under the clock. */
+body.navmode .leaflet-bar.locate { display: none !important; }
+body.navmode .leaflet-bottom.leaflet-right { display: flex; flex-direction: column; align-items: flex-end; }
+body.navmode .leaflet-bottom.leaflet-right > .leaflet-control { float: none; clear: none; margin: 0 10px 8px 0 !important; }
+body.navmode .leaflet-bottom.leaflet-right > .navmenucell { margin-bottom: 23px !important; }
+body.navmode .leaflet-bottom.leaflet-right > .leaflet-control-attribution { position: absolute; right: 64px; bottom: 0; margin: 0 !important; white-space: nowrap; }
+body.navmode .leaflet-control-zoom.navzoom { display: flex !important; flex-direction: column; gap: 8px; border: 0 !important; background: none !important; box-shadow: none !important; }
+body.navmode .leaflet-bottom.leaflet-right .compass.leaflet-control { border: 0 !important; border-radius: 12px !important; overflow: visible; background: none !important; box-shadow: none !important; }
+html body.navmode :is(.leaflet-bar.compass a, .navzoom a, .navmenucell .navmenu) { position: static; display: flex !important; align-items: center; justify-content: center;
+  width: 44px !important; height: 44px !important; padding: 0; box-sizing: border-box; border-radius: 12px !important; border: 2px solid #16140f !important;
+  background: #fbf8f1; color: #16140f; box-shadow: 0 2px 8px rgba(40,30,15,.3) !important; font: 700 26px/1 system-ui, sans-serif; text-decoration: none; }
+html body.navmode .compass .s, html body.navmode .compass .c { fill: #16140f; }
+html body.navmode .compass a.route { background: #1446c8; border-color: #1446c8 !important; }  /* route up: blue, as before */
+html body.navmode .compass a.route .s, html body.navmode .compass a.route .c { fill: #fff; }
+html.night body.navmode :is(.leaflet-bar.compass a, .navzoom a, .navmenucell .navmenu) { background: #1b1916; color: #ece4d4; border-color: #ece4d4 !important; box-shadow: 0 2px 8px rgba(0,0,0,.54) !important; }
+html.night body.navmode .compass .s, html.night body.navmode .compass .c { fill: #ece4d4; }
+html.night body.navmode .compass a.route { background: #5b8dff; border-color: #5b8dff !important; }
+body.navmode .navui .navstop { left: 8px; top: 67px; width: 104px; height: 34px; border-radius: 999px; flex-direction: row; gap: 6px; }
+body.navmode .navui .navstop i { width: 12px; height: 12px; }
+body.navmode .navui .navstop span { font-size: 16px; letter-spacing: 0; }
+body.navmode .navui .navbig[hidden] ~ .navahead { top: 109px; }

@@ -84,7 +84,7 @@ function startNavigate(o) {
         <span class="nb-sun">${SUN(26)}<span><small>Dark</small><b class="nb-dark">--:--</b></span><i class="nb-dot">✓</i></span></div>
       <div class="nb-bar"><i></i></div><div class="nb-foot"><b class="nb-pct">0%</b><span><b class="nb-left">${t.km} km</b> to go</span></div>
     </div>
-    <button type="button" class="navstop" aria-label="Stop navigating" title="Stop navigating"><i></i><span>NAV</span></button>
+    <button type="button" class="navstop" aria-label="Stop navigating" title="Stop navigating"><i></i><span>End</span></button>
     <button type="button" class="navmenu" aria-label="Menu" title="Menu">☰</button>
     <div class="navsun" hidden><button type="button" class="ns-x" aria-label="Close">✕</button><div class="ns-body"></div></div>
     <div class="navprof" hidden></div>
@@ -114,6 +114,15 @@ function startNavigate(o) {
   big.onclick = () => setBig(false);
   q(".navstop").onclick = () => (o.onNavBtn ? o.onNavBtn() : stop(true));  // asks: ride back / stop / cancel (app.js)
   q(".navmenu").onclick = () => o.onMenu && o.onMenu();
+  // 🧭 Right-hand column (Chu 12/20, F2's layout in the live look): compass, +, −, ☰ stacked, 8 px apart, the same
+  // square buttons as LOCK / WALK. No location button in Navigate: the map comes back to you by itself after a pan.
+  const colBox = map.getContainer().querySelector(".leaflet-bottom.leaflet-right"), zoomEl = map.zoomControl && map.zoomControl.getContainer();
+  const zoomHome = zoomEl && zoomEl.parentNode, zoomNext = zoomEl && zoomEl.nextSibling, menuCell = L.DomUtil.create("div", "leaflet-control navmenucell");
+  if (colBox && zoomEl) {
+    const cmp = colBox.querySelector(".compass");
+    cmp ? cmp.after(zoomEl) : colBox.prepend(zoomEl); zoomEl.classList.add("navzoom");
+    zoomEl.after(menuCell); menuCell.append(q(".navmenu")); L.DomEvent.disableClickPropagation(menuCell);
+  }
   q(".ns-x").onclick = () => { sunBox.hidden = true; };
   map.on("click", closeSun);
   function closeSun() { if (!sunBox.hidden) { sunBox.hidden = true; setBig(true); } }
@@ -398,6 +407,7 @@ function startNavigate(o) {
     clearTimeout(smallT); clearTimeout(toastT); clearInterval(mapRetry);
     if (keep) saveState(); else try { localStorage.removeItem("cnx-nav"); } catch (e) {}
     g.remove(); sideOff(); removeEventListener("cnxnight", sideLook); map.off("zoomend", sideZoom); if (pin) pin.remove(); ui.remove();
+    menuCell.remove(); if (zoomEl && zoomHome) { zoomEl.classList.remove("navzoom"); zoomHome.insertBefore(zoomEl, zoomNext); }
     document.body.classList.remove("navmode"); map.cnxLead = 0;
     if (fromButton && o.onExit) o.onExit();
   }
