@@ -607,7 +607,7 @@
   let surfaceLayer = null;
   // Points of interest saved in the GPX (parking, viewpoints, temples): pins on the track page only.
   let poiLayer = null;
-  const POI_GLYPH = { parking: "P", water: "≈" };
+  const POI_GLYPH = { parking: "P", water: "≈", dust: "💨" };
   const poiIcon = p => L.divIcon({ className: `poi ${p.kind}`, html: POI_GLYPH[p.kind] || "★", iconSize: [22, 22] });
   const clearSurface = () => {
     if (poiLayer) { poiLayer.remove(); poiLayer = null; }
