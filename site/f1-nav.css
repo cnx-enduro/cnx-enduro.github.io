@@ -257,3 +257,34 @@ html.f1lay body.navmode .navui .navstop span::after { font-size: 20px; margin-le
 /* Navigate ☰ → Map type: little map pictures like the track page's picker (Chu 17 Dec) */
 html.f1lay .navmenusheet .mchoice .mpic { width: 64px; height: 42px; object-fit: cover; border-radius: 8px; flex: none; box-shadow: 0 1px 2px rgba(0,0,0,.2); }
 html.f1lay .navmenusheet .mchoice > i { width: 22px; flex: none; text-align: center; }
+
+/* Chu 23 Dec: the bar's three parts keep their own width, so the line never touches the arrival time */
+html.f1lay body.navmode .navmini .nm-cells > * { flex: 0 1 auto; }
+html.f1lay body.navmode .navmini .nm-cells > * + * { padding-left: 12px; }
+/* Chu 23 Dec: "Offline map saved" fits its pill, between WALK and the menu button */
+html.f1lay:root.paper body.navmode .navmapmsg { left: 50% !important; right: auto !important; transform: translateX(-50%); width: max-content !important; max-width: calc(100vw - 140px); box-sizing: border-box;
+  padding: 10px 14px !important; font-size: 18px !important; white-space: normal; }
+/* Chu 23 Dec: phone held sideways. Right column runs from the bottom up (menu, −, +, compass) with SOS alone in the corner;
+   the turn sign sits between the clock and SOS instead of pushing them down. */
+@media (max-height: 500px) and (orientation: landscape) {
+  html.f1lay:root.paper body.navmode:not(.walkguide) .navmenu { bottom: 12px !important; }
+  html.f1lay:root.paper body.navmode:not(.walkguide) .leaflet-control-zoom.navzoom { bottom: 48px !important; }  /* + its own 20 px margin */
+  html.f1lay:root.paper body.navmode:not(.walkguide) .leaflet-control-zoom.navzoom a + a { margin-top: 6px !important; }
+  html.f1lay:root.paper body.navmode:not(.walkguide) .leaflet-bar.compass { bottom: 180px !important; }
+  html.f1lay:root.paper body.navmode .navui.navui .navsos { top: 8px !important; right: 8px; }
+  html.f1lay:root.paper body.navmode .navui.navui .navclock { top: 8px !important; }
+  html.f1lay:root.paper body.navmode .navui.navui .navstop { top: 46px !important; }
+  html.f1lay:root.paper body.navmode .navui.navui :is(.navahead, .navoff) { top: 8px !important; left: 226px !important; right: 72px !important; max-width: 420px; }
+  html.f1lay:root.paper body.navmode .navui.navui:has(.navoff:not([hidden])) .navahead { top: 100px !important; }
+  html.f1lay body.navmode .navahead .na.turn.turn { min-height: 0; padding: 6px 14px; }
+  html.f1lay body.navmode .navahead .na.turn.turn svg { width: 52px !important; height: 52px !important; }
+  html.f1lay body.navmode .navahead .na.turn.turn b { font-size: 36px !important; }
+  html.f1lay body.navmode .navahead .na.turn.turn small { font-size: 20px !important; }
+  html.f1lay:root.paper body.navmode .navui.navui .navmini { right: auto; width: min(520px, calc(100vw - 86px)); }
+}
+/* sideways with the browser's address bar on: too short for one column, so SOS moves beside it and Lock beside Walk */
+@media (max-height: 339px) and (orientation: landscape) {
+  html.f1lay:root.paper body.navmode .navui.navui .navsos { right: 68px; }
+  html.f1lay:root.paper body.navmode .navui.navui :is(.navahead, .navoff) { right: 130px !important; }
+  html.f1lay:root.paper body.navmode:not(.walkguide) .leaflet-bar.rainlock { left: 69px !important; bottom: 137px !important; }
+}

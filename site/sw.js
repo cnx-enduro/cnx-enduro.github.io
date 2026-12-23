@@ -1,6 +1,9 @@
 // Background helper for no signal (a "service worker"). The phone runs it for this site only.
 // - Page files (page, scripts, styles, track data): always fetched fresh when there's signal, with a copy kept;
-//   with no signal (or no answer within 5 s) the kept copy is used, so the site opens in the hills.
+//   with no signal (or no answer within 2.5 s) the kept copy is used, so the site opens in the hills. After one slow
+//   answer the phone counts as "weak signal" for 20 s: the other files come from the kept copy at once, not 2.5 s each.
+// - Files with ?v=… in the address (scripts, styles): the address changes with the content, so a kept copy with the same
+//   address is always right and is used straight away.
 // - Offline map pieces (offline/tiles/…): from the phone first; they're stored when a rider taps 💾 on a track.
 // - 👥 Ride together's Firebase files from www.gstatic.com: kept after first use (cache first).
 // Other sites (OSM map, Esri, visit counter, Google form) are left alone.
@@ -24,8 +27,10 @@ self.addEventListener("fetch", e => {
   if (/\.zip$/i.test(url.pathname)) return;  // big downloads: not kept
   e.respondWith(freshFirst(req, url));
 });
+let weakTill = 0;
 async function freshFirst(req, url) {
   const c = await caches.open(SHELL);
+  if (url.searchParams.has("v")) { const same = await c.match(req); if (same) return same; }
   const keep = async res => {
     if (res.ok && res.type === "basic") {
       // one copy per file: drop older versions (style.css?v=… changes with every update)
@@ -37,8 +42,10 @@ async function freshFirst(req, url) {
   const kept = async () => (await c.match(req, { ignoreSearch: true })) ||
     (req.mode === "navigate" ? (await c.match(new URL("./", self.registration.scope).href, { ignoreSearch: true })) : undefined);
   const net = fetch(req).then(keep);
-  const first = await Promise.race([net.catch(() => "fail"), new Promise(r => setTimeout(r, 5000, "slow"))]);
+  const wait = Date.now() < weakTill ? 200 : 2500;
+  const first = await Promise.race([net.catch(() => "fail"), new Promise(r => setTimeout(r, wait, "slow"))]);
   if (first instanceof Response) return first;
+  if (first === "slow" && wait > 200) weakTill = Date.now() + 20000;
   const hit = await kept();
   if (hit) return hit;
   return net;  // nothing kept: wait for the network (or fail as usual)

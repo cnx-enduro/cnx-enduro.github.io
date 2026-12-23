@@ -1156,3 +1156,30 @@ html:root.paper #list .card.mine .stats > .nohours { display: none !important; }
 html:root.paper #list .card.mine .stats .onlyhere { font-style: normal; font-weight: 800; color: #8e24aa; }
 /* F2 (Chu 12/18): tighter letter-spacing on the three small headings under the track list (was .3em); "+" over ▶ unchanged */
 html:root.paper :is(#list .myhead .section, .addmine.section, .updates > summary.section) { letter-spacing: .1em; }
+
+/* Chu 23 Dec: end of ride on small phones: titles fit the width, and the Home step's picture sits beside its words so
+   "Send to home" and "Go home" are on the first screen */
+html.f1lay:root.paper .recbox.ef.ef :is(h3, .ef-h) { font-size: min(36px, 8.9vw) !important; }
+html.f1lay:root.paper .recbox.ef.ef:has(.recstats) .ef-h { font-size: min(42px, 11vw) !important; }
+@media (max-height: 890px) { html.f1lay:root.paper .recbox.ef.ef .ef-mini { height: 108px !important; } }
+@media (max-height: 760px) {
+  html.f1lay:root.paper .recbox.ef.ef { padding: 14px 16px 14px !important; }
+  html.f1lay:root.paper .recbox.ef.ef .ef-steps { margin-bottom: 8px; }
+  html.f1lay:root.paper .recbox.ef.ef .ef-steps span { font-size: 15px !important; gap: 3px; }
+  html.f1lay:root.paper .recbox.ef.ef .ef-steps span b { width: 38px !important; height: 38px !important; font-size: 21px !important; }
+  html.f1lay:root.paper .recbox.ef.ef .ef-steps span + span::before { top: 19px !important; height: 8px !important; margin-top: -4px !important; }
+  html.f1lay:root.paper .recbox.ef.ef .ef-sub { font-size: 15px !important; margin: 4px 10px 8px !important; }
+  html.f1lay:root.paper .recbox.ef.ef .ef-card { flex-direction: row; align-items: center; gap: 12px; padding: 8px 10px !important; text-align: left; margin-bottom: 8px; }
+  html.f1lay:root.paper .recbox.ef.ef .ef-mini { width: 104px !important; height: 72px !important; flex: none; }
+  html.f1lay:root.paper .recbox.ef.ef .ef-card b { font-size: 18px !important; }
+  html.f1lay:root.paper .recbox.ef.ef .ef-card small { font-size: 14px !important; }
+  html.f1lay:root.paper .recbox.ef.ef .recname { height: 46px !important; }
+  html.f1lay:root.paper .recbox.ef.ef .btn.ef-go { height: 56px !important; font-size: 23px !important; margin-top: 10px !important; }
+  html.f1lay:root.paper .recbox.ef.ef .ef-skip { font-size: 20px !important; margin: 10px auto 2px !important; }
+  html.f1lay:root.paper .recbox.ef.ef .ef-opts { gap: 8px !important; }
+  html.f1lay:root.paper .recbox.ef.ef .ef-opts button { min-height: 46px !important; font-size: 21px !important; }
+}
+/* Chu 23 Dec: the OFFLINE label clears the scale bar on the track page too */
+html.f1lay:root.paper body:not(.navmode):not(.walkguide) #map.ontrack .leaflet-bottom.leaflet-left > .leaflet-bar.offsave { margin-bottom: 56px !important; }
+/* Chu 23 Dec: the line under the title fits narrow phones */
+@media (max-width: 385px) { html.f1lay:root.paper .top #subtitle { font-size: 10.5px !important; letter-spacing: 0 !important; } }

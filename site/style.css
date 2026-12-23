@@ -1276,3 +1276,11 @@ html.paper #list .card.mine .swatch { background: #8e24aa !important; }
   padding: 6px 6px 6px 14px; border-radius: 999px; background: #1e9e4a; color: #fff; font-weight: 700; font-size: 15px; box-shadow: 0 3px 12px rgba(0,0,0,.35); white-space: nowrap; }
 .homegoing .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #fff; margin-right: 6px; animation: recblink 1s infinite; }
 .homegoing button { height: 36px; padding: 0 14px; border: 0; border-radius: 999px; background: #fff; color: #0f5a2a; font: inherit; font-weight: 800; cursor: pointer; }
+
+/* Navigate always fills the whole screen, also with the phone held sideways (Chu 23 Dec: over 820 px wide it got the
+   computer layout, so the header and the track page squeezed the map into a corner) */
+body.navmode .mapwrap { transition: none; }  /* full size at once, so the dot is placed right when the phone turns */
+@media (max-width: 820px) { body.navmode:not(.reporting) .mapwrap { height: 100vh !important; height: 100svh !important; } }
+@media (min-width: 821px) and (max-height: 500px) and (orientation: landscape) {
+  body.navmode:not(.reporting) .mapwrap { position: fixed !important; inset: 0 !important; height: auto !important; z-index: 50 !important; }
+}

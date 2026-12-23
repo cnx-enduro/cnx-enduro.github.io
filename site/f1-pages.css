@@ -595,3 +595,6 @@ body.f1p.gj h1:not(#f1) { font-size: min(44.5px, 11vw) !important; }
 body.f1p.gj h1 .jbike { width: min(104px, 25.5vw); }
 /* F2: leaders (same GPT frame as Riders) */
 body.f1p.riders #slides { margin-top: 18px; }
+
+/* Chu 23 Dec: the danger line is never cut on narrow phones */
+@media (max-width: 385px) { html.paper body.f1p:not(.guide) .hero .q p { white-space: normal; text-overflow: clip; } }
