@@ -1299,3 +1299,13 @@ body.navmode .navui .navstop { left: 8px; top: 67px; width: 104px; height: 34px;
 body.navmode .navui .navstop i { width: 12px; height: 12px; }
 body.navmode .navui .navstop span { font-size: 16px; letter-spacing: 0; }
 body.navmode .navui .navbig[hidden] ~ .navahead { top: 109px; }
+
+/* Navigate always fills the whole screen, also with the phone held sideways (Chu 23 Dec: over 820 px wide it got the
+   computer layout, so the header and the track page squeezed the map into a corner) */
+body.navmode .mapwrap { transition: none; }  /* full size at once, so the dot is placed right when the phone turns */
+@media (max-width: 820px) { body.navmode:not(.reporting) .mapwrap { height: 100vh !important; height: 100svh !important; } }
+@media (min-width: 821px) and (max-height: 500px) and (orientation: landscape) {
+  body.navmode:not(.reporting) .mapwrap { position: fixed !important; inset: 0 !important; height: auto !important; z-index: 50 !important; }
+}
+/* "Offline map saved" sits above the height box, not behind it (Chu 23 Dec) */
+body.navmode .navmapmsg { bottom: 82px; max-width: calc(100vw - 132px); box-sizing: border-box; white-space: normal; }

@@ -386,6 +386,8 @@ function startNavigate(o) {
   // ---- go ----
   document.body.classList.add("navmode");
   map.cnxLead = 0.29;  // your dot 79% down the screen: more of the way ahead (Chu 11/21)
+  let lowPx = 0;  // how much of the map's bottom the small card covers (kept while the big box is open)
+  map.cnxLow = () => { const c = map.getContainer().querySelector(".navprof"); if (c && c.offsetHeight) lowPx = map.getContainer().getBoundingClientRect().bottom - c.getBoundingClientRect().top; return lowPx; };
   loc.on(); loc.routeUp();
   // Offline map: saved by itself, no question (Chu 11/21). "✓ Offline map saved" for 3 s; a failure stays up
   // as "⚠ Offline map not saved" and keeps retrying every minute while there's signal.
@@ -408,7 +410,7 @@ function startNavigate(o) {
     if (keep) saveState(); else try { localStorage.removeItem("cnx-nav"); } catch (e) {}
     g.remove(); sideOff(); removeEventListener("cnxnight", sideLook); map.off("zoomend", sideZoom); if (pin) pin.remove(); ui.remove();
     menuCell.remove(); if (zoomEl && zoomHome) { zoomEl.classList.remove("navzoom"); zoomHome.insertBefore(zoomEl, zoomNext); }
-    document.body.classList.remove("navmode"); map.cnxLead = 0;
+    document.body.classList.remove("navmode"); map.cnxLead = 0; map.cnxLow = null;
     if (fromButton && o.onExit) o.onExit();
   }
   // pause = leave the map view but keep the ride's state (☰ → Back to track page, another page): ▶ Back to Navigate
