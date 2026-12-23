@@ -241,6 +241,7 @@ function addLocate(map, whereText, routeBearing) {
     map.setBearing(-h); cmpShow();
     if (follow && last && map.cnxLead) map.panTo(aim(last), { animate: false });  // turning moves the dot: put it back low
   };
+  map.on("resize", () => { if (follow && last && map.cnxLead) map.panTo(aim(last), { animate: false }); });  // phone turned: dot back in its place at once
   const cmpFix = () => {  // called on every GPS fix
     if (!routeBearing) return;
     const moved = prev && last.distanceTo(prev) >= 15;
@@ -281,7 +282,8 @@ function addLocate(map, whereText, routeBearing) {
   const aim = ll => {
     if (!map.cnxLead) return ll;
     const p = map.latLngToContainerPoint(ll), sz = map.getSize();
-    return map.containerPointToLatLng([p.x, p.y - sz.y * map.cnxLead]);
+    // never behind the bottom card: on a phone held sideways that card covers a third of the map (Chu 23 Dec)
+    return map.containerPointToLatLng([p.x, p.y - Math.min(sz.y * map.cnxLead, Math.max(0, sz.y / 2 - (map.cnxLow ? map.cnxLow() : 0) - 30))]);
   };
   // Thin bright green line from the dot = where the phone points (its compass), whenever location is ON (Chu 11/21).
   // iPhone asks once ("Allow motion & orientation") when location is turned on; it must be asked straight from the tap.
