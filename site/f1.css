@@ -1182,4 +1182,4 @@ html.f1lay:root.paper .recbox.ef.ef:has(.recstats) .ef-h { font-size: min(42px, 
 /* Chu 23 Dec: the OFFLINE label clears the scale bar on the track page too */
 html.f1lay:root.paper body:not(.navmode):not(.walkguide) #map.ontrack .leaflet-bottom.leaflet-left > .leaflet-bar.offsave { margin-bottom: 56px !important; }
 /* Chu 23 Dec: the line under the title fits narrow phones */
-@media (max-width: 385px) { html.f1lay:root.paper .top #subtitle { font-size: 10.5px !important; letter-spacing: 0 !important; } }
+@media (max-width: 385px) { html.f1lay:root.paper .top #subtitle { font-size: 10px !important; letter-spacing: 0 !important; } }
