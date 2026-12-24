@@ -1031,12 +1031,22 @@
   map.cnxEnd = {
     track: () => { const e = endTrack; endTrack = null; return e && Date.now() - e.at < 15000 ? e : null; },  // only the ride that just stopped
     post: tnPost,
-    liveOn: () => { const w = homeWasLive; homeWasLive = false; return w; },
+    liveOn: () => { const w = homeWasLive, h = homeStore.get(); homeWasLive = false; return h && h.going ? "going" : w; },
+    liveUrl: () => { const h = homeStore.get(); return h ? homeUrl(h.id) : null; },
     imHome: () => imHome(),
     home: async done => {
       const id = newId();
       await homeWrite(id, { n: cnxName.get(), ...(done.track ? { track: done.track.id, tn: done.track.name } : {}), km: +done.km.toFixed(1),
         start: done.start, ended: done.end, done: +done.km.toFixed(2), line: thin(done.line, 300) });
+      return { url: homeUrl(id) };
+    },
+    // 🏠 "Keep following me home" ticked at the end of a ride (Chu 12/24, app only): the same page, live until "I'm home ✓"
+    follow: async done => {
+      const id = newId(), km = +done.km.toFixed(2);
+      await homeWrite(id, { n: cnxName.get(), ...(done.track ? { track: done.track.id, tn: done.track.name } : {}), km: +done.km.toFixed(1),
+        start: done.start, ended: null, going: "home", done: km, line: thin(done.line, 300) });
+      homeGoing({ id, track: done.track ? done.track.id : null, start: done.start, going: Date.now(), done: km });
+      if (!(map.cnxLocate && map.cnxLocate.where())) map.once("whereupdate", homeTick);  // the first spot goes out at once, not a minute later
       return { url: homeUrl(id) };
     },
   };

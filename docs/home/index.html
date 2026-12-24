@@ -90,14 +90,14 @@ header { padding: 12px 16px 10px; background: var(--card); border-bottom: 1px so
     const me = d.lat != null ? [d.lat, d.lng] : d.line && d.line.length ? d.line[d.line.length - 1] : null;
     if (t) {
       add(L.polyline(t.line, { color: "#fbf8f1", weight: 9, opacity: .9 }));
-      add(L.polyline(t.line, { color: ended && d.line ? "#8a8f98" : "#1446c8", weight: 5, opacity: ended && d.line ? .6 : 1 }));
+      add(L.polyline(t.line, { color: (ended || going) && d.line ? "#8a8f98" : "#1446c8", weight: 5, opacity: (ended || going) && d.line ? .6 : 1 }));
       add(L.marker(t.line[t.line.length - 1], { icon: icon('<div class="flag">🏁</div>', [24, 24]) }));
     }
     if (d.line && d.line.length > 1) add(L.polyline(d.line, { color: "#1446c8", weight: 5 }));
     if (me) add(L.marker(me, { icon: icon(`<div style="position:relative"><div class="dot ${ended ? "end" : lost ? "lost" : ""}"></div><span class="tag">${esc(name)} · ${ended ? "done ✓" : lost ? hhmm(lastAt) : "now"}</span></div>`) }));
-    if (!fitted) {
+    if (!fitted || (going && me && !map.getBounds().contains(me))) {  // on the way home the dot leaves the track: keep it in the picture
       const pts = [...(t ? t.line : []), ...(d.line || []), ...(me ? [me] : [])];
-      if (pts.length) map.fitBounds(L.latLngBounds(pts), { padding: [24, 24] }); else map.setView([18.79, 98.98], 10);
+      if (pts.length) map.fitBounds(L.latLngBounds(pts), { paddingTopLeft: [24, 24], paddingBottomRight: [going ? 110 : 24, 24] }); else map.setView([18.79, 98.98], 10);
       fitted = true;
     }
     // card

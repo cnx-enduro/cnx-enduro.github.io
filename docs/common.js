@@ -915,6 +915,7 @@ function addRecord(map) {
     const bar = i => steps.length < 2 ? "" : `<div class="ef-steps">${steps.map((k, j) =>
       `<span class="${j < i ? "done" : j === i ? "now" : ""}"><b>${j < i ? "✓" : j + 1}</b>${LABEL[k]}</span>`).join("")}</div>`;
     let i = 0;
+    let followed = false;  // step 3: "Keep following me home" was just switched on here
     const next = () => { i++; if (i >= steps.length) { closeSheet(); show(); return; } render(); };
     const letGo = keep => { const r = rec; rec = null; forget(); if (keep) keepLast(r); undraw(); show(); };  // saved or skipped: off the phone (skipped: kept 7 days as "Last ride")
     const nameRow = () => cnxName.get() ? "" : `<label>Your first name<span class="recname"><input class="ef-name" type="text" maxlength="16" autocomplete="given-name" placeholder="e.g. Ben"></span></label>`;
@@ -985,6 +986,8 @@ function addRecord(map) {
           next();
         };
       } else if (k === "home") {
+        // 🏠 "Keep following me home" (Chu 12/24), Android app only: a web page loses GPS once Google Maps is in front
+        const canFollow = !!(window.CNXApp && end.follow);
         const live = end.liveOn ? end.liveOn() : false;  // true: home followed the ride · "going": still following, until "I'm home" (app)
         const mini = (() => {  // the ride as a small drawing for the card
           const L0 = done.line.filter((_, j) => j % Math.max(1, Math.floor(done.line.length / 80)) === 0);
@@ -1001,17 +1004,22 @@ function addRecord(map) {
         // "Your location" (so Google Maps offers live turn-by-turn Start; a fixed start point only gives a preview), and each
         // rider picks their own saved Home. Nothing is stored. Opens the Google Maps app on Android (also from the app).
         const goHome = `<a class="btn ef-gohome" href="https://www.google.com/maps/dir/?api=1&travelmode=driving" target="_blank" rel="noopener">🧭 Go home <small>Google Maps</small></a>`;
-        box.innerHTML = `${bar(i)}<h3 class="ef-h">${live === "going" ? "Home is still following you" : "Tell home you're done"}</h3>
-          <p class="ef-sub">${live === "going" ? "Their page says you're on the way home. Tap I'm home ✓ when you're there." : live ? "Home was following you: their page now says ride ended ✓" : "They get your ride on a map"}</p>
+        box.innerHTML = `${bar(i)}<h3 class="ef-h">${live === "going" ? (followed ? "Home is following you" : "Home is still following you") : "Tell home you're done"}</h3>
+          <p class="ef-sub">${live === "going" ? "Their page says you're on the way home. Tap I'm home ✓ when you're there. <button type=\"button\" class=\"ef-again\">Send the link again</button>" : live ? "Home was following you: their page now says ride ended ✓" : "They get your ride on a map"}</p>
           <div class="ef-card">${mini}<div><b>${who} ride · finished ✓</b><small>${trk ? esc(trk.name) + " · " : ""}${km.toFixed(1)} km · ${hm}</small></div></div>
           ${live === "going" ? `${goHome}<button type="button" class="btn primary ef-go ef-home">🏠 I'm home ✓</button><button type="button" class="ef-skip">Close · keep sharing</button>` :
           live ? `${goHome}<button type="button" class="btn primary ef-go ef-done">Done</button>` :
-          `${nameRow()}<button type="button" class="btn primary ef-go">🏠 Send to home…</button><div class="ef-linkrow" hidden><input class="ef-link" readonly><button type="button" class="ef-copy">Copy</button></div>
+          `${nameRow()}${canFollow ? `<label class="ef-follow"><input type="checkbox"><span><b>Keep following me home</b><small>Live until you tap I'm home ✓</small></span></label>` : ""}<button type="button" class="btn primary ef-go">🏠 Send to home…</button><div class="ef-linkrow" hidden><input class="ef-link" readonly><button type="button" class="ef-copy">Copy</button></div>
           ${goHome}<button type="button" class="ef-skip">Skip · Done</button>
           <p class="ef-small">LINE, WhatsApp, Messages… your phone asks which</p>`}<p class="recmsg small" role="status"></p>`;
         const msg = box.querySelector(".recmsg");
+        const sendLive = async url => {
+          const r = await cnxShareLink(`🏠 ${cnxName.get()} is on the way home: see where I am`, url), m = box.querySelector(".recmsg");
+          if (r === "copied" && m) m.textContent = "The share list didn't open: the link is copied. Paste it in a chat.";
+        };
         if (live === "going") {
           box.querySelector(".ef-home").onclick = () => { end.imHome && end.imHome(); next(); };
+          box.querySelector(".ef-again").onclick = () => sendLive(end.liveUrl());
           box.querySelector(".ef-skip").onclick = next; return;
         }
         if (live) { box.querySelector(".ef-done").onclick = next; return; }
@@ -1022,9 +1030,18 @@ function addRecord(map) {
           cnxToast("✓ Link copied<small>Paste it in a chat</small>", 3000);
         };
         let made = null;
+        const follow = box.querySelector(".ef-follow input");
+        const label = () => { go.textContent = follow && follow.checked ? "🏠 Send live link…" : "🏠 Send to home…"; };
+        if (follow) follow.onchange = label;
         go.onclick = async () => {
           if (!takeName()) { msg.textContent = "Add your first name, so home knows it's you."; return; }
           msg.textContent = "";
+          if (follow && follow.checked) {  // live until "I'm home ✓": GPS is on before another app comes in front
+            go.disabled = follow.disabled = true; go.textContent = "Making the link…";
+            let url = null; try { url = (await end.follow(done)).url; } catch (e) {}
+            if (!url) { go.disabled = follow.disabled = false; label(); msg.textContent = "📵 No signal: try again when you have signal."; return; }
+            followed = true; render(); sendLive(url); return;
+          }
           if (!made) {
             go.disabled = true; go.textContent = "Making the link…";
             try { made = await end.home(done); } catch (e) { made = null; }
