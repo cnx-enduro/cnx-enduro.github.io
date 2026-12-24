@@ -1272,6 +1272,14 @@ html.paper #list .card.mine .swatch { background: #8e24aa !important; }
 .ef-gohome small { font-weight: 400; opacity: .7; }
 .leaflet-bar.reclast a { width: auto !important; padding: 0 12px; height: 36px !important; line-height: 36px !important; white-space: nowrap; font-weight: 700; font-size: 14px; border-radius: 18px !important; }
 .leaflet-bar.reclast { border-radius: 18px; }
+/* 🏠 "Keep following me home" on the last end-of-ride step (Android app, Chu 12/24) */
+.recbox .ef-follow { display: flex; align-items: center; gap: 12px; margin: 0 0 10px; padding: 9px 12px; border: 2px solid #4a4f57; border-radius: 12px; text-align: left; cursor: pointer; }
+.recbox .ef-follow input { flex: none; width: 24px; height: 24px; margin: 0; accent-color: #1e9e4a; }
+.ef-follow span { flex: 1; min-width: 0; } .ef-follow b { display: block; font-size: 17px; line-height: 1.2; } .ef-follow small { display: block; font-size: 13px; line-height: 1.25; opacity: .75; }
+.recbox .ef-follow:has(:checked) { border-color: #1e9e4a; box-shadow: 0 0 0 1px #1e9e4a; }
+.ef-again { padding: 4px 0; border: 0; background: none; color: inherit; font: inherit; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+html.paper .recbox .ef-follow { border-color: #16140f; background: #fff; color: #16140f; font-family: "Iowan Old Style", "Palatino", Georgia, serif; }
+html.paper .recbox .ef-follow:has(:checked) { border-color: #1e9e4a; background: rgba(30,158,74,.12); }
 .homegoing { position: fixed; left: 50%; top: calc(env(safe-area-inset-top, 0px) + 8px); transform: translateX(-50%); z-index: 1200; display: flex; align-items: center; gap: 10px;
   padding: 6px 6px 6px 14px; border-radius: 999px; background: #1e9e4a; color: #fff; font-weight: 700; font-size: 15px; box-shadow: 0 3px 12px rgba(0,0,0,.35); white-space: nowrap; }
 .homegoing .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #fff; margin-right: 6px; animation: recblink 1s infinite; }
