@@ -651,9 +651,12 @@
 
   // Directions to start first, a little stronger than Download GPX, with the Google Maps pin so riders know where it
   // opens (Chu 11/26). The pin is drawn here (red / yellow / green / blue with a white dot), no image to load.
-  const GMAPS_PIN = `<svg class="gpin" viewBox="0 0 24 34" width="17" height="24" aria-hidden="true"><defs><clipPath id="gpc"><path d="M12 0C5.4 0 0 5.3 0 11.9 0 20.8 12 34 12 34s12-13.2 12-22.1C24 5.3 18.6 0 12 0z"/></clipPath></defs>` +
-    `<g clip-path="url(#gpc)"><path d="M0 0h24v34H0z" fill="#34a853"/><path d="M-2 -2h28L4 22-2 16z" fill="#4285f4"/><path d="M8 -2h18v14L14 6z" fill="#ea4335"/><path d="M26 12v6L13 34 9 30z" fill="#fbbc04"/></g>` +
-    `<circle cx="12" cy="11.6" r="4.4" fill="#fff"/></svg>`;
+  // Google Maps' own pin as it looks since 2026: a ring of soft colour, drawn as slices of 15° (Chu 30 Dec)
+  const GMAPS_PIN = `<svg class="gpin" viewBox="26 7 140 178" width="19" height="24" aria-hidden="true"><defs><clipPath id="gpc"><path d="M96 8c38.11 0 69 30.89 69 69 0 14.15-4.26 27.31-11.57 38.26-14.46 21.66-37.07 37.94-48.72 61.23l-1.54 3.07c-1.48 2.96-4.33 4.44-7.18 4.44s-5.69-1.48-7.17-4.44l-1.54-3.07c-11.65-23.29-34.25-39.57-48.71-61.23C31.26 104.31 27 91.15 27 77 27 38.89 57.89 8 96 8zm0 31.99c-20.43 0-37 16.57-37 37s16.56 37 37 37 37-16.57 37-37-16.57-37-37-37z"/></clipPath></defs><g clip-path="url(#gpc)">` +
+    "5780fd 3b85fe 308bf9 2395e7 11a1cc 06aaae 09b486 0cb96c 0eba62 0dbb66 0dba68 0ebb63 19bd61 3ec560 85cf46 cfd324 f5c414 fe9b1a fe6b2d fc4c3e f64952 e65682 c469c3 8c77ed".split(" ").map((c, k) => {
+      const at = d => (96 + 150 * Math.sin(d * Math.PI / 180)).toFixed(1) + " " + (77 - 150 * Math.cos(d * Math.PI / 180)).toFixed(1), a = k * 15 - 7.5;
+      return `<path d="M96 77L${at(a)}L${at(a + (k < 23 ? 18 : 15))}z" fill="#${c}"/>`;
+    }).join("") + "</g></svg>";
   function go(id) { location.hash = id ? "#" + id : ""; }
 
   // ▶ Navigate (nav.js): the map fills the phone screen, surface colours off, the route drawn blue / grey.

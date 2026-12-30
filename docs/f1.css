@@ -1075,7 +1075,9 @@ html.f1lay:root.paper body:not(.navmode) #detail .detail-head .chip { font-size:
 html.f1lay:root.paper body:not(.navmode) #detail .actions { margin-top: 10px !important; gap: 7px 6px !important; }
 html.f1lay:root.paper body:not(.navmode) #detail .actions :is(#navGo, #rideGo) { min-height: 0 !important; height: 40px !important; padding: 0 8px !important; font-size: 19px !important; border-radius: 13px !important; }
 html.f1lay:root.paper body:not(.navmode) #detail .actions :is(.dirgo, a.btn, #qrBtn):not(#navGo):not(#rideGo) { min-height: 0 !important; height: 32px !important; padding: 0 12px !important; font-size: 14px !important; border-radius: 999px !important; }
-html.f1lay:root.paper body:not(.navmode) #detail .actions .dirgo :is(svg, img, .f1ic, b[data-ic]) { display: none !important; }
+/* Chu 30 Dec: the Google Maps pin shows on "Directions to start" (F2 hid it) */
+html.f1lay:root.paper body:not(.navmode) #detail .actions .dirgo { display: flex !important; align-items: center; justify-content: center; gap: 6px; white-space: nowrap; }
+html.f1lay:root.paper body:not(.navmode) #detail .actions .dirgo .gpin { display: block !important; width: auto !important; height: 19px !important; flex: none; margin: 0 !important; }
 html.f1lay:root.paper body:not(.navmode) #detail p.share.small { display: none !important; }
 /* F2: Home (gpt_phone_F1_paperhills): GPT map height, OFFLINE button, scale bar left of the no-ride line */
 @media (max-width: 760px) {
