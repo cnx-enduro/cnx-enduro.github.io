@@ -34,9 +34,8 @@ html:root.paper :is(h1, h2, h3, h4, h5, h6, b, strong, summary, label, button, t
    (img/f1/header-hills*.svg, ~1 KB each) so they stay sharp on any screen and the trail starts at the pin. ---------- */
 html:root.paper .top {
   position: relative; border-bottom: 0; padding: 12px 16px 12px; align-items: flex-start;
-  background: url("img/f1/header-hills.svg") left top / 390px 190px no-repeat,
+  background: url("img/f1/header-hills.svg") left top / 1100px 190px no-repeat,
     linear-gradient(#7cc243, #7cc243) left bottom / 100% 40px no-repeat,
-    url("img/f1/header-hills-wide.svg") left top / 1600px 190px no-repeat,
     var(--f1-grain), var(--f1-mint); }
 html:root.paper .top::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: var(--f1-grain); }
 html:root.paper .brand { position: relative; z-index: 1; padding-left: 70px; min-height: 64px; }
@@ -1191,3 +1190,15 @@ html.f1lay:root.paper .recbox.ef.ef label.ef-follow input { width: 28px !importa
 html.f1lay:root.paper .recbox.ef.ef .ef-follow b { font: 900 18px/1.2 "Nunito F1", sans-serif !important; color: #0e3d1a !important; }
 html.f1lay:root.paper .recbox.ef.ef .ef-follow small { font: 800 14px/1.25 "Nunito F1", sans-serif !important; color: #0e3d1a !important; opacity: 1; margin: 0 !important; }
 html.f1lay:root.paper .recbox.ef.ef label.ef-follow:has(:checked) { border-color: #14532b !important; background: #e9f2d6 !important; }
+/* the narrowest phones (Chu 30 Dec): all 5 pills fit, "Share" was cut */
+@media (max-width: 385px) { html:root.paper .toplinks { gap: 3px; } html:root.paper .toplinks a { font-size: 10.5px; padding: 8px 6px 7px; } }
+/* 💾 Last ride / 🏠 Send to home on the map: cream with the dark-green ring, as the other map buttons */
+html:root.paper .leaflet-bar.reclast { border-radius: 20px !important; box-shadow: 0 3px 0 rgba(13,58,28,.35), 0 5px 12px rgba(13,58,28,.2) !important; }
+html:root.paper .leaflet-bar.reclast a { height: 40px !important; line-height: 35px !important; border: 2.5px solid var(--f1-ink) !important; border-radius: 20px !important;
+  background: #fbf3d6 !important; color: var(--f1-ink) !important; font-family: var(--f1-font) !important; font-weight: 800; font-size: 14.5px; }
+@media (max-width: 385px) { html.f1lay:root.paper .lvfold .lvf-t { font-size: 17px !important; } html.f1lay:root.paper .lvf-dots { margin-right: 4px; } html.f1lay:root.paper .lvf-dots i { width: 30px; } }
+/* Track editors: the line under the title wraps (it was cut and made the whole page wider than the phone) */
+html:root.paper .top p.muted:not(#subtitle) { white-space: normal; }
+html:root.paper .page { box-sizing: border-box; width: 100%; min-width: 0; }
+html:root.paper .page :is(code, .btn, a) { white-space: normal; overflow-wrap: anywhere; }
+html:root.paper .page :is(select, input, pre, img) { max-width: 100%; box-sizing: border-box; }

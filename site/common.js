@@ -955,6 +955,15 @@ function addRecord(map) {
   let lastBtn = null;
   const lastShow = () => { if (lastBtn) lastBtn.parentElement.style.display = !on && !rec && getLast() ? "" : "none"; };
   const keepLast = r => { try { if (r && r.pts.length > 1) localStorage.setItem(LAST_KEY, JSON.stringify({ start: r.start, name: r.name, pts: r.pts, kept: Date.now() })); } catch (e) {} lastShow(); };
+  // 🏠 "Send to home" tapped with no signal (Chu 12/30, on the Poco): the finished ride waits on the phone for a day, and a
+  // "🏠 Send to home" button on the map opens that step again. Before, closing the window lost it.
+  const HOME_KEY = "cnx-home-wait";
+  const getHome = () => { try { const h = JSON.parse(localStorage.getItem(HOME_KEY));
+    if (h && Array.isArray(h.line) && Date.now() - h.kept < 864e5) return h; localStorage.removeItem(HOME_KEY); } catch (e) {} return null; };
+  let homeBtn = null;
+  const homeShow = () => { if (homeBtn) homeBtn.parentElement.style.display = !on && !rec && !sheet && getHome() ? "" : "none"; };
+  const keepHome = d => { try { if (!d) localStorage.removeItem(HOME_KEY);
+    else { const st = Math.max(1, Math.ceil(d.line.length / 300)); localStorage.setItem(HOME_KEY, JSON.stringify({ ...d, line: d.line.filter((_, j) => j % st === 0 || j === d.line.length - 1), kept: Date.now() })); } } catch (e) {} homeShow(); };
   document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") flush(); });
   addEventListener("pagehide", flush);
   const meters = pts => { let d = 0; for (let i = 1; i < pts.length; i++) d += L.latLng(pts[i - 1][0], pts[i - 1][1]).distanceTo([pts[i][0], pts[i][1]]); return d; };
@@ -978,7 +987,7 @@ function addRecord(map) {
   };
   const undraw = () => { if (line) { map.removeLayer(line); map.removeLayer(casing); line = casing = null; } };
   const show = () => {
-    lastShow();
+    lastShow(); homeShow();
     if (!btn) return;
     btn.classList.toggle("on", on); sign.hidden = !on; btn.classList.toggle("auto", !!(on && rec && rec.auto));
     btn.parentElement.style.display = on ? "" : "none";
@@ -1026,19 +1035,21 @@ function addRecord(map) {
     }
     dl(); return "saved";
   };
-  const closeSheet = () => { if (sheet) { sheet.remove(); sheet = null; } };
+  const closeSheet = () => { if (sheet) { sheet.remove(); sheet = null; } homeShow(); };
   // ⏹ After a ride (Chu 11/28): ONE window, three steps, each with Skip, one at a time:
   //   1 Save your ride (GPX file) → 2 How was the track? (only after Navigate on a track) → 3 Tell home you're done.
   // Steps 2 and 3 come from the page (map.cnxEnd, set in app.js): track() → {id, name, km} or null,
   // post(trackId, report) → Promise, home(ride) → Promise<{ url }>, liveOn() → true when home already follows live.
   // A ride stopped earlier and not saved yet ("unfinished") shows only step 1, as before.
-  const openSheet = unfinished => {
+  // kept = a finished ride that found no signal at step 3 (getHome): only that step, again.
+  const openSheet = (unfinished, kept) => {
     closeSheet();
-    const km = meters(rec.pts) / 1000, climb = climbOf(rec.pts), last = rec.pts[rec.pts.length - 1];
-    const end = map.cnxEnd || {}, trk = !unfinished && end.track ? end.track() : null;
-    const steps = unfinished ? ["save"] : ["save", ...(trk && end.post ? ["track"] : []), ...(end.home ? ["home"] : [])];
+    const pts = kept ? [] : rec.pts;
+    const km = kept ? kept.km : meters(pts) / 1000, climb = kept ? null : climbOf(pts), last = pts[pts.length - 1];
+    const end = map.cnxEnd || {}, trk = kept ? kept.track : !unfinished && end.track ? end.track() : null;
+    const steps = kept ? ["home"] : unfinished ? ["save"] : ["save", ...(trk && end.post ? ["track"] : []), ...(end.home ? ["home"] : [])];
     // what steps 2-3 need, kept before the ride itself is let go
-    const done = { start: rec.start, end: last ? last[3] : Date.now(), km, climb, line: rec.pts.map(p => [p[0], p[1]]), track: trk };
+    const done = kept || { start: rec.start, end: last ? last[3] : Date.now(), km, climb, line: rec.pts.map(p => [p[0], p[1]]), track: trk };
     sheet = document.createElement("div"); sheet.className = "recsheet";
     sheet.innerHTML = `<div class="recdim"></div><div class="recbox ef" role="dialog" aria-label="After your ride"></div>`;
     document.body.appendChild(sheet);
@@ -1153,7 +1164,9 @@ function addRecord(map) {
           box.querySelector(".ef-skip").onclick = next; return;
         }
         if (live) { box.querySelector(".ef-done").onclick = next; return; }
-        box.querySelector(".ef-skip").onclick = next;
+        let waits = false;  // no signal: the ride is kept for later
+        const noSignal = () => { waits = true; keepHome(done); go.after(msg); msg.textContent = "📵 No signal. Your ride is kept: tap 🏠 Send to home on the map when you have signal."; };
+        box.querySelector(".ef-skip").onclick = () => { if (kept && !waits) keepHome(null); next(); };
         const go = box.querySelector(".ef-go"), row = box.querySelector(".ef-linkrow"), link = box.querySelector(".ef-link");
         box.querySelector(".ef-copy").onclick = async () => {
           link.select(); try { await navigator.clipboard.writeText(link.value); } catch (e) { try { document.execCommand("copy"); } catch (e2) {} }
@@ -1169,18 +1182,19 @@ function addRecord(map) {
           if (follow && follow.checked) {  // live until "I'm home ✓": GPS is on before another app comes in front
             go.disabled = follow.disabled = true; go.textContent = "Making the link…";
             let url = null; try { url = (await end.follow(done)).url; } catch (e) {}
-            if (!url) { go.disabled = follow.disabled = false; label(); msg.textContent = "📵 No signal: try again when you have signal."; return; }
-            followed = true; render(); sendLive(url); return;
+            if (!url) { go.disabled = follow.disabled = false; label(); noSignal(); return; }
+            waits = false; keepHome(null); followed = true; render(); sendLive(url); return;
           }
           if (!made) {
             go.disabled = true; go.textContent = "Making the link…";
             try { made = await end.home(done); } catch (e) { made = null; }
             go.disabled = false; go.innerHTML = `<b class="ic" data-ic="home">🏠</b> Send to home…`;
-            if (!made || !made.url) { made = null; msg.textContent = "📵 No signal: try again when you have signal."; return; }
+            if (!made || !made.url) { made = null; noSignal(); return; }
             link.value = made.url; row.hidden = false;  // the link stays on screen: copy it by hand if the share list won't open
           }
           const text = `🏠 ${cnxName.get()}: ride finished ✓ ${trk ? trk.name + ", " : ""}${km.toFixed(1)} km`;
           const r = await cnxShareLink(text, made.url);
+          if (r === "shared" || r === "copied") { waits = false; keepHome(null); }
           if (r === "shared") { go.textContent = "✓ Sent · send again"; box.querySelector(".ef-skip").textContent = "Done"; }
           else if (r === "copied") msg.textContent = "The share list didn't open: the link is copied. Paste it in a chat.";
         };
@@ -1222,6 +1236,16 @@ function addRecord(map) {
     return box;
   };
   lastCtl.addTo(map); lastShow();
+  const homeCtl = L.control({ position: "bottomleft" });
+  homeCtl.onAdd = () => {
+    const box = L.DomUtil.create("div", "leaflet-bar reclast");
+    box.innerHTML = `<a href="#" role="button">🏠 Send to home</a>`;
+    L.DomEvent.disableClickPropagation(box);
+    homeBtn = box.querySelector("a");
+    homeBtn.addEventListener("click", e => { e.preventDefault(); const h = getHome(); if (!h || on || rec) return homeShow(); openSheet(false, h); homeShow(); });
+    return box;
+  };
+  homeCtl.addTo(map); homeShow();
   // A reload / closed tab while recording: it just carries on (Chu 11/21: never ask; only ⏹ stops it).
   // A ride that was stopped but not saved yet: draw it and ask what to do with it.
   const left = loadRec();

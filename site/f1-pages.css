@@ -598,3 +598,14 @@ body.f1p.riders #slides { margin-top: 18px; }
 
 /* Chu 23 Dec: the danger line is never cut on narrow phones */
 @media (max-width: 385px) { html.paper body.f1p:not(.guide) .hero .q p { white-space: normal; text-overflow: clip; } }
+
+/* Chu 30 Dec: 360 px phones, nothing touches the pin, leaves its card or gets cut */
+@media (max-width: 385px) {
+  html.paper body.f1p:is(.guide, :has(#sumGrid)) .f1head h1:not(#f1) { font-size: 27px !important; }
+  html.paper body.f1p .sitecard { grid-template-columns: 112px minmax(0, 1fr); gap: 12px; padding-left: 12px; padding-right: 12px; }
+  html.paper body.f1p .sitecard .sc-r b:not(#f1) { font-size: 17.5px !important; }
+  html.paper body.f1p .sitecard #siteCopy:not(#f1) { font-size: 21px !important; padding: 0 10px; }
+  html body.f1p .topnav .card:not(#f1) { padding: 6px 7px !important; }
+  html.paper body.f1p.rulespage .f1strikes span:not(#f1) { font-size: 16.5px !important; white-space: nowrap; }
+  html.paper body.f1p.rulespage .f1strikes span:first-child:not(#f1) { padding-left: 8px; padding-right: 28px; }
+}

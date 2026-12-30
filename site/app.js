@@ -978,6 +978,7 @@
   const thin = (line, max) => { const st = Math.max(1, Math.ceil(line.length / max)); const o = line.filter((_, j) => j % st === 0); if (line.length) o.push(line[line.length - 1]);
     return o.map(p => [+p[0].toFixed(5), +p[1].toFixed(5)]); };
   const homeWrite = async (id, data) => {
+    if (navigator.onLine === false) throw new Error("no signal");  // known at once: no 8 s wait
     const f = await Promise.race([cnxFire(), new Promise((_, no) => setTimeout(() => no(new Error("slow")), 8000))]);
     const row = { ...data, uid: f.uid, t: f.D.serverTimestamp() };
     if (/[?&]cnxtest\b/.test(location.search)) row.test = true;
@@ -1659,7 +1660,7 @@
         ${ticks.map(k => `<line x1="${x(k)}" x2="${x(k)}" y1="${H - padB}" y2="${H - padB + 4}" stroke="var(--muted)" vector-effect="non-scaling-stroke"/>`).join("")}
         <line id="cursor" y1="0" y2="${H - padB}" stroke="var(--text)" stroke-width="1" vector-effect="non-scaling-stroke" visibility="hidden"/>
       </svg>
-      ${ticks.map(k => `<span class="axis" style="bottom:0;left:calc(${GUT}px + (100% - ${GUT}px) * ${k / maxKm});transform:translateX(-50%)">${k} km</span>`).join("")}
+      ${ticks.map(k => `<span class="axis" style="bottom:0;left:calc(${GUT}px + (100% - ${GUT}px) * ${k / maxKm});transform:translateX(${k / maxKm > 0.95 ? "-100%" : "-50%"})">${k} km</span>`).join("")}
       ${yTicks.map(v => `<span class="axis" style="right:calc(100% - ${GUT - 6}px);top:${(y(v) / H) * 100}%;transform:translateY(-50%)">${v} m</span>`).join("")}
       <div class="tip" hidden></div><div class="pyou" hidden title="You are here"></div>`;
     const svg = box.querySelector("svg"), cur = box.querySelector("#cursor"), tip = box.querySelector(".tip");
