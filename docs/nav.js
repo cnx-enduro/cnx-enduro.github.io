@@ -129,8 +129,21 @@ function startNavigate(o) {
   // Chu 11/21: the box always starts small; tap = big, tap anywhere on it = small (also by itself after 8 s).
   // Nothing in it stops Navigate any more (its ✕ used to, and riders read ✕ as "close"): only ■ NAV stops.
   let arriveAt = null;
-  mini.onclick = () => { setBig(true); if (o.sayArrival) o.sayArrival(arriveAt); };  // 🕐 tap = the voice says the arrival time (Chu 11/28)
-  big.onclick = () => setBig(false);
+  // Any touch counts (Chu 30 Dec, Poco: "tap again, now it doesn't"): Android gives no click after a slightly long press or
+  // a finger that slides a little, which is how a thumb taps. So the finger lifting does it; the click is for a mouse.
+  const onTap = (el, slide, fn) => {
+    let from = null;
+    el.addEventListener("touchstart", e => { from = e.touches.length === 1 ? e.touches[0] : null; }, { passive: true });
+    el.addEventListener("touchend", e => {
+      const f = from, t = e.changedTouches[0]; from = null;
+      if (!f || Math.hypot(t.clientX - f.clientX, t.clientY - f.clientY) > slide) return;
+      e.preventDefault(); fn();  // no click after it: the small card is now under the finger and would open the box again
+    }, { passive: false });
+    el.addEventListener("touchcancel", () => { from = null; });
+    el.onclick = fn;
+  };
+  onTap(mini, 40, () => { setBig(true); if (o.sayArrival) o.sayArrival(arriveAt); });  // 🕐 tap = the voice says the arrival time (Chu 11/28)
+  onTap(big, 120, () => setBig(false));
   q(".navstop").onclick = () => (o.onNavBtn ? o.onNavBtn() : stop(true));  // asks: ride back / stop / cancel (app.js)
   q(".navmenu").onclick = () => o.onMenu && o.onMenu();
   // F1 (gpt_F1_navigating2): the clock chip under the top card, and + / − in the right column between 🧭 and the
