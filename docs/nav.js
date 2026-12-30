@@ -163,7 +163,7 @@ function startNavigate(o) {
     const els = [q(".navclock"), q(".navsos")], end = q(".navstop"); els.forEach(e => { e.style.top = ""; }); end && end.style.removeProperty("top");
     if (!document.documentElement.classList.contains("f1lay")) return;
     const top = ui.getBoundingClientRect().top;
-    const b = Math.max(...[aheadBox, offBox].map(e => e && !e.hidden && e.offsetHeight ? e.getBoundingClientRect().bottom : 0));
+    const b = map.cnxWalking ? 0 : Math.max(...[aheadBox, offBox].map(e => e && !e.hidden && e.offsetHeight ? e.getBoundingClientRect().bottom : 0));
     if (b) els.forEach(e => { if (e.getBoundingClientRect().top < b + 6) e.style.top = (b - top + 9) + "px"; });
     // the End pill sits 8 px under the clock: when the clock moves down (two rows: a turn + 💨 dust or laterite), it follows
     if (b && end && els[0].style.top) end.style.setProperty("top", (els[0].getBoundingClientRect().bottom - top + 8) + "px", "important");
@@ -171,6 +171,7 @@ function startNavigate(o) {
   };
   if (window.ResizeObserver) { const ro = new ResizeObserver(() => requestAnimationFrame(pushBelow)); [aheadBox, offBox].forEach(e => e && ro.observe(e)); }
   document.addEventListener("cnxsos", sosPaint); sosPaint();
+  map.on("walkchange", pushBelow);  // on foot the top sign is hidden: clock, End and SOS go up to the edge
   q(".ns-x").onclick = () => { sunBox.hidden = true; };
   map.on("click", closeSun);
   function closeSun() { if (!sunBox.hidden) { sunBox.hidden = true; setBig(true); } }
@@ -472,7 +473,7 @@ function startNavigate(o) {
   document.body.classList.add("navmode");
   map.cnxLead = document.documentElement.classList.contains("f1lay") && prof.length > 1 ? 0.24 : 0.29;  /* F2: height profile makes the bottom bar taller, dot a bit higher (74%) */  // your dot 79% down the screen: more of the way ahead (Chu 11/21)
   let lowPx = 0;  // how much of the map's bottom the small card covers (kept while the big box is open)
-  map.cnxLow = () => { const q = s => map.getContainer().querySelector(s), r = q(".ridestrip"), c = r && r.offsetHeight && innerHeight > innerWidth ? r : q(".navmini"); /* the riders list stands higher */ if (c && c.offsetHeight) lowPx = map.getContainer().getBoundingClientRect().bottom - c.getBoundingClientRect().top; return lowPx; };
+  map.cnxLow = () => { const q = s => map.getContainer().querySelector(s), fb = q(".findbike.on"), r = q(".ridestrip"), c = fb && fb.offsetHeight ? fb : r && r.offsetHeight && innerHeight > innerWidth ? r : q(".navmini"); /* the riders list stands higher */ if (c && c.offsetHeight) lowPx = map.getContainer().getBoundingClientRect().bottom - c.getBoundingClientRect().top + (c === fb ? 26 : 0); /* the glowing walker is bigger than the dot */ return lowPx; };
   loc.on(); loc.routeUp();
   // Offline map: saved by itself, no question (Chu 11/21). "✓ Offline map saved" for 3 s; a failure stays up
   // as "⚠ Offline map not saved" and keeps retrying every minute while there's signal.

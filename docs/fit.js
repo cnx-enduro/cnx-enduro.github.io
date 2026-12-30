@@ -40,11 +40,20 @@
     const one = () => rows.every(r => r[r.length - 1].getBoundingClientRect().top - r[0].getBoundingClientRect().top < 8);
     for (let z = 98; z >= 75 && !one(); z -= 2) L.style.setProperty("--sz", z / 100);
   };
+  // Walk's cards ("Find my bike", "110 m to your bike", "Finding your bike…"): their words change as you walk
+  const walk = () => {
+    const B = document.body; B.style.removeProperty("--wf");
+    if (!B.classList.contains("walking")) return;
+    const boxes = [".walkst", ".findbike"].map(s => document.querySelector(s)).filter(e => e && e.getClientRects().length);
+    const ok = () => boxes.every(e => { const r = e.getBoundingClientRect(); return [...e.children].filter(c => c.textContent.trim() && c.getClientRects().length).every(c => { const g = document.createRange(); g.selectNodeContents(c); const q = g.getBoundingClientRect(); return q.right <= r.right - 9 && q.left >= r.left + 9; }); });
+    for (let z = 98; z >= 65 && !ok(); z -= 3) B.style.setProperty("--wf", z / 100);
+  };
   let t = 0;
-  const all = () => { fit(); facts(); }, soon = () => { clearTimeout(t); t = setTimeout(all, 60); };
+  const all = () => { fit(); facts(); walk(); }, soon = () => { clearTimeout(t); t = setTimeout(all, 60); };
   all(); addEventListener("load", all); addEventListener("resize", soon);
   if (document.fonts) { document.fonts.ready.then(all); document.fonts.addEventListener("loadingdone", soon); }
-  if (document.getElementById("map")) setInterval(() => { if (document.body.classList.contains("navmode") && !document.hidden) fit([NAV]); }, 3000);  // its numbers change as you ride
+  if (document.getElementById("map")) new MutationObserver(m => { if (m.some(x => /walk/.test((x.oldValue || "") + document.body.className))) requestAnimationFrame(walk); }).observe(document.body, { attributes: true, attributeFilter: ["class"], attributeOldValue: true });
+  if (document.getElementById("map")) setInterval(() => { if (document.body.classList.contains("navmode") && !document.hidden) { fit([NAV]); walk(); } }, 3000);  // its numbers change as you ride
   const sub = document.getElementById("subtitle");  // its words arrive with the track list
   if (sub) new MutationObserver(soon).observe(sub, { childList: true, characterData: true, subtree: true });
   const list = document.getElementById("list"); if (list) new MutationObserver(soon).observe(list, { childList: true });

@@ -293,11 +293,8 @@ html.f1lay:root.paper body.navmode .navmapmsg { left: 50% !important; right: aut
   html.f1lay:root.paper body.navmode.inride:not(.walkguide) :is(.navmenu, .leaflet-bar.walkbtn) { bottom: calc(137px + var(--strip, 0px)) !important; }
   html.f1lay:root.paper body.navmode.inride:not(.walkguide) .leaflet-bar.rainlock { bottom: calc(203px + var(--strip, 0px)) !important; }
   html.f1lay:root.paper body.navmode.inride:not(.walkguide) .leaflet-bar.compass { bottom: calc(311px + var(--strip, 0px)) !important; }
-  html.f1lay body.navmode.inride .findbike { bottom: calc(140px + var(--strip, 0px)); }
   html.f1lay:root.paper body.navmode :is(.ridestat, .ridesos) { top: 84px; }
-  html.f1lay:root.paper body.navmode .walkst { top: 84px; }
-  html.f1lay:root.paper body.navmode.hasridestat .walkst { top: 140px; }
-  html.f1lay:root.paper body.navmode:has(.navahead .na.turn) :is(.ridestat, .ridesos, .walkst) { top: 205px; }
+  html.f1lay:root.paper body.navmode:has(.navahead .na.turn) :is(.ridestat, .ridesos) { top: 205px; }
   html.f1lay:root.paper body.navmode.hasridestat .ridechip { top: 162px; }
   html.f1lay:root.paper body.navmode:has(.navahead .na.turn) .ridechip { top: 186px; }
   html.f1lay:root.paper body.navmode:has(.navahead .na.turn) .ridestat { right: 92px; }
@@ -338,3 +335,43 @@ html.f1lay:root.paper .navmenusheet .mrow > i { width: 48px; height: 48px; font-
 html.f1lay:root.paper .navmenusheet .mrow > i > [data-ic] { width: 48px; height: 48px; display: block; margin: 0; transform: none; }
 html.f1lay:root.paper .navmenusheet .mrow > i > [data-ic="files"] { background-size: 93%; }
 html.f1lay:root.paper .navmenusheet .mrow[data-m="page"] > i { background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32' stroke='%231f5f2e' stroke-width='2.4' stroke-linejoin='round'%3E%3Cpath d='M4 16 15 6v6h13v8H15v6z' fill='%239ad84f'/%3E%3C/svg%3E") center / contain no-repeat; }
+/* Chu 30 Dec (Poco): Walk inside Navigate. "5 m to your bike" sat on End. Now as Walk outside Navigate (gpt_F1_walk): one cream card
+   in the place of the arrival card (hidden on foot): Find my bike + the metres. Nothing floats at the top left any more. */
+html.f1lay:root.paper body.navmode.walking:not(.walkguide) .walkst { left: 10px; right: 10px; top: auto; bottom: 10px; width: auto; max-width: 520px; height: 118px; margin: 0 auto; padding: 76px 12px 8px;
+  justify-content: center; align-items: center; border: 0 !important; border-radius: 22px; background: var(--f1-grain), linear-gradient(#fdf3cf, #f6e8bb) !important; box-shadow: 0 3px 0 #d6c48f, 0 6px 14px rgba(19,61,36,.3) !important; }
+html.f1lay:root.paper body.navmode.walking:not(.walkguide) .walkst .bikeic { display: none; }
+html.f1lay:root.paper body.navmode.walking:not(.walkguide) .walkst span { flex-direction: row; align-items: baseline; gap: 7px; }
+html.f1lay:root.paper body.navmode.walking:not(.walkguide) .walkst :is(b, small) { font: 900 25px/1 "Nunito F1", sans-serif !important; letter-spacing: -.03em; color: #103819 !important; }
+html.f1lay:root.paper body.navmode.walking:not(.walkguide) .walkst.batlow :is(b, small) { color: #b3261e !important; }
+html.f1lay:root.paper body.navmode.walking:not(.walkguide) .findbike { left: 22px; right: 22px; bottom: 62px; max-width: 496px; height: 56px; border-radius: 17px; font-size: 27px; gap: 10px; letter-spacing: -.02em;
+  background: var(--f1-grain), linear-gradient(#0a6a1c, #035012); color: #fbf3d6; box-shadow: 0 3px 0 #02380c; }
+html.f1lay:root.paper body.navmode.walking:not(.walkguide) .findbike span { color: #fbf3d6; }
+html.f1lay:root.paper body.navmode.walking:not(.walkguide) .findbike > svg { display: none; }
+html.f1lay:root.paper body.navmode.walking:not(.walkguide) .findbike::before { content: ""; flex: none; width: 64px; height: 39px; background: url("img/f1/walk/fbbike.webp") center / contain no-repeat; }
+html.f1lay:root.paper body.navmode.walking .leaflet-tooltip.youkm { display: none !important; }  /* "27.8 km off track" means nothing on foot */
+/* finding the bike: only the two cards, compass, SOS and a friend's message stay */
+html.f1lay:root.paper body.navmode.walkguide :is(.navclock, .navstop, .navmenu, .navzoom, .ridestrip, .ridechip, .leaflet-bar.rainlock, .leaflet-bar.walkbtn, .leaflet-control-zoom) { display: none !important; }
+html.f1lay:root.paper body.navmode.walkguide .navsos { top: 108px !important; right: 14px; width: 56px; height: 56px; }
+html.f1lay:root.paper body.navmode.walkguide:not(.x-nav) :is(.ridestat, .ridesos) { top: 108px; right: 80px; }
+@media (max-height: 500px) and (orientation: landscape) {  /* held sideways: the cards on the left, the way in the middle */
+  html.f1lay:root.paper body.navmode.walking:not(.walkguide) .walkst { right: auto; width: 324px; margin: 0; }
+  html.f1lay:root.paper body.navmode.walking:not(.walkguide) .findbike { right: auto; width: 300px; margin: 0; }
+  html.f1lay:root.paper body.walkguide.walkguide:not(.x-nav) .walkst.wide { right: auto !important; width: 320px !important; height: 60px; top: 10px !important; left: 10px !important; }
+  html.f1lay:root.paper body.walkguide.walkguide:not(.x-nav) .walkst.wide .fbc { width: 40px; height: 40px; }
+  html.f1lay:root.paper body.walkguide.walkguide:not(.x-nav) .walkst.wide b { font-size: 25px !important; }
+  html.f1lay:root.paper body.walkguide.walkguide:not(.x-nav) .findbike.on { right: auto !important; width: 320px !important; left: 10px !important; bottom: 10px !important; padding: 10px 14px 14px !important; margin: 0; }
+  html.f1lay:root.paper body.walkguide:not(.x-nav) .findbike.on .fb-arrow { width: 46px; height: 46px; }
+  html.f1lay:root.paper body.walkguide:not(.x-nav) .findbike.on .fb-row b { font-size: 50px !important; }
+  html.f1lay:root.paper body.walkguide:not(.x-nav) .findbike.on small { font-size: 25px !important; margin-bottom: 8px; }
+  html.f1lay:root.paper body.walkguide:not(.x-nav) .findbike.on .fb-done { height: 46px; font-size: 28px; line-height: 45px; }
+  html.f1lay:root.paper body.walkguide.walkguide:not(.x-nav):has(.findbike.on) .leaflet-bar.compass { bottom: 90px !important; }
+  html.f1lay:root.paper body.walkguide.walkguide:not(.x-nav):has(.findbike.on) .leaflet-bar.locate { bottom: 14px !important; }
+  html.f1lay:root.paper body.navmode.walkguide .navsos { top: 10px !important; }
+  html.f1lay:root.paper body.navmode.walkguide:not(.x-nav) :is(.ridestat, .ridesos) { top: 10px; left: 342px; right: 80px; }
+}
+/* on foot the top sign is hidden, so clock, End and SOS go up into its place */
+html.f1lay:root.paper body.navmode.walking:not(.walkguide) .navui.navui .navclock { top: 8px !important; }
+html.f1lay:root.paper body.navmode.walking:not(.walkguide) .navui.navui .navstop { top: 46px !important; }
+html.f1lay:root.paper body.navmode.walking:not(.walkguide) .navui.navui .navsos { top: 8px !important; }
+/* bigger phone text: the words in the walk cards shrink just enough (--wf, fit.js) */
+html.f1lay body.walking .walkst > :is(b, span), html.f1lay body.walking .findbike > :is(span, small) { zoom: var(--wf, 1); }

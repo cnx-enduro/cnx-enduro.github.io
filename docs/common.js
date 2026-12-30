@@ -1410,6 +1410,8 @@ const WALK_KEY = "cnx-walk-v1";
 const BIKE_SVG = `<svg class="bikeic" viewBox="0 0 48 30" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="21" r="6.5"/><circle cx="39" cy="21" r="6.5"/><path d="M9 21 18 12h11l10 9M18 12l4 9h7l-6-9M27 7h5l3 6M14 12h7"/></svg>`;
 function addWalk(map) {
   if (!("geolocation" in navigator)) return;
+  let wayDeg = null;  // the way to the bike, from north
+  map.on("rotate", () => { const ar = guiding && wayDeg != null && find.querySelector(".fb-arrow"); if (ar) ar.style.transform = `rotate(${(wayDeg + map.getBearing()).toFixed(0)}deg)`; });
   let W = null, btn = null, guiding = false, endAsk = 0, buzzT = null, lastM = null, battery = null, layers = null;
   const load = () => { try { const v = JSON.parse(localStorage.getItem(WALK_KEY)); return v && Date.now() - v.start < 24 * 3600e3 ? v : null; } catch (e) { return null; } };
   const store = () => { try { W ? localStorage.setItem(WALK_KEY, JSON.stringify(W)) : localStorage.removeItem(WALK_KEY); } catch (e) {} };
@@ -1479,7 +1481,7 @@ function addWalk(map) {
         if (here && W.bike) {
           const r = Math.PI / 180, p1 = here.lat * r, p2 = W.bike[0] * r, dl = (W.bike[1] - here.lng) * r;
           deg = Math.atan2(Math.sin(dl) * Math.cos(p2), Math.cos(p1) * Math.sin(p2) - Math.sin(p1) * Math.cos(p2) * Math.cos(dl)) / r;
-          if (map.getBearing) deg -= map.getBearing();
+          wayDeg = deg; if (map.getBearing) deg += map.getBearing();  // + as the green line: with − the arrow was wrong on a turned map (found 30 Dec)
         }
         status.innerHTML = `<i class="fbc" aria-hidden="true"></i><b>Finding your bike…</b>`;
         find.innerHTML = `<span class="fb-row"><i class="fb-arrow" style="transform:rotate(${deg.toFixed(0)}deg)" aria-hidden="true"></i><b>${lastM == null ? "…" : fmt(lastM)}</b></span>` +
