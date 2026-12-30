@@ -167,7 +167,7 @@ function startNavigate(o) {
     if (b) els.forEach(e => { if (e.getBoundingClientRect().top < b + 6) e.style.top = (b - top + 9) + "px"; });
     // the End pill sits 8 px under the clock: when the clock moves down (two rows: a turn + 💨 dust or laterite), it follows
     if (b && end && els[0].style.top) end.style.setProperty("top", (els[0].getBoundingClientRect().bottom - top + 8) + "px", "important");
-    document.body.style.setProperty("--nav-below", Math.round(b + 9 + 38) + "px");  // the "Tap the map once" toast goes under the clock
+    document.body.style.setProperty("--nav-below", Math.round(Math.max(b + 9 + 38, end ? end.getBoundingClientRect().bottom - top + 9 : 0)) + "px");  // the "Tap the map once" toast goes under the clock
   };
   if (window.ResizeObserver) { const ro = new ResizeObserver(() => requestAnimationFrame(pushBelow)); [aheadBox, offBox].forEach(e => e && ro.observe(e)); }
   document.addEventListener("cnxsos", sosPaint); sosPaint();

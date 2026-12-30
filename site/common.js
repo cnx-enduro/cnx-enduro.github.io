@@ -1405,7 +1405,7 @@ function nearestOnLine(line, pt) {
 // (iPhone: beeps only, websites can't vibrate it). Works with no signal (GPS + the saved map). Kept in the phone
 // ("cnx-walk-v1"), so a refresh or leaving the site loses nothing. The phone's power button pauses the site: when
 // the screen is back on, the missing part is joined with a straight dashed line, so Find my bike still works.
-// Tap the orange 🚶 twice to end Walk; reaching the bike ends it by itself.
+// "End walk" (or 🚶 tapped twice) ends it; reaching the bike ends it by itself.
 const WALK_KEY = "cnx-walk-v1";
 const BIKE_SVG = `<svg class="bikeic" viewBox="0 0 48 30" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="21" r="6.5"/><circle cx="39" cy="21" r="6.5"/><path d="M9 21 18 12h11l10 9M18 12l4 9h7l-6-9M27 7h5l3 6M14 12h7"/></svg>`;
 function addWalk(map) {
@@ -1550,7 +1550,7 @@ function addWalk(map) {
         layers.guideEdge.setStyle({ color: "#133d24", weight: 12, opacity: 0.35 }); layers.guide.setStyle({ color: "#fbf3d6", weight: 7 });
       }
     }
-    status.hidden = false; find.hidden = false; if (btn) { btn.classList.add("on"); btn.title = "Walk on. Tap twice to end"; }
+    status.hidden = false; find.hidden = false; if (btn) { btn.classList.add("on"); btn.title = "Walk on"; }
     draw(); paintStatus(); map.fire("walkchange", { on: true });
     if (document.documentElement.classList.contains("f1lay")) setTimeout(() => map.invalidateSize(), 60);  // F2 #17: Walk fills the screen
   };
@@ -1594,6 +1594,17 @@ function addWalk(map) {
       `<path d="M12.6 7.6 10.2 13.2l3 3.1V21.5M10.2 13.2 7.8 20.6M12.6 7.6l3.3 3.1 3 .9M12.2 8.4 8.6 10.4 7.2 13.4" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/></svg></a>`;
     L.DomEvent.disableClickPropagation(box);
     btn = box.querySelector("a");
+    // "End walk" beside the button while Walk is on (Chu 30 Dec: people don't know they must tap Walk twice). One tap ends;
+    // Undo for 7 s, because ending drops the bike's pin.
+    const stop = document.createElement("button"); stop.type = "button"; stop.className = "walkend"; stop.innerHTML = "<i></i>End walk"; box.appendChild(stop);
+    stop.onclick = () => {
+      if (!W) return;
+      const kept = JSON.parse(JSON.stringify(W)); end();
+      if (typeof cnxToast !== "function") return;
+      cnxToast(`Walk ended <button type="button" class="walkundo">Undo</button>`, 7000);
+      const u = document.querySelector(".cnxtoast .walkundo"), t = u && u.closest(".cnxtoast");
+      if (u) u.onclick = () => { t.hidden = true; if (W) return; W = kept; store(); show(); const h = map.cnxLocate && map.cnxLocate.where && map.cnxLocate.where(); if (h) update(h); };
+    };
     btn.addEventListener("click", e => {
       e.preventDefault();
       if (!W) return start();

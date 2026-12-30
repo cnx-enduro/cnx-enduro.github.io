@@ -375,3 +375,23 @@ html.f1lay:root.paper body.navmode.walking:not(.walkguide) .navui.navui .navstop
 html.f1lay:root.paper body.navmode.walking:not(.walkguide) .navui.navui .navsos { top: 8px !important; }
 /* bigger phone text: the words in the walk cards shrink just enough (--wf, fit.js) */
 html.f1lay body.walking .walkst > :is(b, span), html.f1lay body.walking .findbike > :is(span, small) { zoom: var(--wf, 1); }
+/* Chu 30 Dec: "End walk" under the Walk button while Walk is on (same pill as End); Lock and Walk move up 36 px for it */
+.walkend { display: none; }
+html.f1lay:root.paper body.walking:not(.walkguide) .leaflet-bar.walkbtn { overflow: visible !important; }
+html.f1lay:root.paper body.walking:not(.walkguide) .walkend { display: flex; align-items: center; gap: 7px; position: absolute; left: 0; top: calc(100% + 7px); height: 30px; padding: 0 12px 0 10px; border: 0; border-radius: 15px; white-space: nowrap;
+  background: #1f5a2c; color: #fff6dd; font: 900 16px/1 var(--f1-disp) !important; letter-spacing: -.01em; box-shadow: 0 2px 0 rgba(20,40,15,.35), 0 3px 7px rgba(0,0,0,.25); cursor: pointer; touch-action: manipulation; }
+html.f1lay:root.paper .walkend::before { content: ""; position: absolute; inset: -5px -8px -8px; }  /* a bigger tap area than the pill */
+html.f1lay:root.paper .walkend i { width: 13px; height: 13px; border-radius: 3px; background: #f6e7b8; }
+html.f1lay:root.paper body.navmode.walking:not(.walkguide) .leaflet-bar.walkbtn { bottom: calc(173px + var(--strip, 0px)) !important; }
+html.f1lay:root.paper body.navmode.walking:not(.walkguide) .leaflet-bar.rainlock { bottom: calc(239px + var(--strip, 0px)) !important; }
+@media (orientation: landscape) {
+  html.f1lay:root.paper body.navmode.walking:not(.walkguide) .leaflet-bar.walkbtn { bottom: 173px !important; }
+  html.f1lay:root.paper body.navmode.walking:not(.walkguide) .leaflet-bar.rainlock { bottom: 239px !important; }
+}
+@media (max-height: 339px) and (orientation: landscape) { html.f1lay:root.paper body.navmode.walking:not(.walkguide) .leaflet-bar.rainlock { bottom: 173px !important; } }
+@media (max-height: 500px) and (orientation: landscape) { html.f1lay body.navmode.inride.walking .ridestrip:not([hidden]) { left: 122px; width: 270px; } }
+/* outside Navigate: in the place of the words "Walk on. Tap twice to end" */
+html.f1lay:root.paper body.walking:not(.walkguide):not(.navmode) .leaflet-bar.walkbtn::after { display: none; }
+html.f1lay:root.paper body.walking:not(.walkguide):not(.navmode) .walkend { left: 88px; top: 50%; height: 42px; margin-top: -21px; padding: 0 19px 0 15px; border-radius: 21px; gap: 9px; font-size: 21px !important; }
+html.f1lay:root.paper body.walking:not(.walkguide):not(.navmode) .walkend i { width: 17px; height: 17px; border-radius: 4px; }
+.cnxtoast .walkundo { pointer-events: auto; margin: -6px -8px -6px 12px; padding: 0 16px; height: 38px; border: 0; border-radius: 19px; background: #1f5a2c; color: #fff6dd; font: 900 18px/1 var(--f1-disp, inherit); cursor: pointer; }
