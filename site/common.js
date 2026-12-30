@@ -382,7 +382,7 @@ function addLocate(map, whereText, routeBearing) {
   // iPhone asks once ("Allow motion & orientation") when location is turned on; it must be asked straight from the tap.
   // Riding (faster than walking): the line follows the way GPS says you're going, so the bike's metal can't freeze it.
   // Stopped / on foot: the compass. iPhone's compass can stop sending (Chu 11/21, ~10× a ride): after 3 s of silence
-  // the site reconnects it by itself; still silent or unsure → the line fades (never a wrong line; Chu 11/26 kept it) and 🧭 pulses: one tap wakes it.
+  // the site reconnects it by itself; still silent or unsure → the line loses its arrows (Chu 30 Dec: no arrows = not accurate; it faded before) and 🧭 pulses: one tap wakes it.
   let phoneDir = null, beam = null, beamRaf = 0, gpsDir = null, gpsAt = 0, turnAt = 0, gotTurn = false, stuck = false, restartAt = 0, unsure = false, wakeTag = null, prevFix = null;
   const dirNow = () => (gpsDir != null && Date.now() - gpsAt < 6000 && !map.cnxWalking) ? { d: gpsDir, gps: true } : { d: phoneDir, gps: false };
   const beamDraw = () => {
@@ -412,6 +412,10 @@ function addLocate(map, whereText, routeBearing) {
     if (cmpBtn) cmpBtn.classList.toggle("wake", on);
     if (!wakeTag) { wakeTag = document.createElement("div"); wakeTag.className = "cmpwake"; wakeTag.textContent = "Tap 🧭 to wake the compass"; map.getContainer().appendChild(wakeTag); }
     wakeTag.hidden = !on; beamDraw();
+    if (on && cmpBtn && document.documentElement.classList.contains("f1lay")) {  // beside the 🧭 button, not over the arrival card
+      const m = map.getContainer().getBoundingClientRect(), r = cmpBtn.getBoundingClientRect();
+      if (r.width) { wakeTag.style.right = Math.round(m.right - r.left + 8) + "px"; wakeTag.style.bottom = Math.round(m.bottom - (r.top + r.bottom) / 2 - wakeTag.offsetHeight / 2) + "px"; }
+    }
   };
   const listen = () => { window.removeEventListener(turnEvent, onTurn); window.addEventListener(turnEvent, onTurn); };
   setInterval(() => {  // the compass watchdog

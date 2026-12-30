@@ -204,7 +204,7 @@ function startNavigate(o) {
   const bw = [L.polyline([], { color: "#133d24", weight: 2.5, opacity: 0.9, interactive: false, className: "navbackway" }),
     L.polyline([], { color: "#133d24", weight: 13, opacity: 1, dashArray: "0 18", lineCap: "round", interactive: false, className: "navbackway" }),
     L.polyline([], { color: "#fbf3d6", weight: 8, opacity: 1, dashArray: "0 18", lineCap: "round", interactive: false, className: "navbackbead" })].map(l => l.addTo(g));
-  // While it shows, the phone's green pointing line hides in the F1 look (.navback, f1.css): one guide at a time (Chu's phone, 12/15)
+  // The phone's green pointing line shows together with it (Chu 30 Dec; it was hidden here from 12/15)
   const backWay = { setLatLngs: ll => { bw.forEach(l => l.setLatLngs(ll)); map.getContainer().classList.toggle("navback", ll.length > 0); } };
   // ---- side trails at every split (Chu 12/8): the other dirt tracks and paths near the track, as bold dots UNDER the
   // blue line, so a 2- or 3-way split shows the ways that are not ours. From the offline map (tools/sidetrails.py);
