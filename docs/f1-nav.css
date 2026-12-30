@@ -186,10 +186,9 @@ html.f1lay body.navmode .navahead .na.turn b { font-size: var(--gpt-b, 66px) !im
 html.f1lay body.navmode .navahead .na.turn small { font: 900 var(--gpt-s, 29px)/1.05 var(--f1-disp) !important; color: #0f470c !important; margin-top: 4px; }
 html.f1lay body.navmode .navui:has(.navahead .na.turn) .navclock { top: 129px; }
 html.f1lay body.navmode .navui:has(.navahead .na.turn) .navsos { top: 125px; }
-/* GPT circles 5 px apart in Navigate too; rows: LOCK / compass, WALK / +, ☰ / −; the © chip sits left of − */
+/* GPT circles 5 px apart in Navigate too; rows: LOCK / compass, WALK / +, ☰ / − */
 html.f1lay:root.paper body.navmode .leaflet-control-zoom.navzoom a + a { margin-top: 8px !important; }
 html.f1lay:root.paper body.navmode .leaflet-bottom.leaflet-right > .leaflet-control-zoom.navzoom { margin-bottom: 20px !important; }
-html.f1lay:root.paper body.navmode .leaflet-bottom.leaflet-right > .leaflet-control-attribution { position: absolute !important; right: 76px; bottom: 0; }
 /* the route's darker paper shadow, down-right (nav.js puts the shadow lines in this layer) */
 html.f1lay .leaflet-pane.navshadow { transform: translate(2px, 4px); filter: blur(1.6px); pointer-events: none; }
 
@@ -231,7 +230,6 @@ html.f1lay body.navmode .navmini .np-box svg { display: block; width: 100%; heig
 .navui .np-bg { fill: #a9c57c; } .navui .np-all { fill: #9dcb6b; stroke: none; } .navui .np-mid { fill: #7fb555; } .navui .np-low { fill: #66a043; } .navui .np-done { fill: #1f5a2c; } .navui .np-line { fill: none; stroke: #2f6b2a; stroke-width: 2; }
 .navui .np-you { display: none; }
 html.f1lay:root.paper body.navmode .nm-row .np-box svg { display: block !important; }
-html.f1lay:root.paper body.navmode .leaflet-container:has(.navui.hasprof) .leaflet-bottom.leaflet-right > .leaflet-control-attribution { bottom: 44px !important; }
 /* ■ End pill (Chu 17 Dec): End is a small dark-green pill under the clock chip, not the big bar at the bottom.
    Same button (.navstop), same End menu after the tap. The bottom card and the map buttons move down 68 px into the freed space. */
 html.f1lay body.navmode .navui .navstop { position: absolute !important; z-index: 950; left: 8px !important; right: auto !important; bottom: auto !important; top: 154px !important; width: auto !important; max-width: none !important;
@@ -327,3 +325,10 @@ html:root.paper :is(.ridestat, .ridesos, .rs-two .rs-sos) :is(.f1ic, b)[data-ic=
 /* Chu 30 Dec: a long press on the arrival window marked its words instead of closing it */
 .navbig, .navbig *, .navmini, .navmini * { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
 .navbig, .navmini { touch-action: none; }
+/* Chu 30 Dec: the © floated on the map beside −. Now a small one in the screen's bottom right corner, outside the arrival
+   card's round corner; the tap area is 22 px, a tap still opens the full credits (over the card, 10 s) */
+html.f1lay:root.paper body.navmode .leaflet-bottom.leaflet-right > .leaflet-control-attribution { position: fixed !important; right: 0; bottom: 0; margin: 0 !important; z-index: 1001; }
+html.f1lay:root.paper body.navmode #map .leaflet-control-attribution:not(.open) { width: 22px !important; height: 22px !important; border: 0 !important; margin: 0 !important; background: none !important; }
+html.f1lay:root.paper body.navmode #map .leaflet-control-attribution:not(.open)::before { position: absolute; right: 1px; bottom: 1px; width: 15px; height: 15px; border-radius: 50%;
+  background: #fcf2cc; font-size: 11px; line-height: 15px; text-align: center; }
+html.f1lay:root.paper body.navmode #map .leaflet-control-attribution.open { right: 6px; bottom: 6px; max-width: calc(100vw - 12px); white-space: normal; border-radius: 8px; }
