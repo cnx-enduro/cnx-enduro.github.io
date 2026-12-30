@@ -177,6 +177,7 @@ footer { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wr
 
 .offic, .shot span.offic { display: inline-grid; padding: 0; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: #2f9e6e; vertical-align: -7px; margin: 0 2px; }
 .offic svg { width: 18px; height: 18px; }
+.gnav, .gn-only, .gn-more, .c-f1 { display: none; } .c-old, .c-f1 { font-style: normal; }
 </style>
 <script>
 // Paper look = the site's look for everyone (Chu 11/26). (The old dark look and its ?beta=0 switch were removed 11/27.)
@@ -185,15 +186,24 @@ footer { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wr
   document.documentElement.classList.add("paper"); } catch (e) {} })();
 </script>
 <link rel="stylesheet" href="../paper-pages.css">
+<link rel="stylesheet" href="../f1-pages.css">
 </head>
-<body>
+<body class="f1p guide">
 <main>
-<a class="back" href="../">← All tracks</a>
+<header class="f1head"><a class="back" href="../">← All tracks</a><h1>Navigate<span class="gn-only"> on our map</span></h1></header>
 <div class="hero"><img src="../img/rules/hero_nav.jpg" alt="A dirt trail through the hills"><div class="q"><p>Open a track and ride.</p><b>Chiang Mai Enduro Riders</b><small>Navigate</small></div></div>
-<h1>Navigate</h1>
 <div class="how">Open a track → <em>▶ Navigate</em></div>
+<!-- Paper hills look: the page as gpt_F1_navguide (Chu 16 Dec "remove everything, make it look like ChatGPT, keep it simple") -->
+<div class="gnav">
+<div class="gn-hero"><img src="../img/f1/navg/hero.webp" alt="A phone showing the track on our map"><a class="gn-go" href="../">▶ Navigate</a></div>
+<div class="gn-row"><b>1</b><span>Open any track</span><img src="../img/f1/navg/s1.webp" alt=""></div>
+<div class="gn-row"><b>2</b><span>Tap Navigate</span><img src="../img/f1/navg/s2.webp" alt=""></div>
+<div class="gn-row"><b>3</b><span>It guides you along the track</span><img src="../img/f1/navg/s3.webp" alt=""></div>
+<div class="gn-row bat"><img src="../img/f1/navg/bat.webp" alt=""><span>Uses battery and data<small>Turn it off when you get home</small></span></div>
+</div>
+<button type="button" class="gn-more" onclick="document.body.classList.toggle('gn-open'); this.setAttribute('aria-expanded', document.body.classList.contains('gn-open'))" aria-expanded="false">Details</button>
 <div class="shots">
-<div class="shot"><img src="../img/guide/v4_nav_turn.jpg" alt="Follow the blue line" loading="lazy"><span class="num">01</span><div><b>Follow the blue line</b><span>Blue = to ride, grey = done. Ahead is always up. Before each junction: which way, how far, two beeps at 200 m.</span></div></div>
+<div class="shot"><img src="../img/guide/v4_nav_turn.jpg" alt="Follow the blue line" loading="lazy"><span class="num">01</span><div><b>Follow the <i class="c-old">blue</i><i class="c-f1">orange</i> line</b><span><i class="c-old">Blue</i><i class="c-f1">Orange</i> = to ride, grey = done. Ahead is always up. Before each junction: which way, how far, two beeps at 200 m.</span></div></div>
 <div class="shot"><img src="../img/guide/v4_nav_bigbox.jpg" alt="Tap the time box" loading="lazy"><span class="num">02</span><div><b>Tap the time box</b><span>Arrival time, km to go, and when it gets dark.</span></div></div>
 <div class="shot"><img src="../img/guide/v4_nav_record.jpg" alt="⏺ Records by itself" loading="lazy"><span class="num">03</span><div><b>⏺ Records by itself</b><span>Records your ride. Stop NAV to save it.</span></div></div>
 <div class="shot"><img src="../img/guide/v4_nav_heading.jpg" alt="Green line = your phone" loading="lazy"><span class="num">04</span><div><b>Green line = your phone</b><span>Points where your phone faces. Turn it to look around. <b>Faint line</b> = phone unsure: keep riding, it gets bright again with speed.</span></div></div>

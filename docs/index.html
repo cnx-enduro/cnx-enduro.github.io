@@ -20,10 +20,18 @@
   // Test switch: ?night=1 on everywhere · ?night=0 never · ?night=auto (normal)
   if (q.has("night")) localStorage.setItem("cnx-night", q.get("night") || "1");
   if ((localStorage.getItem("cnx-night") || "auto") === "1") document.documentElement.classList.add("night");
+  // F1 button layout (Chu 12/14: buttons where the ChatGPT mockups put them). ?layout=old brings back the old places,
+  // ?layout=f1 the new ones (remembered on this phone).
+  if (q.has("layout")) localStorage.setItem("cnx-layout", q.get("layout") || "f1");
+  if (localStorage.getItem("cnx-layout") !== "old") document.documentElement.classList.add("f1lay");
   } catch (e) {} })();
 </script>
-<link rel="stylesheet" href="style.css?v=1d548434">
-<link rel="stylesheet" href="night.css?v=86258648">
+<link rel="stylesheet" href="style.css?v=e92bc858">
+<link rel="stylesheet" href="night.css?v=94ef8b91">
+<link rel="stylesheet" href="f1.css?v=882abe7e">
+<link rel="stylesheet" href="f1-sos.css?v=929ba3b2">
+<link rel="stylesheet" href="f1-nav.css?v=1b50f787">
+<link rel="stylesheet" href="f1-ride.css?v=aba27758">
 </head>
 <body>
 <header class="top">
@@ -101,11 +109,12 @@
 
 <script src="vendor/leaflet.min.js"></script>
 <script src="vendor/leaflet-rotate.js"></script>
-<script src="common.js?v=c540042a"></script>
+<script src="common.js?v=1270ed61"></script>
 <script src="mytracks.js?v=9ae9c2a7"></script>
-<script src="nav.js?v=1c523ac0"></script>
+<script src="nav.js?v=654d480f"></script>
 <script src="firebase-config.js?v=6fb37bcf"></script>
-<script src="ride.js?v=6440d675"></script>
-<script src="app.js?v=37bdbc6c"></script>
+<script src="ride.js?v=a1b9d073"></script>
+<script src="sos.js?v=2ef6325b"></script>
+<script src="app.js?v=215b2430"></script>
 </body>
 </html>

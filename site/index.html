@@ -20,10 +20,18 @@
   // Test switch: ?night=1 on everywhere · ?night=0 never · ?night=auto (normal)
   if (q.has("night")) localStorage.setItem("cnx-night", q.get("night") || "1");
   if ((localStorage.getItem("cnx-night") || "auto") === "1") document.documentElement.classList.add("night");
+  // F1 button layout (Chu 12/14: buttons where the ChatGPT mockups put them). ?layout=old brings back the old places,
+  // ?layout=f1 the new ones (remembered on this phone).
+  if (q.has("layout")) localStorage.setItem("cnx-layout", q.get("layout") || "f1");
+  if (localStorage.getItem("cnx-layout") !== "old") document.documentElement.classList.add("f1lay");
   } catch (e) {} })();
 </script>
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="night.css">
+<link rel="stylesheet" href="f1.css">
+<link rel="stylesheet" href="f1-sos.css">
+<link rel="stylesheet" href="f1-nav.css">
+<link rel="stylesheet" href="f1-ride.css">
 </head>
 <body>
 <header class="top">
@@ -106,6 +114,7 @@
 <script src="nav.js"></script>
 <script src="firebase-config.js"></script>
 <script src="ride.js"></script>
+<script src="sos.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

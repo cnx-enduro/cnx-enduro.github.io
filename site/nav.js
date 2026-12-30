@@ -66,6 +66,19 @@ function startNavigate(o) {
   const turns = (t.turns || []).slice().sort((a, b) => a.km - b.km), turnTold = {}, latTold = {};
   // bent arrow: a stem up, then the way you turn (by the real angle), arrow head at the end
   const TURN = (dir, deg) => {
+    // F1, a plain turn (60–120°): the arrow drawn as in gpt_F1_navigating2 (Chu 16 Dec: "exactly same"): a thick stem,
+    // a round outer corner, a flat arm and a big solid head; a left turn is the same arrow mirrored
+    if (document.documentElement.classList.contains("f1lay") && deg >= 60 && deg <= 120)
+      return `<svg class="turnic f1turn gpt" viewBox="0 0 215 220" width="78" height="80" aria-hidden="true"><path ${dir === "L" ? 'transform="matrix(-1 0 0 1 215 0)" ' : ""}` +
+        `d="M0 212V133Q0 46 87 46H140V4Q140 0 144 3L212 68Q215 72 212 76L144 141Q140 144 140 140V98H73Q52 98 52 119V212Q52 220 44 220H8Q0 220 0 212Z" fill="currentColor"/></svg>`;
+    if (document.documentElement.classList.contains("f1lay")) {  // F1 (gpt_F1_navigating2): a thick curved arrow with a solid head, still by the real angle
+      const a = Math.min(150, Math.max(35, deg)) * (dir === "L" ? -1 : 1) * R, g = dir === "L" ? -1 : 1, k = Math.max(0, Math.min(1, (deg - 90) / 60)), sx = 16 - g * (4 + 4 * k);  // stem leans away so the turn fits
+      const cx = sx, cy = 12, ex = sx + 12 * Math.sin(a) + g * 6 * k, ey = 18 - 12 * Math.cos(a) - 3;
+      const ang = Math.atan2(ey - cy, ex - cx), tip = [ex + 6.5 * Math.cos(ang), ey + 6.5 * Math.sin(ang)];
+      const side = s => [ex + 5.6 * Math.cos(ang + s * Math.PI / 2), ey + 5.6 * Math.sin(ang + s * Math.PI / 2)].map(v => v.toFixed(1)).join(" ");
+      return `<svg class="turnic f1turn" viewBox="0 0 32 32" width="40" height="40" aria-hidden="true"><path d="M${sx.toFixed(1)} 30V19Q${cx.toFixed(1)} ${cy} ${ex.toFixed(1)} ${ey.toFixed(1)}" ` +
+        `fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round"/><path d="M${side(1)}L${tip.map(v => v.toFixed(1)).join(" ")}L${side(-1)}Z" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>`;
+    }
     const a = Math.min(150, Math.max(35, deg)) * (dir === "L" ? -1 : 1) * R, ex = 16 + 11 * Math.sin(a), ey = 15 - 11 * Math.cos(a);
     const hx = h => (ex + 6 * Math.sin(a + h * R)).toFixed(1), hy = h => (ey - 6 * Math.cos(a + h * R)).toFixed(1);
     return `<svg class="turnic" viewBox="0 0 32 32" width="40" height="40" aria-hidden="true"><path d="M16 30V15L${ex.toFixed(1)} ${ey.toFixed(1)}M${hx(150)} ${hy(150)}L${ex.toFixed(1)} ${ey.toFixed(1)}L${hx(-150)} ${hy(-150)}" ` +
@@ -78,14 +91,20 @@ function startNavigate(o) {
   ui.className = "navui";
   ui.innerHTML = `
     <button type="button" class="navmini" aria-label="Arrival time. Tap for more"><b class="nm-eta">🏁 --:--</b>
-      <span class="nm-row"><span class="nm-bar"><i></i></span>${SUN(16)}<i class="nm-dot"></i></span></button>
+      <span class="nm-cells"><span class="nmc-arr"><small>Arrive</small><b>–</b></span><span class="nmc-left"><b>${t.km} km</b><small>${document.documentElement.classList.contains("f1lay") ? "left" : "to go"}</small></span><b class="nmc-pct">–</b></span>
+      <span class="nm-row"><span class="nm-prof" hidden></span><span class="nm-bar"><i></i></span>${SUN(16)}<i class="nm-dot"></i></span></button>
+    <div class="navclock" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2.6"/><path d="M12 7v5.5l3.5 2" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg><b></b><span class="nc-alt" hidden><svg viewBox="0 0 24 18" width="20" height="15" aria-hidden="true"><path d="M1 17 L8.5 5 L12.5 11 L15.5 7 L23 17 Z" fill="currentColor"/><path d="M8.5 5 L6.8 7.8 L10.3 7.8 Z" fill="#fff"/></svg><b class="na-m">–</b></span></div>
     <div class="navbig" hidden>
       <div class="nb-row"><span class="nb-eta"><small>Arrive</small><b>🏁 --:--</b></span>
         <span class="nb-sun">${SUN(26)}<span><small>Dark</small><b class="nb-dark">--:--</b></span><i class="nb-dot">✓</i></span></div>
       <div class="nb-bar"><i></i></div><div class="nb-foot"><b class="nb-pct">0%</b><span><b class="nb-left">${t.km} km</b> to go</span></div>
+      <div class="nb-f1"><div class="nbf-time"><b class="nbf-eta">–</b><small>Arrive</small></div>
+        <div class="nbf-cells"><span><b class="nbf-left">${t.km}</b><small>km left</small></span><span><b class="nbf-pct">–</b><i class="nbf-bar"><i></i></i></span><span class="nbf-dark">${SUN(22)}<b>--:--</b><small>Dark</small></span><span class="nbf-dur"><b>–</b></span></div>
+        <p class="nbf-name"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M5 22V3" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M5 4h15l-3 5 3 5H5z" fill="currentColor"/></svg><span></span></p></div>
     </div>
-    <button type="button" class="navstop" aria-label="Stop navigating" title="Stop navigating"><i></i><span>End</span></button>
-    <button type="button" class="navmenu" aria-label="Menu" title="Menu">☰</button>
+    <button type="button" class="navstop" aria-label="Stop navigating" title="Stop navigating"><i></i><span>${document.documentElement.classList.contains("f1lay") ? "End" : "NAV"}</span></button>
+    <button type="button" class="navmenu" aria-label="Menu" title="Menu"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M5 7h14M5 12h14M5 17h14" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button>
+    <button type="button" class="navsos" aria-label="SOS: get help">SOS</button>
     <div class="navsun" hidden><button type="button" class="ns-x" aria-label="Close">✕</button><div class="ns-body"></div></div>
     <div class="navprof" hidden></div>
     <div class="navahead"></div>
@@ -114,15 +133,31 @@ function startNavigate(o) {
   big.onclick = () => setBig(false);
   q(".navstop").onclick = () => (o.onNavBtn ? o.onNavBtn() : stop(true));  // asks: ride back / stop / cancel (app.js)
   q(".navmenu").onclick = () => o.onMenu && o.onMenu();
-  // 🧭 Right-hand column (Chu 12/20, F2's layout in the live look): compass, +, −, ☰ stacked, 8 px apart, the same
-  // square buttons as LOCK / WALK. No location button in Navigate: the map comes back to you by itself after a pan.
-  const colBox = map.getContainer().querySelector(".leaflet-bottom.leaflet-right"), zoomEl = map.zoomControl && map.zoomControl.getContainer();
-  const zoomHome = zoomEl && zoomEl.parentNode, zoomNext = zoomEl && zoomEl.nextSibling, menuCell = L.DomUtil.create("div", "leaflet-control navmenucell");
-  if (colBox && zoomEl) {
-    const cmp = colBox.querySelector(".compass");
-    cmp ? cmp.after(zoomEl) : colBox.prepend(zoomEl); zoomEl.classList.add("navzoom");
-    zoomEl.after(menuCell); menuCell.append(q(".navmenu")); L.DomEvent.disableClickPropagation(menuCell);
-  }
+  // F1 (gpt_F1_navigating2): the clock chip under the top card, and + / − in the right column between 🧭 and the
+  // location button (moved back to the top left when Navigate stops)
+  q(".nbf-name span").textContent = t.name || "";
+  const clock = () => { q(".navclock b").textContent = hhmm(new Date()); };
+  clock(); const clockT = setInterval(clock, 10000);
+  const zoomEl = map.zoomControl && map.zoomControl.getContainer(), zoomHome = zoomEl && zoomEl.parentNode;
+  const locEl = map.getContainer().querySelector(".leaflet-bar.locate");
+  if (zoomEl && locEl) { locEl.parentNode.insertBefore(zoomEl, locEl); zoomEl.classList.add("navzoom"); }
+  // 🆘 SOS (F1 look, sos.js): one tap opens the help sheet; red ring while my group 🆘 is on
+  let lastLL = null;
+  const sosPaint = () => q(".navsos").classList.toggle("on", !!(window.cnxRide && window.cnxRide.sosMine()));
+  q(".navsos").onclick = () => window.cnxSOS && window.cnxSOS.open(() => lastLL);
+  // F2 #4 (Chu): a long sign ("Turn left, then left") wraps to two lines; push the clock and SOS below it so nothing covers them
+  const pushBelow = () => {
+    const els = [q(".navclock"), q(".navsos")], end = q(".navstop"); els.forEach(e => { e.style.top = ""; }); end && end.style.removeProperty("top");
+    if (!document.documentElement.classList.contains("f1lay")) return;
+    const top = ui.getBoundingClientRect().top;
+    const b = Math.max(...[aheadBox, offBox].map(e => e && !e.hidden && e.offsetHeight ? e.getBoundingClientRect().bottom : 0));
+    if (b) els.forEach(e => { if (e.getBoundingClientRect().top < b + 6) e.style.top = (b - top + 9) + "px"; });
+    // the End pill sits 8 px under the clock: when the clock moves down (two rows: a turn + 💨 dust or laterite), it follows
+    if (b && end && els[0].style.top) end.style.setProperty("top", (els[0].getBoundingClientRect().bottom - top + 8) + "px", "important");
+    document.body.style.setProperty("--nav-below", Math.round(b + 9 + 38) + "px");  // the "Tap the map once" toast goes under the clock
+  };
+  if (window.ResizeObserver) { const ro = new ResizeObserver(() => requestAnimationFrame(pushBelow)); [aheadBox, offBox].forEach(e => e && ro.observe(e)); }
+  document.addEventListener("cnxsos", sosPaint); sosPaint();
   q(".ns-x").onclick = () => { sunBox.hidden = true; };
   map.on("click", closeSun);
   function closeSun() { if (!sunBox.hidden) { sunBox.hidden = true; setBig(true); } }
@@ -134,12 +169,30 @@ function startNavigate(o) {
   const { pts: sm, at } = roundLine(line);
   const lenM = (a, b) => Math.hypot((b[0] - a[0]) * 111320, (b[1] - a[1]) * 111320 * Math.cos(a[0] * R));
   const g = L.featureGroup().addTo(map);
-  const rCase = L.polyline([], { color: "#000", weight: 8, opacity: 0.45, interactive: false }).addTo(g);
+  // F1 (Chu 16 Dec, gpt_F1_ride2): the route's shadow is darker and falls down-right like paper on paper: the two shadow
+  // lines go in their own layer, shifted 2/4 px and softly blurred (f1-nav.css .navshadow)
+  const f1 = document.documentElement.classList.contains("f1lay");
+  if (f1 && !map.getPane("navshadow")) { const p = map.createPane("navshadow", map.getPane("rotatePane") || undefined); p.style.zIndex = 390; p.classList.add("navshadow"); }
+  const shOpt = f1 ? { pane: "navshadow", renderer: map.cnxShadowR || (map.cnxShadowR = L.canvas({ pane: "navshadow" })) } : {};
+  const rCase = L.polyline([], { color: "#000", weight: 8, opacity: 0.45, interactive: false, ...shOpt }).addTo(g);
   const ridden = L.polyline([], { color: "#a7adb6", weight: 5, opacity: 1, interactive: false }).addTo(g);
-  const aEdge = L.polyline(sm, { color: "#fff", weight: 12, opacity: 0.9, interactive: false, lineJoin: "round" }).addTo(g);
+  const aEdge = L.polyline(sm, { color: "#fff", weight: 12, opacity: 0.9, interactive: false, lineJoin: "round", ...shOpt }).addTo(g);
   const aLine = L.polyline(sm, { color: "#1a73ff", weight: 8, opacity: 1, interactive: false, lineJoin: "round" }).addTo(g);
+  // F1 look (Chu 15 Dec, gpt_F1_navigating2): the route orange and fatter, a soft shadow under it in place of the white edge,
+  // the ridden part grey and as fat. Our white arrows stay. Every Navigate screen (Ride together uses this same line).
+  if (document.documentElement.classList.contains("f1lay")) {
+    aEdge.setStyle({ color: "#0d2a0a", weight: 13, opacity: 0.55 }); aLine.setStyle({ color: "#f39a1e", weight: 12 });
+    rCase.setStyle({ color: "#0d2a0a", weight: 13, opacity: 0.45 }); ridden.setStyle({ color: "#a9aca3", weight: 12 });
+  }
   const chev = L.featureGroup().addTo(g);
   const stray = L.polyline([], { color: "#ff2d2d", weight: 4, opacity: 1, dashArray: "1 9", lineCap: "round", interactive: false }).addTo(g);
+  // off the track (or riding to it): a dotted line from you straight to the nearest point of the route (gpt_F1_offtrack)
+  // cream beads with a dark rim on a thin dark line, as in the mockup
+  const bw = [L.polyline([], { color: "#133d24", weight: 2.5, opacity: 0.9, interactive: false, className: "navbackway" }),
+    L.polyline([], { color: "#133d24", weight: 13, opacity: 1, dashArray: "0 18", lineCap: "round", interactive: false, className: "navbackway" }),
+    L.polyline([], { color: "#fbf3d6", weight: 8, opacity: 1, dashArray: "0 18", lineCap: "round", interactive: false, className: "navbackbead" })].map(l => l.addTo(g));
+  // While it shows, the phone's green pointing line hides in the F1 look (.navback, f1.css): one guide at a time (Chu's phone, 12/15)
+  const backWay = { setLatLngs: ll => { bw.forEach(l => l.setLatLngs(ll)); map.getContainer().classList.toggle("navback", ll.length > 0); } };
   // ---- side trails at every split (Chu 12/8): the other dirt tracks and paths near the track, as bold dots UNDER the
   // blue line, so a 2- or 3-way split shows the ways that are not ours. From the offline map (tools/sidetrails.py);
   // the file is kept by the background helper and by 💾, so it shows with no signal too. Night: light dots, dark edge.
@@ -201,31 +254,39 @@ function startNavigate(o) {
     for (let i = 1; i < p.length; i++) if (p[i][0] > km0 && p[i][0] <= km1 && p[i][1] > p[i - 1][1]) up += p[i][1] - p[i - 1][1];
     return up;
   };
-  // ⛰ Height (Chu 17 Dec): a small strip at the bottom with your height (from the track's own height profile at the km
-  // you're at; phone GPS height is often 10-30 m off), the climbing still to come, and the whole track's profile with
-  // what's ridden filled in (red line = you).
+  // ⛰ Height (Chu 17 Dec): from the track's own height profile at the km you're at (phone GPS height is often 10-30 m off),
+  // the climbing still to come, and a small profile of the whole track with what's ridden filled in.
   const prof = t.profile || [];
   const eleAt = km => { if (!prof.length) return null; let i = prof.findIndex(p => p[0] >= km); if (i <= 0) return prof[i < 0 ? prof.length - 1 : 0][1];
     const a = prof[i - 1], b = prof[i], f = (km - a[0]) / ((b[0] - a[0]) || 1); return a[1] + (b[1] - a[1]) * f; };
-  const profK = prof.length > 1 ? (prof[prof.length - 1][0] || t.km) : 0;
-  if (profK) {
-    const lo = Math.min(...prof.map(p => p[1])), hi = Math.max(...prof.map(p => p[1]));
-    const pts = prof.map(p => [(p[0] / profK * 100).toFixed(2), (96 - (p[1] - lo) / ((hi - lo) || 1) * 90).toFixed(2)]);
+  const profSvg = (() => {
+    if (prof.length < 2) return "";
+    const lo = Math.min(...prof.map(p => p[1])), hi = Math.max(...prof.map(p => p[1])), K = prof[prof.length - 1][0] || t.km;
+    const pts = prof.map(p => [(p[0] / K * 100).toFixed(2), (96 - (p[1] - lo) / ((hi - lo) || 1) * 90).toFixed(2)]);
     const line = pts.map((p, i) => (i ? "L" : "M") + p[0] + " " + p[1]).join(" "), area = line + " L100 100 L0 100 Z";
-    const el = q(".navprof");
-    el.innerHTML = `<span class="np-lbl"><b class="np-alt"></b><b class="np-up"></b></span><span class="np-box"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
-      <defs><clipPath id="npdone"><rect class="np-clip" x="0" y="0" width="0" height="100"/></clipPath></defs>
-      <path class="np-all" d="${area}"/><path class="np-done" d="${area}" clip-path="url(#npdone)"/><path class="np-line" d="${line}" vector-effect="non-scaling-stroke"/>
-      <line class="np-you" x1="0" x2="0" y1="0" y2="100" vector-effect="non-scaling-stroke"/></svg></span>`;
-    el.hidden = false;
+    // layered greens (Chu 17 Dec, paper hills): two softer bands under the profile, each a smoothed, lower copy of it
+    const band = (f, w) => { const ys = pts.map(p => +p[1]), n = ys.length;
+      return pts.map((p, i) => { let s = 0, c = 0; for (let j = Math.max(0, i - w); j <= Math.min(n - 1, i + w); j++) { s += ys[j]; c++; }
+        return (i ? "L" : "M") + p[0] + " " + (100 - (100 - s / c) * f).toFixed(2); }).join(" ") + " L100 100 L0 100 Z"; };
+    const mid = band(0.66, Math.max(2, Math.round(pts.length / 60))), low = band(0.36, Math.max(4, Math.round(pts.length / 25)));
+    return { K, hi, svg: `<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><defs><clipPath id="npdone"><rect class="np-clip" x="0" y="0" width="0" height="100"/></clipPath></defs>
+      <rect class="np-bg" x="0" y="0" width="0" height="100"/><path class="np-all" d="${area}"/><path class="np-mid" d="${mid}"/><path class="np-low" d="${low}"/><path class="np-done" d="${area}" clip-path="url(#npdone)"/><path class="np-line" d="${line}" vector-effect="non-scaling-stroke"/>
+      <line class="np-you" x1="0" x2="0" y1="0" y2="100" vector-effect="non-scaling-stroke"/></svg>` };
+  })();
+  if (profSvg) {
+    const labels = `<span class="np-lbl"><b class="np-alt"></b><b class="np-up"></b><b class="np-top">top ${Math.round(profSvg.hi)} m</b></span>`;
+    [q(".nm-prof"), q(".navprof")].forEach((e, k) => { e.innerHTML = labels + `<span class="np-box">${profSvg.svg.replace(/npdone/g, "npdone" + k)}</span>`; e.hidden = false; });
+    ui.classList.add("hasprof");
   }
   const paintHeight = (km, onTrack) => {
-    if (!profK) return;
-    const e = onTrack ? eleAt(km) : null, x = onTrack ? Math.max(0, Math.min(100, km / profK * 100)) : 0;
-    q(".np-alt").textContent = e == null ? "⛰ –" : `⛰ ${Math.round(e)} m`;
-    q(".np-up").textContent = onTrack ? `↑ ${Math.round(climbFrom(km, t.km) / 10) * 10} m to climb` : `↑ ${Math.round((t.climb || climbFrom(0, t.km)) / 10) * 10} m climb`;
-    q(".np-clip").setAttribute("width", x);
-    const y = q(".np-you"); y.setAttribute("x1", x); y.setAttribute("x2", x); y.style.display = onTrack ? "" : "none";
+    const e = onTrack ? eleAt(km) : null;
+    q(".nc-alt").hidden = e == null; if (e != null) q(".na-m").textContent = Math.round(e) + " m";
+    ui.querySelectorAll(".np-alt").forEach(b => { b.textContent = e == null ? "" : `⛰ ${Math.round(e)} m`; });
+    if (!profSvg) return;
+    const x = onTrack ? Math.max(0, Math.min(100, km / profSvg.K * 100)) : 0, up = Math.round(climbFrom(km, t.km) / 10) * 10;
+    ui.querySelectorAll(".np-clip, .np-bg").forEach(r => r.setAttribute("width", x));  // .np-bg: the ridden part's whole column a shade darker (Chu 17 Dec)
+    ui.querySelectorAll(".np-you").forEach(l => { l.setAttribute("x1", x); l.setAttribute("x2", x); l.style.display = onTrack ? "" : "none"; });
+    ui.querySelectorAll(".np-up").forEach(b => { b.textContent = onTrack ? `↑ ${up} m to climb` : `↑ ${Math.round((t.climb || climbFrom(0, t.km)) / 10) * 10} m climb`; });
   };
   const speedKmh = now => {  // moving speed of the last 15 min, stops left out; the notes' pace until 10 min of riding
     nav.fixes = nav.fixes.filter(f => now - f.t <= NAV.SPEED_WINDOW_MIN * 60000);
@@ -253,6 +314,7 @@ function startNavigate(o) {
   };
 
   const update = (ll, pos) => {
+    lastLL = ll;
     const now = pos ? fixTime(pos) : Date.now();
     nav.last = ll; nav.acc = pos ? pos.coords.accuracy : null;
     nav.fixes.push({ t: now, ll });
@@ -284,7 +346,8 @@ function startNavigate(o) {
       offBox.innerHTML = (nav.off ? `<span class="no-lbl">⚠ OFF TRACK</span>` : "") +
         `<span class="no-go">${ARROW(left)}<span><b>${dist(n.dist)}</b><small>${nav.off ? "back to the track" : "to the track"}</small></span></span>`;
       offBox.className = "navoff " + (left ? "left" : "right"); offBox.hidden = false;  // on the track's side (Chu 11/27): left under the time box, right under ☰
-    } else offBox.hidden = true;
+      backWay.setLatLngs([ll, [n.lat, n.lon]]);
+    } else { offBox.hidden = true; backWay.setLatLngs([]); }
     glow.hidden = !nav.off;
     // progress + arrival time + sun
     const pct = Math.max(0, Math.min(100, Math.round(nav.km / t.km * 100)));
@@ -301,6 +364,15 @@ function startNavigate(o) {
     q(".nm-eta").textContent = onTrack ? `🏁 ${hhmm(arrive)}` : "🏁 --:--"; q(".nb-eta b").textContent = onTrack ? `🏁 ${hhmm(arrive)}` : "🏁 --:--";
     q(".nm-bar i").style.width = q(".nb-bar i").style.width = pct + "%";
     q(".nb-pct").textContent = pct + "%"; q(".nb-left").textContent = `${kmLeft < 10 ? kmLeft.toFixed(1) : Math.round(kmLeft)} km`;
+    // F1 bottom bar (gpt_F1_navigating2): Arrive | km to go | %; before the track a calm dash, not --:--
+    q(".nmc-arr b").textContent = onTrack ? hhmm(arrive) : "–"; q(".nmc-left b").textContent = q(".nb-left").textContent;
+    q(".nmc-pct").textContent = onTrack ? pct + "%" : "–";
+    q(".nbf-eta").textContent = onTrack ? hhmm(arrive) : "–"; q(".nbf-left").textContent = q(".nb-left").textContent.replace(" km", "");
+    // F2 #4 (gpt_F1_bigtime): third tile = time left ("1 h 05 min"); the Dark tile takes its place only when dark comes first or soon
+    const mins = Math.round(hours * 60);
+    q(".nbf-dur b").innerHTML = !onTrack ? "–" : mins >= 60 ? `${Math.floor(mins / 60)} h<br>${String(mins % 60).padStart(2, "0")} min` : `${mins}<br>min`;
+    q(".nb-f1").classList.toggle("dark-first", onTrack && state !== "ok");
+    q(".nbf-pct").textContent = onTrack ? pct + "%" : "–"; q(".nbf-bar i").style.width = (onTrack ? pct : 0) + "%"; q(".nbf-dark b").textContent = hhmm(dark);
     q(".nb-dark").textContent = hhmm(dark);
     paintHeight(nav.km, onTrack);
     q(".nb-dot").textContent = state === "ok" ? "✓" : "!";
@@ -385,9 +457,9 @@ function startNavigate(o) {
 
   // ---- go ----
   document.body.classList.add("navmode");
-  map.cnxLead = 0.29;  // your dot 79% down the screen: more of the way ahead (Chu 11/21)
+  map.cnxLead = document.documentElement.classList.contains("f1lay") && prof.length > 1 ? 0.24 : 0.29;  /* F2: height profile makes the bottom bar taller, dot a bit higher (74%) */  // your dot 79% down the screen: more of the way ahead (Chu 11/21)
   let lowPx = 0;  // how much of the map's bottom the small card covers (kept while the big box is open)
-  map.cnxLow = () => { const c = map.getContainer().querySelector(".navprof"); if (c && c.offsetHeight) lowPx = map.getContainer().getBoundingClientRect().bottom - c.getBoundingClientRect().top; return lowPx; };
+  map.cnxLow = () => { const c = map.getContainer().querySelector(".navmini"); if (c && c.offsetHeight) lowPx = map.getContainer().getBoundingClientRect().bottom - c.getBoundingClientRect().top; return lowPx; };
   loc.on(); loc.routeUp();
   // Offline map: saved by itself, no question (Chu 11/21). "✓ Offline map saved" for 3 s; a failure stays up
   // as "⚠ Offline map not saved" and keeps retrying every minute while there's signal.
@@ -408,8 +480,9 @@ function startNavigate(o) {
     map.off("whereupdate", onWhere); map.off("zoomend", drawChevrons); map.off("click", closeSun);
     clearTimeout(smallT); clearTimeout(toastT); clearInterval(mapRetry);
     if (keep) saveState(); else try { localStorage.removeItem("cnx-nav"); } catch (e) {}
-    g.remove(); sideOff(); removeEventListener("cnxnight", sideLook); map.off("zoomend", sideZoom); if (pin) pin.remove(); ui.remove();
-    menuCell.remove(); if (zoomEl && zoomHome) { zoomEl.classList.remove("navzoom"); zoomHome.insertBefore(zoomEl, zoomNext); }
+    clearInterval(clockT); if (zoomEl && zoomHome) { zoomEl.classList.remove("navzoom"); zoomHome.prepend(zoomEl); }
+    document.removeEventListener("cnxsos", sosPaint); if (window.cnxSOS) window.cnxSOS.close();
+    g.remove(); map.getContainer().classList.remove("navback"); sideOff(); removeEventListener("cnxnight", sideLook); map.off("zoomend", sideZoom); if (pin) pin.remove(); ui.remove();
     document.body.classList.remove("navmode"); map.cnxLead = 0; map.cnxLow = null;
     if (fromButton && o.onExit) o.onExit();
   }

@@ -111,7 +111,7 @@ def convert(src_name, out_name, extra=""):
         sels = [x.strip() for x in split_top(sel)]
         if not any("html.paper" in x or "html:root.paper" in x for x in sels):
             continue
-        keep = [x.replace("html:root.paper", "html:root.paper.night").replace("html.paper", "html.paper.night")
+        keep = [x.replace("html:root.paper", "html:root.paper.night:not(.f1lay)").replace("html.paper", "html.paper.night:not(.f1lay)")
                 for x in sels if "paper" in x]
         nb = night_block(body)
         if re.sub(r"\s+", "", nb) == re.sub(r"\s+", "", body):
@@ -124,23 +124,25 @@ def convert(src_name, out_name, extra=""):
 
 EXTRA_HOME = """
 /* ---- Night only (not from Paper) ---- */
+/* the dark map itself: for every look, F2 included (Chu 16 Dec: "F2 look, keep dark map") */
 html.paper.night .leaflet-tile-pane { filter: %s !important; }
 html.paper.night .leaflet-container { background: #202326; }
-html.paper.night .leaflet-control-attribution, html.paper.night .leaflet-control-scale-line { background: rgba(18,17,16,.8) !important; color: #a99f8c !important; border-color: #4a4338 !important; }
-html.paper.night .leaflet-control-attribution a { color: #cbc2b1 !important; }
-html.paper.night .leaflet-control-zoom a { background: #1b1916; color: #ece4d4; border-color: #38332b; }
+/* the rest: old Night look only; F2 (.f1lay) keeps its own buttons and sheets at night */
+html.paper.night:not(.f1lay) .leaflet-control-attribution, html.paper.night:not(.f1lay) .leaflet-control-scale-line { background: rgba(18,17,16,.8) !important; color: #a99f8c !important; border-color: #4a4338 !important; }
+html.paper.night:not(.f1lay) .leaflet-control-attribution a { color: #cbc2b1 !important; }
+html.paper.night:not(.f1lay) .leaflet-control-zoom a { background: #1b1916; color: #ece4d4; border-color: #38332b; }
 /* white round map buttons go dark at night; their "on" colours (recording red, compass blue) stay */
-html.paper.night .leaflet-bar.recbtn a:not(.on), html.paper.night .leaflet-bar.compass a:not(.route) { background: #1b1916; color: #ece4d4; }
-html.paper.night .leaflet-tooltip { background: #1b1916; color: #ece4d4; border-color: #4a4338; }
-html.paper.night .leaflet-tooltip-top:before { border-top-color: #1b1916; }
+html.paper.night:not(.f1lay) .leaflet-bar.recbtn a:not(.on), html.paper.night:not(.f1lay) .leaflet-bar.compass a:not(.route) { background: #1b1916; color: #ece4d4; }
+html.paper.night:not(.f1lay) .leaflet-tooltip { background: #1b1916; color: #ece4d4; border-color: #4a4338; }
+html.paper.night:not(.f1lay) .leaflet-tooltip-top:before { border-top-color: #1b1916; }
 /* yellow "← All tracks" button: dark ink text stays dark at night (the swap would make it cream on yellow) */
-html.paper.night .back, html.paper.night .back:hover { color: #16140f !important; }
-html.paper.night .navmenusheet .mchoice.navturn, html.paper.night .navmenusheet .mchoice.navturn * { color: #16140f !important; }
-html.paper.night .navmenusheet .mchoice.navturn { border-color: #16140f !important; }
+html.paper.night:not(.f1lay) .back, html.paper.night:not(.f1lay) .back:hover { color: #16140f !important; }
+html.paper.night:not(.f1lay) .navmenusheet .mchoice.navturn, html.paper.night:not(.f1lay) .navmenusheet .mchoice.navturn * { color: #16140f !important; }
+html.paper.night:not(.f1lay) .navmenusheet .mchoice.navturn { border-color: #16140f !important; }
 /* 📝 Report sheet: the picked kind is gold, so its words stay dark ink; warning reds lifted to read on dark */
-html.paper.night .navrep .nr-kind.on, html.paper.night .navrep .nr-kind.on * { color: #16140f; }
-html.paper.night .navrep .nr-msg.warn, html.paper.night .nr-pdel { color: #ef4b47; }
-html.paper.night .leaflet-popup-content-wrapper, html.paper.night .leaflet-popup-tip { background: #1b1916; color: #ece4d4; }
+html.paper.night:not(.f1lay) .navrep .nr-kind.on, html.paper.night:not(.f1lay) .navrep .nr-kind.on * { color: #16140f; }
+html.paper.night:not(.f1lay) .navrep .nr-msg.warn, html.paper.night:not(.f1lay) .nr-pdel { color: #ef4b47; }
+html.paper.night:not(.f1lay) .leaflet-popup-content-wrapper, html.paper.night:not(.f1lay) .leaflet-popup-tip { background: #1b1916; color: #ece4d4; }
 """ % MAP_FILTER
 
 if __name__ == "__main__":

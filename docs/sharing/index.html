@@ -182,6 +182,7 @@ footer { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wr
 .rulesgrid .rule .rn { width: 44px; height: 44px; border: 1px solid var(--gold); border-radius: 50%; display: grid; place-items: center; font-size: 15px !important; margin: 0 auto 4px; }
 .rulesgrid .rule .rl { font-size: 14px; }
 .rulesgrid .rule:last-child { grid-column: auto !important; }
+.sh-keep, .sh-read, .sh-h1 { display: none; } .rule .more { font-style: normal; }
 </style>
 <script>
 // Paper look = the site's look for everyone (Chu 11/26). (The old dark look and its ?beta=0 switch were removed 11/27.)
@@ -190,15 +191,27 @@ footer { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wr
   document.documentElement.classList.add("paper"); } catch (e) {} })();
 </script>
 <link rel="stylesheet" href="../paper-pages.css">
+<link rel="stylesheet" href="../f1-pages.css">
 </head>
-<body>
+<body class="f1p">
 <main>
-<div class="topbar"><a class="back" href="../">← All tracks</a><nav class="cards4 topnav" aria-label="Rules"><a class="card" href="../rules/"><b>Community</b></a><a class="card" href="../riders/"><b>Riders</b></a><a class="card" href="../leaders/"><b>Leaders</b></a><a class="card on" href="../sharing/" aria-current=page><b>Sharing GPX</b></a></nav></div>
+<header class="f1head"><a class="back" href="../">← All tracks</a><h1><span class="sh-h0">Sharing GPX</span><span class="sh-h1">Share the easy stuff</span></h1>
+<p class="lead" id="lead">Four rules before you post a track.</p></header>
+<div class="topbar"><nav class="cards4 topnav" aria-label="Rules"><a class="card" href="../riders/"><b>Riders</b></a><a class="card" href="../leaders/"><b>Leaders</b></a><a class="card on" href="../sharing/" aria-current=page><b>Sharing GPX</b></a><a class="card" href="../rules/"><b>Community</b></a><a class="card" href="../privacy/"><b>Privacy</b></a></nav></div>
+<section class="sitecard" aria-label="Share this website"><div class="tag" id="siteQr" aria-hidden="true"></div><div class="sc-r"><b>cnx-enduro.github.io</b><button type="button" id="siteCopy">Copy link</button></div></section>
+<script src="../vendor/qrcode.js"></script>
+<script>
+// The site's own address as a QR code on a paper tag, and Copy link (the same words as the Share box on the map page)
+(() => { const url = "https://cnx-enduro.github.io/", b = document.getElementById("siteCopy");
+  try { const q = qrcode(0, "M"); q.addData(url); q.make(); document.getElementById("siteQr").innerHTML = q.createSvgTag({ cellSize: 4, margin: 0, scalable: true }); } catch (e) {}
+  b.onclick = async () => { try { await navigator.clipboard.writeText(url); b.textContent = "Copied ✓"; } catch (e) { b.textContent = "Couldn't copy"; } };
+})();
+</script>
 <div class="hero"><img src="../img/rules/hero_sharing.jpg" alt="A rider on a steep rocky trail"><div class="q"><p id="heroLine">Share the easy stuff, keep the rest off the internet</p><b>Jul</b><small>How to share GPX responsibly</small></div></div>
-<h1>Sharing GPX</h1>
-<p class="lead" id="lead">Four rules before you post a track.</p>
+<h2 class="sh-keep">Keep the rest off the internet</h2>
 <section><div class="rulesgrid" id="sumGrid"></div></section>
-<section><div class="band"><img src="../img/rules/b_l0-1.jpg" alt="" loading="lazy"><span class="bn mono">01</span><h2>Jul's full post</h2></div><div class="post" id="post"><p class="muted">Loading…</p></div></section>
+<button type="button" class="sh-read" onclick="document.body.classList.toggle('sh-open')">Read Jul's full post</button>
+<section class="sh-post"><div class="band"><img src="../img/rules/b_l0-1.jpg" alt="" loading="lazy"><span class="bn mono">01</span><h2>Jul's full post</h2></div><div class="post" id="post"><p class="muted">Loading…</p></div></section>
 <footer>Last updated November 2026</footer>
 </main>
 <script>
@@ -206,12 +219,14 @@ footer { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wr
 (async () => {
   const esc = t => String(t ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
   const post = document.getElementById("post");
+  // Paper hills (gpt_F1_share, Chu 16 Dec): each card shows its first sentence; the rest stays in Jul's full post below
+  const firstLine = t => { t = String(t || ""); const k = t.search(/\.\s/); return k < 0 ? esc(t) : esc(t.slice(0, k)) + `<em class="more">${esc(t.slice(k))}</em>`; };
   try {
     const sg = (await (await fetch("../data/tracks.json")).json()).site.shareGuide;
     const sm = sg.summary || { rows: [] };
     if (sm.head) document.getElementById("heroLine").textContent = sm.head.replace(/[\u{1F300}-\u{1FAFF}\u2600-\u27BF\uFE0F]/gu, "").trim();
     document.getElementById("lead").textContent = sm.rows.length === 4 ? "Four rules before you post a track." : `${sm.rows.length} rules before you post a track.`;
-    document.getElementById("sumGrid").innerHTML = sm.rows.map((r, i) => `<div class="rule"><span class="rn mono">${String(i + 1).padStart(2, "0")}</span><div><i class="rl">${esc(r.bold)}</i><span>${esc(r.text || "")}</span></div></div>`).join("");
+    document.getElementById("sumGrid").innerHTML = sm.rows.map((r, i) => `<div class="rule"><span class="rn mono">${String(i + 1).padStart(2, "0")}</span><div><i class="rl">${esc(r.bold)}</i><span>${firstLine(r.text)}</span></div></div>`).join("");
     const ps = a => (a || []).map(x => `<p>${esc(x)}</p>`).join("");
     const outro = sg.outro || [], last = outro.length ? outro[outro.length - 1] : "";
     post.innerHTML = (sg.byline ? `<div class="by">${esc(sg.byline)}</div>` : "") + ps(sg.intro) +

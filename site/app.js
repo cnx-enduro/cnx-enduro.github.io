@@ -21,7 +21,7 @@
   if (site.notice) {
     const n = site.notice, icon = r => r.icon === "park" ? `<i class="sw"></i>` : esc(r.icon || "");
     $("noticeRows").innerHTML = `<p class="nhead">${esc(n.title)}</p>` + (n.sub ? `<p class="nsub">${esc(n.sub)}</p>` : "") +
-      n.rows.map(r => `<div class="nrow${r.red ? " red" : ""}"><span class="nic" aria-hidden="true">${icon(r)}</span><span><b>${esc(r.bold)}</b>${r.text ? `<span>${esc(r.text)}</span>` : ""}</span></div>`).join("");
+      n.rows.map(r => `<div class="nrow${r.red ? " red" : ""}" data-art="${{ park: "park", "🔒": "gpx", "⚠️": "risk" }[r.icon] || ""}"><span class="nic" aria-hidden="true">${icon(r)}</span><span><b>${esc(r.bold)}</b>${r.text ? `<span>${esc(r.text)}</span>` : ""}</span></div>`).join("");
     $("noticeRows").hidden = false;
     document.querySelector(".notice").classList.add("rowsmode");
     firstRun(n, icon);
@@ -47,7 +47,9 @@
     const show = () => {
       const r = n.rows[step], last = step === n.rows.length - 1;
       card.className = "ag-card" + (r.red ? " red" : "");
-      card.innerHTML = `<div class="ag-ic" aria-hidden="true">${icon(r)}</div><b>${esc(r.bold)}</b>${r.text ? `<span>${esc(r.text)}</span>` : ""}`;
+      // F1: a picture per point (no words in it), cut from the mockups; the old icon stays for the other looks
+      const art = { park: "park", "🔒": "gpx", "⚠️": "risk" }[r.icon] || "";
+      card.innerHTML = `${art ? `<div class="ag-art ${art}" aria-hidden="true"></div>` : ""}<div class="ag-ic" aria-hidden="true">${icon(r)}</div><b>${esc(r.bold)}</b>${r.text ? `<span>${esc(r.text)}</span>` : ""}`;
       void card.offsetWidth; card.classList.add("pop");  // the card pops in each step
       box.querySelectorAll(".ag-dots i").forEach((d, i) => d.classList.toggle("on", i <= step));
       next.textContent = last ? "I agree" : "Next →"; next.classList.toggle("ok", last);
@@ -67,7 +69,7 @@
   $("contribute").textContent = site.contribute;
   // One scannable row: icon, bold short line, small grey rest (same look as the notice box).
   // r.app + r.c: the app's name in its own colour (WhatsApp green, Google Maps blue, Messenger purple) with a matching dot.
-  const iconRow = r => r.head ? `<div class="nhead">${esc(r.head)}</div>` : `<div class="nrow"><span class="nic" aria-hidden="true">${r.c ? `<i class="adot" style="background:${esc(r.c)}"></i>` : esc(r.icon)}</span>` +
+  const iconRow = r => r.head ? `<div class="nhead">${esc(r.head)}</div>` : `<div class="nrow"><span class="nic" aria-hidden="true"${f1Key(r.icon) ? ` data-ic="${f1Key(r.icon)}"` : ""}>${r.c ? `<i class="adot" style="background:${esc(r.c)}"></i>` : esc(r.icon)}</span>` +
     `<span><b>${r.app ? `<span class="app" style="color:${esc(r.c)}">${esc(r.app)}</span> · ` : ""}${esc(r.bold)}</b>${r.text ? `<span>${esc(r.text)}</span>` : ""}</span></div>`;
   // Guide tiles: a tile opens its text under the tiles and closes the others; tap again to close.
   document.querySelectorAll("#guides button").forEach(b => b.addEventListener("click", () => {
@@ -305,7 +307,7 @@
   // 💾 what the saved-map button needs; a private track brings its own list of map pieces (worked out on the phone)
   const offDesc = t => ({ id: t.id, name: t.name, file: t.file, ...(t.mine ? { mine: true, tiles: t.tiles } : {}) });
   const map = baseMap("map", { satelliteKey: site.satelliteKey, routeBearing, record: true,
-    offlineTrack: () => current && offDesc(current), offlineLookup: id => { const t = tracks.find(x => x.id === id); return t && offDesc(t); }, whereText: ll => {
+    offlineTrack: () => { try { return current && offDesc(current); } catch (e) { return null; } }, offlineLookup: id => { const t = tracks.find(x => x.id === id); return t && offDesc(t); }, whereText: ll => {
     if (!current) return "";
     const n = nearestOnLine(current.line, [ll.lat, ll.lng]);
     const km = kmAlong(current)(n).toFixed(1);
@@ -330,8 +332,10 @@
     const night = paper && document.documentElement.classList.contains("night");  // Night look: lifted colours, dark edge
     if (t.mine) color = night ? "#c77dff" : "#8e24aa";  // 🔒 my tracks: their own violet, never a level colour
     else if (paper && lv) color = (night ? { L1: "#35c46b", L2: "#5b8dff" } : { L1: "#1e9e4a", L2: "#1446c8" })[lv.l] || color;  // one green: the darker L1 badge green on lines too
-    const edge = night ? { color: "#0d0c0b", weight: 8 } : paper ? { color: "#fbf8f1", weight: 8 } : { color: "#000", weight: 7 };
-    return { color, edge, edgeOpacity: night ? 0.85 : paper ? 0.9 : 0.55 };
+    // F1 day map: a cream casing (2.5 px each side) and a thin dark-green rim outside it, so the L1 green doesn't sink into the green hills
+    const edge = night ? { color: "#0d0c0b", weight: 8 } : paper ? { color: "#fbf3d6", weight: 10 } : { color: "#000", weight: 7 };
+    const rim = paper && !night ? 0.6 : 0;
+    return { color, edge, rim, edgeOpacity: night ? 0.85 : paper ? 1 : 0.55, overOpacity: night ? 0.85 : paper ? 1 : 0.55 };
   };
   // 🔒 a small white lock instead of a number on my tracks' start pin
   const LOCK = `<svg viewBox="0 0 16 16" width="11" height="11" aria-hidden="true"><rect x="3" y="7" width="10" height="7.5" rx="1.5" fill="#fff"/><path d="M5.2 7V5.2a2.8 2.8 0 0 1 5.6 0V7" fill="none" stroke="#fff" stroke-width="1.8"/></svg>`;
@@ -341,19 +345,24 @@
     const look = trackLook(t, i);
     t.color = look.color;
     const drawn = roundPts(t.line);  // 〰 rounded bends on every track (Chu 11/28)
+    const outer = L.polyline(drawn, { color: "#133d24", weight: 12.5, opacity: look.rim, interactive: false, lineJoin: "round" });
     const casing = L.polyline(drawn, { ...look.edge, opacity: look.edgeOpacity, interactive: false, lineJoin: "round" });
-    const line = L.polyline(drawn, { color: t.color, weight: 4, opacity: 0.95, lineJoin: "round" });
+    const line = L.polyline(drawn, { color: t.color, weight: 5, opacity: 0.95, lineJoin: "round" });
     const start = L.marker(t.start, { icon: L.divIcon({ className: "tstart", iconSize: [24, 24], iconAnchor: [12, 12],
       html: `<span style="background:${t.color}">${pinLabel(t)}</span>` }) });
     line.bindTooltip(tipName(t), { sticky: true });
     start.bindTooltip(`Start · ${esc(t.name)}`);
-    const g = L.featureGroup([casing, line, start]).addTo(all);
+    const g = L.featureGroup([outer, casing, line, start]).addTo(all);
     g.on("click", () => go(t.id));
     g.on("mouseover", () => highlight(t.id, true));
     g.on("mouseout", () => highlight(t.id, false));
-    layers[t.id] = { g, line, casing, start };
+    layers[t.id] = { g, line, casing, outer, start };
   };
   tracks.forEach(addLayers);
+  // town names on the paper map stay off the pins and lines (thinned lines are plenty for this)
+  window.cnxAvoid = Object.assign(window.cnxAvoid || {}, { pins: tracks.map(t => [+(t.start.lat ?? t.start[0]), +(t.start.lng ?? t.start[1])]),
+    lines: tracks.map(t => t.line.filter((p, i) => i % 8 === 0 || i === t.line.length - 1).map(p => [p[0], p[1]])) });
+  if (window.F1Map && F1Map.avoid) F1Map.avoid(window.cnxAvoid);  // f1map.js may load later: it reads cnxAvoid then
   // 🌙 Night on/off live (phone switches at sunset / sunrise): repaint lines, number pins and surface colours in place,
   // nothing reloads and Navigate keeps running (Chu 11/26: seamless). The rest of the look is CSS.
   // 🌙 Night only while Navigate runs (Chu 11/27): on when Navigate starts on a phone in dark mode, off when it stops/pauses
@@ -377,7 +386,7 @@
     tracks.forEach((t, i) => {
       const look = trackLook(t, i), l = layers[t.id];
       t.color = look.color;
-      l.line.setStyle({ color: look.color }); l.casing.setStyle(look.edge);
+      l.line.setStyle({ color: look.color }); l.casing.setStyle(look.edge); l.outer.setStyle({ opacity: l.casing.options.opacity ? look.rim : 0 });
       const el = l.start.getElement(); if (el && el.firstElementChild) el.firstElementChild.style.background = look.color;
       l.start.options.icon.options.html = `<span style="background:${look.color}">${pinLabel(t)}</span>`;
     });
@@ -410,7 +419,8 @@
     setTall.t = setTimeout(() => map.invalidateSize(), 260);  // after the 0.2 s size change
   };
   const tallGap = () => {  // the header plus the lines down to the track's name stay on screen
-    const h2 = document.querySelector("#detail .detail-head h2");
+    // F1 layout (gpt_F1_track): down to the Navigate / Ride together / GPX buttons, so they show on the first screen too
+    const h2 = (document.documentElement.classList.contains("f1lay") && document.querySelector("#detail .actions")) || document.querySelector("#detail .detail-head h2");
     if (!h2) return;
     const gap = document.querySelector(".top").offsetHeight + (h2.getBoundingClientRect().bottom - wrap.getBoundingClientRect().bottom) + 12;
     wrap.style.setProperty("--tallgap", Math.round(gap) + "px");
@@ -447,7 +457,20 @@
     if (!t.surface) return "";
     // concrete lanes (two strips) are neither paved nor off-road: shown on their own when a track has them (Jul)
     const paved = t.surface.shares.paved, lanes = t.surface.shares.lanes || 0;
-    return `<span class="chip">Paved ${paved}%${lanes ? ` · Concrete lanes ${lanes}%` : ""} · Off-road ${100 - paved - lanes}%</span>`;
+    // F1 draws it as a two-tone bar (light = paved, dark = off-road) sized by the %, the same words inside
+    return `<span class="chip surf" style="--p:${paved}%;--q:${paved + lanes}%">Paved ${paved}%${lanes ? ` · Concrete lanes ${lanes}%` : ""} · Off-road ${100 - paved - lanes}%</span>`;
+  };
+  // a small map of the track for the card (F1 only, CSS hides it elsewhere): the line in its level colour on a cream casing
+  const thumb = t => {
+    const L0 = t.line || []; if (L0.length < 2) return "";
+    const k = Math.cos(L0[0][0] * Math.PI / 180), step = Math.max(1, Math.floor(L0.length / 70));
+    const pts = L0.filter((p, i) => i % step === 0 || i === L0.length - 1).map(p => [p[1] * k, -p[0]]);
+    const xs = pts.map(p => p[0]), ys = pts.map(p => p[1]), W = 96, H = 64, pad = 9;
+    const x0 = Math.min(...xs), y0 = Math.min(...ys), sc = Math.min((W - 2 * pad) / (Math.max(...xs) - x0 || 1), (H - 2 * pad) / (Math.max(...ys) - y0 || 1));
+    const ox = (W - (Math.max(...xs) - x0) * sc) / 2, oy = (H - (Math.max(...ys) - y0) * sc) / 2;
+    const d = pts.map((p, i) => (i ? "L" : "M") + ((p[0] - x0) * sc + ox).toFixed(1) + " " + ((p[1] - y0) * sc + oy).toFixed(1)).join("");
+    return `<span class="thumb" aria-hidden="true"><svg viewBox="0 0 ${W} ${H}"><path d="${d}" fill="none" stroke="#fbf3d6" stroke-width="7.5" stroke-linejoin="round" stroke-linecap="round"/>` +
+      `<path d="${d}" fill="none" stroke="${esc(t.color)}" stroke-width="3.6" stroke-linejoin="round" stroke-linecap="round"/></svg></span>`;
   };
   // Difficulty as Jul's L0–L4 level (site.json trackLevels, colours from beforeRide.levels) instead of the old 1–5 dots.
   // The badge links to that level on the /difficulty page. A track without a level keeps the dots.
@@ -463,7 +486,7 @@
     <li><button class="card" data-id="${t.id}">
       <span class="swatch" style="background:${t.color}"></span>
       <span>
-        <h3><span class="num">${t.id}</span>${esc(t.name)}</h3>
+        <h3><span class="num">${t.id}</span>${esc(t.name)}</h3>${thumb(t)}
         <span class="stats">
           <span>${level(t) || dots(t.difficulty)}</span>
           ${stat("", t.km + " km")}
@@ -481,10 +504,11 @@
     <li><button class="card mine" data-id="${t.id}">
       <span class="swatch" style="background:${t.color}"></span>
       <span>
-        <h3><span class="num mylock" aria-hidden="true">🔒</span>${esc(t.name)}</h3>
+        <h3><span class="num mylock" aria-hidden="true"><svg viewBox="0 0 24 28"><path d="M7 13V8.5a5 5 0 0 1 10 0V13" fill="none" stroke="currentColor" stroke-width="3.4"/><rect x="2.5" y="12" width="19" height="15" rx="3.5" fill="currentColor"/><circle cx="12" cy="18.6" r="2.4" fill="#fbf3d6"/></svg></span>${esc(t.name)}</h3>${thumb(t)}
         <span class="stats">
           <span class="onlyhere">Only on this phone</span>
           ${stat("", t.km + " km")}
+          <span class="nohours"></span>
           ${stat("↑ ≈", t.climb != null ? t.climb + " m" : null)}
           ${stat("", t.loop ? "Loop" : "One way")}
         </span>
@@ -755,7 +779,7 @@
     if (navigator.getBattery) navigator.getBattery().then(b => { o.battery = b; }).catch(() => {});
     if (phone.matches) { window.scrollTo({ top: 0 }); wrap.style.height = "100svh"; }
     if (surfaceLayer) map.removeLayer(surfaceLayer);
-    layers[t.id].line.setStyle({ opacity: 0 }); layers[t.id].casing.setStyle({ opacity: 0 });
+    layers[t.id].line.setStyle({ opacity: 0 }); layers[t.id].casing.setStyle({ opacity: 0 }); layers[t.id].outer.setStyle({ opacity: 0 });
     if (hoverMarker) { hoverMarker.remove(); hoverMarker = null; }
     map.setView(youAt || t.start, 16, { animate: false });
     nav = startNavigate(o);  // straight from the tap: the iPhone compass question needs it
@@ -817,16 +841,26 @@
 
   // 🗂 Map type inside ☰ while navigating (Chu 11/27): the layers corner button is hidden in Navigate (style.css)
   const mapLayers = () => ((map.cnxLayersCtl && map.cnxLayersCtl._layers) || []).filter(l => !l.overlay);
-  const mapTypeNow = () => { const on = mapLayers().find(l => map.hasLayer(l.layer)); return on ? on.name : ""; };
+  const mapName = n => document.documentElement.classList.contains("f1lay") && n === "Paper hills" ? "Track" : n;  // F2 (Chu 17 Dec): Paper hills is called "Track" in this menu
+  const mapTypeNow = () => { const on = mapLayers().find(l => map.hasLayer(l.layer)); return on ? mapName(on.name) : ""; };
   function mapTypes() {
-    const rows = mapLayers().map((l, k) => `<button class="rs-b s mchoice" data-k="${k}" type="button"><i>${map.hasLayer(l.layer) ? "✓" : ""}</i><span>${esc(l.name)}</span></button>`).join("");
+    // F2 (Chu 17 Dec): only Track (= Paper hills), Streets, Satellite here. Topo and the saved offline map stay on the map
+    // (no signal still switches to the saved map by itself); one of them shows here only while it's the one in use.
+    const keep = l => !document.documentElement.classList.contains("f1lay") || !/^(Topo|Saved map)/.test(l.name) || map.hasLayer(l.layer);
+    // same order and pictures as the map-type picker on the track page: Streets, Satellite, Track
+    const f1 = document.documentElement.classList.contains("f1lay"), PIC = { "Streets": "streets", "Satellite": "sat", "Paper hills": "paper" };
+    const rank = l => f1 ? ({ "Streets": 1, "Satellite": 2, "Paper hills": 3 }[l.name] || 4) : 0;
+    const rows = mapLayers().map((l, k) => [l, k]).filter(([l]) => keep(l)).sort((a, b) => rank(a[0]) - rank(b[0])).map(([l, k]) =>
+      `<button class="rs-b s mchoice" data-k="${k}" type="button"><i>${map.hasLayer(l.layer) ? "✓" : ""}</i>${f1 && PIC[l.name] ? `<img class="mpic" src="img/f1/lay-${PIC[l.name]}.webp" alt="">` : ""}<span>${esc(mapName(l.name))}</span></button>`).join("");
     mbox.innerHTML = `<button class="rs-x" type="button" aria-label="Close">✕</button><h2>🗂 Map type</h2>${rows}`;
     mbox.querySelector(".rs-x").onclick = closeMenu;
     mbox.querySelectorAll("[data-k]").forEach(b => b.onclick = () => {
       const pick = mapLayers()[+b.dataset.k];
-      mapLayers().forEach(l => { if (l !== pick && map.hasLayer(l.layer)) map.removeLayer(l.layer); });
-      if (!map.hasLayer(pick.layer)) map.addLayer(pick.layer);
-      map.fire("baselayerchange", { layer: pick.layer, name: pick.name });  // the rider picked: the offline auto-switch leaves it alone
+      map.cnxPicked(() => {  // the rider's pick: remembered on the phone (common.js), the offline auto-switch leaves it alone
+        mapLayers().forEach(l => { if (l !== pick && map.hasLayer(l.layer)) map.removeLayer(l.layer); });
+        if (!map.hasLayer(pick.layer)) map.addLayer(pick.layer);
+        map.fire("baselayerchange", { layer: pick.layer, name: pick.name });
+      });
       closeMenu();
     });
   }
@@ -944,6 +978,7 @@
   const thin = (line, max) => { const st = Math.max(1, Math.ceil(line.length / max)); const o = line.filter((_, j) => j % st === 0); if (line.length) o.push(line[line.length - 1]);
     return o.map(p => [+p[0].toFixed(5), +p[1].toFixed(5)]); };
   const homeWrite = async (id, data) => {
+    if (navigator.onLine === false) throw new Error("no signal");  // known at once: no 8 s wait
     const f = await Promise.race([cnxFire(), new Promise((_, no) => setTimeout(() => no(new Error("slow")), 8000))]);
     const row = { ...data, uid: f.uid, t: f.D.serverTimestamp() };
     if (/[?&]cnxtest\b/.test(location.search)) row.test = true;
@@ -1060,8 +1095,6 @@
       <button class="mrow" data-m="map" type="button"><i>🗂</i><span>Map type<small>${esc(mapTypeNow())}</small></span></button>
       <button class="mrow" data-m="gpx" type="button"><i>📤</i><span>Share GPX</span></button>
       <button class="mrow" data-m="loc" type="button"><i>📍</i><span>Send my location</span></button>
-      <div class="mrow"><i>💬</i><span>Apps</span><span class="mapps"><a href="whatsapp://send" style="background:#25d366">WA</a><a href="fb-messenger://" style="background:#0084ff">M</a><a href="line://" style="background:#06c755">LINE</a></span></div>
-      <a class="mrow" href="tel:1669"><i>📞</i><span>1669 <small class="inl">emergency</small></span></a>
       <p class="rs-small">Navigate keeps running. Come back here when done.</p>`;
     menu.hidden = false;
     mbox.querySelector(".rs-x").onclick = closeMenu;
@@ -1218,9 +1251,10 @@
     $("profile").hidden = true;
     if (hoverMarker) { hoverMarker.remove(); hoverMarker = null; }
     clearSurface();
-    for (const l of Object.values(layers)) {
-      l.line.setStyle({ opacity: 0.95, weight: 4 });
-      l.casing.setStyle({ opacity: 0.55 });
+    for (const [id, l] of Object.entries(layers)) {
+      const look = trackLook(tracks.find(x => x.id === id), 0);
+      l.line.setStyle({ opacity: 0.95, weight: 5 });
+      l.casing.setStyle({ opacity: look.overOpacity }); l.outer.setStyle({ opacity: look.rim });
       l.start.setOpacity(1); l.start.setZIndexOffset(0);
     }
     fitAll();
@@ -1237,7 +1271,7 @@
     for (const [id, l] of Object.entries(layers)) {
       const on = id === t.id;
       l.line.setStyle({ opacity: on ? 1 : 0.25, weight: on ? 5 : 3 });
-      l.casing.setStyle({ opacity: on ? 0.7 : 0 });
+      l.casing.setStyle({ opacity: on ? 0.85 : 0 }); l.outer.setStyle({ opacity: on ? trackLook(t, 0).rim : 0 });
       l.start.setOpacity(on ? 1 : 0.3); l.start.setZIndexOffset(on ? 1000 : 0);
     }
     layers[t.id].g.bringToFront();
@@ -1262,6 +1296,9 @@
       // a label opened from the Stops list stays up until its own pin is left; close it when another pin is hovered
       poiLayer.on("mouseover", e => poiLayer.eachLayer(l => { if (l !== e.layer) l.closeTooltip(); }));
     }
+    // village names on the paper map stay off this track's stops (★, water…) too
+    window.cnxAvoid = Object.assign(window.cnxAvoid || {}, { pois: t.pois.map(p => [p.lat, p.lon]) });
+    if (window.F1Map && F1Map.avoid) F1Map.avoid(window.cnxAvoid);
 
     const h = latest(t);
     const legalIdx = t.fields.findIndex(f => f[0].toLowerCase() === "legal");
@@ -1605,18 +1642,25 @@
     const x = km => (km / maxKm) * W;
     const y = e => padT + (1 - (e - lo) / (hi - lo)) * (H - padT - padB);
     const pts = p.map(q => `${x(q[0]).toFixed(1)},${y(q[1]).toFixed(1)}`).join(" ");
+    // paper look: two lower paper layers under the profile, smoothed and pressed toward the base (gpt_F1_track; CSS shows them)
+    const base = H - padB, layer = (f, w) => p.map((q, j) => {
+      let s = 0, n = 0; for (let k = Math.max(0, j - w); k <= Math.min(p.length - 1, j + w); k++) { s += p[k][1]; n++; }
+      return `${x(q[0]).toFixed(1)},${(base - (base - y(s / n)) * f).toFixed(1)}`; }).join(" ");
+    const sm = Math.max(1, Math.round(p.length / 120));
     const ticks = [];
     const step = maxKm > 80 ? 20 : maxKm > 30 ? 10 : 5;
     for (let k = step; k < maxKm; k += step) ticks.push(k);
     box.innerHTML = `
       <svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-label="Elevation profile">
         ${yTicks.map(v => `<line x1="0" x2="${W}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)" stroke-width="1" vector-effect="non-scaling-stroke"/>`).join("")}
-        <polygon points="0,${H - padB} ${pts} ${W},${H - padB}" fill="${t.color}" fill-opacity="0.22"/>
-        <polyline points="${pts}" fill="none" stroke="${t.color}" stroke-width="2" vector-effect="non-scaling-stroke"/>
+        <polygon class="pl1" points="0,${H - padB} ${pts} ${W},${H - padB}" fill="${t.color}" fill-opacity="0.22"/>
+        <polygon class="pl2" points="0,${base} ${layer(0.68, sm * 2)} ${W},${base}"/>
+        <polygon class="pl3" points="0,${base} ${layer(0.36, sm * 4)} ${W},${base}"/>
+        <polyline class="pline" points="${pts}" fill="none" stroke="${t.color}" stroke-width="2" vector-effect="non-scaling-stroke"/>
         ${ticks.map(k => `<line x1="${x(k)}" x2="${x(k)}" y1="${H - padB}" y2="${H - padB + 4}" stroke="var(--muted)" vector-effect="non-scaling-stroke"/>`).join("")}
         <line id="cursor" y1="0" y2="${H - padB}" stroke="var(--text)" stroke-width="1" vector-effect="non-scaling-stroke" visibility="hidden"/>
       </svg>
-      ${ticks.map(k => `<span class="axis" style="bottom:0;left:calc(${GUT}px + (100% - ${GUT}px) * ${k / maxKm});transform:translateX(-50%)">${k} km</span>`).join("")}
+      ${ticks.map(k => `<span class="axis" style="bottom:0;left:calc(${GUT}px + (100% - ${GUT}px) * ${k / maxKm});transform:translateX(${k / maxKm > 0.95 ? "-100%" : "-50%"})">${k} km</span>`).join("")}
       ${yTicks.map(v => `<span class="axis" style="right:calc(100% - ${GUT - 6}px);top:${(y(v) / H) * 100}%;transform:translateY(-50%)">${v} m</span>`).join("")}
       <div class="tip" hidden></div><div class="pyou" hidden title="You are here"></div>`;
     const svg = box.querySelector("svg"), cur = box.querySelector("#cursor"), tip = box.querySelector(".tip");

@@ -14,6 +14,59 @@ function cnxToast(html, ms = 3000) {
   if (!t) { t = document.createElement("div"); t.className = "cnxtoast"; t.setAttribute("role", "status"); document.body.appendChild(t); }
   t.innerHTML = html; t.hidden = false; clearTimeout(t._t); t._t = setTimeout(() => { t.hidden = true; }, ms);
 }
+// F1 drawn icons instead of emoji (f1.css draws them; other looks keep the emoji): the emoji → a key put on the icon's box
+const F1_ICONS = { "🏍️": "bike", "🏍": "bike", "🛞": "tyre", "🦺": "vest", "⛽": "fuel", "👥": "group", "🔒": "lock", "⚠️": "warn", "⚠": "warn",
+  "🥪": "cup", "⏸": "wait", "🪚": "leaf", "🧹": "sweep", "🙈": "hide", "👖": "pocket", "😕": "lost", "🆘": "sos", "💾": "save", "🚩": "flag",
+  "📤": "share", "🏠": "home", "📍": "pin", "📷": "camera", "⏺": "rec", "🗂": "files", "📁": "folder", "📂": "folder2", "🚧": "works", "✏️": "pencil", "📝": "note", "🔥": "fire", "🔆": "sun", "👍": "thumb", "📵": "nosig", "💬": "chat", "📞": "phone", "🚫": "no", "⛔": "stop", "🚶": "walk", "🔋": "battery", "🧭": "compass", "⛰": "mountain", "👣": "steps", "🏁": "finish", "⏳": "sand", "🔢": "code", "👋": "wave", "📋": "list", "📜": "scroll", "📶": "signal" };
+function f1Key(emoji) { return F1_ICONS[String(emoji || "").trim()] || F1_ICONS[String(emoji || "").trim().replace(/\ufe0f/g, "")] || ""; }
+// The F1 sweep (Chu 12/15: no old emoji icons left): known emoji in the site's own screens (sheets, toasts, banners, buttons,
+// the Navigate screen) are wrapped as <b data-ic>; f1.css draws them, other looks still show the emoji. Text stays the same.
+(() => {
+  const keys = Object.keys(F1_ICONS).sort((a, b) => b.length - a.length).map(k => k.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
+  const re = new RegExp("(" + keys.join("|") + ")\ufe0f?", "g");
+  const SKIP = /^(SCRIPT|STYLE|TEXTAREA|INPUT|SELECT|OPTION|svg|TITLE)$/;
+  const wrapText = n => {
+    const t = n.nodeValue; re.lastIndex = 0; if (!re.test(t)) return;
+    const p = n.parentNode; if (!p || p.closest && p.closest("[data-ic],[contenteditable],.noic")) return;
+    const f = document.createDocumentFragment(); let at = 0; re.lastIndex = 0;
+    for (let m; (m = re.exec(t));) {
+      if (m.index > at) f.appendChild(document.createTextNode(t.slice(at, m.index)));
+      const b = document.createElement("b"); b.className = "f1ic"; b.dataset.ic = f1Key(m[1]); b.setAttribute("aria-hidden", "true"); b.textContent = m[0]; f.appendChild(b);
+      at = m.index + m[0].length;
+    }
+    if (at < t.length) f.appendChild(document.createTextNode(t.slice(at)));
+    p.replaceChild(f, n);
+  };
+  const walk = root => {
+    if (!root || root.nodeType === 3) { if (root && root.parentNode && !SKIP.test(root.parentNode.nodeName)) wrapText(root); return; }
+    if (root.nodeType !== 1 || SKIP.test(root.nodeName)) return;
+    const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, { acceptNode: x => SKIP.test(x.parentNode.nodeName) || x.parentNode.closest("svg") ? 2 : 1 });
+    const list = []; for (let n; (n = w.nextNode());) list.push(n);
+    list.forEach(wrapText);
+  };
+  const start = () => {
+    walk(document.body);
+    new MutationObserver(ms => ms.forEach(m => m.type === "characterData" ? walk(m.target) : m.addedNodes.forEach(walk)))
+      .observe(document.body, { childList: true, subtree: true, characterData: true });
+  };
+  if (typeof document !== "undefined") document.readyState === "loading" ? document.addEventListener("DOMContentLoaded", start) : start();
+})();
+// An in-page "are you sure?" card instead of the phone's grey confirm() (which some browsers and in-app views never
+// show, so nothing happened). Same words; nothing is done until the person taps yes. → Promise<boolean>
+function cnxAsk(title, text, yes, no = "Cancel") {
+  return new Promise(done => {
+    const w = document.createElement("div"); w.className = "cnxask"; w.setAttribute("role", "alertdialog"); w.setAttribute("aria-modal", "true");
+    w.innerHTML = `<div class="ca-card"><h3>${esc(title)}</h3>${text ? `<p>${esc(text)}</p>` : ""}` +
+      `<div class="ca-btns"><button type="button" class="ca-no">${esc(no)}</button><button type="button" class="ca-yes">${esc(yes)}</button></div></div>`;
+    const bye = v => { w.remove(); document.removeEventListener("keydown", key); done(v); };
+    const key = e => { if (e.key === "Escape") bye(false); };
+    w.onclick = e => { if (e.target === w) bye(false); };
+    w.querySelector(".ca-no").onclick = () => bye(false);
+    w.querySelector(".ca-yes").onclick = () => bye(true);
+    document.addEventListener("keydown", key);
+    document.body.appendChild(w); w.querySelector(".ca-no").focus();
+  });
+}
 function colorFor(i) { return COLORS[i % COLORS.length]; }
 
 function esc(s) {
@@ -34,8 +87,10 @@ function dots(n) {
 }
 
 function baseMap(el, opts = {}) {
-  const osm = L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
-    maxZoom: 19, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+  // F1 look (Chu 12/14): the German OpenStreetMap style writes place names in Latin letters under the Thai ones
+  // ("Chiang Mai", "Mae Rim"), closer to the mockup. Free, no key; donation-run, so light use only (this site's size).
+  const osm = L.tileLayer("https://tile.openstreetmap.de/{z}/{x}/{y}.png", {
+    maxZoom: 19, maxNativeZoom: 18, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
   });
   const topo = L.tileLayer("https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png", {
     maxZoom: 17, subdomains: "abc",
@@ -43,9 +98,22 @@ function baseMap(el, opts = {}) {
   });
   // opts.routeBearing → this map can turn (compass button); the turning add-on is only loaded on the main page.
   const turns = !!opts.routeBearing && typeof L.Map.prototype.setBearing === "function";
-  const map = L.map(el, { layers: [osm], zoomControl: true, preferCanvas: true,
+  // 🗺 Paper hills is the map everywhere (F1 look, Chu 12/14: "update the map everywhere"); Streets etc. stay in the
+  // menu as the fallback. The Night look keeps its dark street map: Paper hills swaps out while Night is on.
+  // F2 (Chu 20 Dec): the map opens on Streets. A map type the rider picked before (☰ Map type or the corner picker) is
+  // kept on the phone (cnx-basemap) and opens next time instead.
+  const paper = cnxPaperMap(), root = document.documentElement;
+  const paperFirst = () => root.classList.contains("paper") && !root.classList.contains("night");
+  const BASE_KEY = "cnx-basemap", saved = (() => { try { return localStorage.getItem(BASE_KEY) || ""; } catch (e) { return ""; } })();
+  const map = L.map(el, { layers: [saved === "Paper hills" && paperFirst() ? paper : osm], zoomControl: true, preferCanvas: true,
     ...(turns ? { rotate: true, bearing: 0, rotateControl: false, touchRotate: false, shiftKeyRotate: false, compassBearing: false } : {}) }).setView([18.85, 98.98], 9);
   map.attributionControl.setPrefix(false);  // drop the "Leaflet" + flag credit; the map data credits stay
+  // F1 (Chu 16 Dec): the credits fold up as GPT draws them (home: "© OpenStreetMap contributors" under the park line;
+  // other maps: a small © chip). First tap opens the full list (OSM's guideline allows it on small screens), then the links work.
+  if (root.classList.contains("f1lay")) map.attributionControl.getContainer().addEventListener("click", e => {
+    const c = e.currentTarget; if (c.classList.contains("open")) return;
+    e.preventDefault(); e.stopPropagation(); c.classList.add("open"); clearTimeout(c.cnxT); c.cnxT = setTimeout(() => c.classList.remove("open"), 10000);
+  });
   // Satellite (Esri World Imagery, key locked to the site's address in Chu's Esri account, expires 2027-11-13).
   // Tiles download only after someone picks Satellite, so it costs nothing for everyone else.
   const bases = { "Streets": osm, "Topo": topo };
@@ -53,8 +121,31 @@ function baseMap(el, opts = {}) {
     "https://ibasemaps-api.arcgis.com/arcgis/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}?token=" + encodeURIComponent(opts.satelliteKey), {
       maxZoom: 19, attribution: 'Powered by <a href="https://www.esri.com">Esri</a> | Esri, Maxar, Earthstar Geographics, and the GIS User Community',
     });
-  const layersCtl = opts.layersControl !== false ? L.control.layers(bases, null, { position: "topright" }).addTo(map) : null;
+  if (saved && saved !== "Streets" && saved !== "Paper hills" && bases[saved]) { map.removeLayer(osm); map.addLayer(bases[saved]); }
+  const layersCtl = opts.layersControl !== false ? L.control.layers({ "Paper hills": paper, ...bases }, null, { position: "topright" }).addTo(map) : null;
+  // remember only the rider's own pick, not the Night or no-signal switches (they add layers too)
+  let picking = false;
+  map.cnxPicked = fn => { picking = true; try { fn(); } finally { picking = false; } };
+  if (layersCtl) { const click = layersCtl._onInputClick; layersCtl._onInputClick = function () { picking = true; try { return click.apply(this, arguments); } finally { picking = false; } }; }
+  map.on("baselayerchange", e => { if (picking && e.name && !/^Saved map/.test(e.name)) try { localStorage.setItem(BASE_KEY, e.name); } catch (x) {} });
+  if (layersCtl && document.documentElement.classList.contains("f1lay")) {  // F1: each map type a picture tile (f1.css, gpt_F1_layers)
+    const up = layersCtl._update;
+    layersCtl._update = function () { const r = up.apply(this, arguments);
+      this._container.querySelectorAll(".leaflet-control-layers-base label").forEach(l => { l.dataset.map = (l.textContent || "").trim().split(" ")[0].toLowerCase(); });
+      return r; };
+    layersCtl._update();
+    const more = L.DomUtil.create("button", "lay-more", layersCtl._section || layersCtl._container.querySelector("section"));
+    more.type = "button"; more.textContent = "More";
+    more.onclick = e => { e.preventDefault(); e.stopPropagation(); more.textContent = layersCtl._container.classList.toggle("lay-all") ? "Less" : "More"; };
+  }
   map.cnxLayersCtl = layersCtl;  // Navigate shows the map types inside ☰ instead (app.js, Chu 11/27)
+  map.cnxPaper = paper;
+  let nightSwap = saved === "Paper hills" && !paperFirst();  // picked Paper hills, opened at Night: back to it when Night ends
+  addEventListener("cnxnight", () => {
+    if (!paperFirst() && map.hasLayer(paper)) { map.removeLayer(paper); map.addLayer(osm); nightSwap = true; }
+    else if (paperFirst() && nightSwap && map.hasLayer(osm)) { map.removeLayer(osm); map.addLayer(paper); nightSwap = false; }
+  });
+  map.on("baselayerchange", () => { nightSwap = false; });  // the rider picked a map: leave it
   L.control.scale({ imperial: false }).addTo(map);
   if (opts.locate !== false) addLocate(map, opts.whereText, turns ? opts.routeBearing : null);
   if (opts.locate !== false) addRainLock(map);
@@ -167,7 +258,9 @@ const cnxAwake = (() => {
     if (vid.paused) vid.play().catch(e => {
       log("video refused " + (e && e.name));
       // neither way is on (Low Power Mode blocks the video until a touch): ask for one tap, at most once a minute
-      if (!lock && typeof cnxToast === "function" && Date.now() - askedT > 60000) { askedT = Date.now(); cnxToast("🔆 Tap the map once<small>so the screen stays on</small>", 6000); }
+      // never in the installed app (Play Store / home-screen app): it keeps the screen on by itself (Chu 16 Dec)
+      const app = matchMedia("(display-mode: standalone), (display-mode: fullscreen)").matches || navigator.standalone || document.referrer.startsWith("android-app://");
+      if (!app && !lock && typeof cnxToast === "function" && Date.now() - askedT > 60000) { askedT = Date.now(); cnxToast("🔆 Tap the map once<small>so the screen stays on</small>", 6000); }
     });
   };
   const note = () => { const s = !want.size ? "off" : lock ? "lock" : vid && !vid.paused ? "video" : "none"; if (s !== lastState) { lastState = s; log("state " + s); } };
@@ -533,51 +626,85 @@ function addRainLock(map) {
 // menu as "Saved map (offline)". It's a simpler map: roads, villages, rivers, green forest, and dirt tracks and
 // paths as brown dashed lines like on the OSM map.
 const OFFLINE_TILES = "cnx-offline-v1", OFFLINE_SHELL = "cnx-shell-v1";
+// Which map pieces exist (site/offline/tracks.json): "tiles" = the saved map's pieces, "elev" = hill heights for the
+// paper-hills map. A piece outside these isn't asked for at all (it doesn't exist: no "not found" errors).
+let cnxOffIdx = null;
+function cnxOfflineIndex() {
+  const saved = () => caches.open(OFFLINE_SHELL).then(c => c.match("offline/tracks.json")).then(r => { if (!r) throw 0; return r.json(); });
+  return cnxOffIdx || (cnxOffIdx = fetch("offline/tracks.json", { cache: "no-cache" }).then(r => r.json()).catch(saved).then(idx => {
+    const tiles = new Set(), elev = new Set();
+    Object.values(idx.tracks).forEach(t => { t.tiles.forEach(k => tiles.add(k)); (t.elev || []).forEach(k => elev.add(k)); });
+    return { idx, tiles, elev };
+  }).catch(() => { cnxOffIdx = null; return null; }));
+}
+// The map drawing library (loaded only when a saved or paper map is first shown), set up to read saved pieces.
+let cnxPM = null;
+function cnxLoadPM() {
+  return cnxPM || (cnxPM = new Promise((ok, bad) => {
+    if (window.protomapsL) return ok();
+    const sc = document.createElement("script"); sc.src = "vendor/protomaps-leaflet.js"; sc.onload = ok;
+    sc.onerror = () => { cnxPM = null; bad(); }; document.head.appendChild(sc);
+  }).then(() => {
+    const P = window.protomapsL;
+    if (P.ZxySource.prototype.__cnxSafe) return;
+    // A piece that can't be read (no signal, not saved) is drawn as an empty piece.
+    const get = P.ZxySource.prototype.get;
+    P.ZxySource.prototype.get = async function (c, size) {
+      try { return await get.call(this, c, size); } catch (e) { if (e && e.name === "AbortError") throw e; return new Map(); }
+    };
+    P.ZxySource.prototype.__cnxSafe = true;
+    // Saved pieces are read straight from the phone's store, so the map works with no signal even when the
+    // background helper (sw.js) isn't running yet (first visit, or a phone that stopped it).
+    const f0 = window.fetch.bind(window);
+    window.fetch = async (u, opt) => {
+      const url = typeof u === "string" ? u : (u && u.url) || "";
+      const m = url.match(/offline\/(tiles|elev)\/(\d+\/\d+\/\d+)\./);
+      if (m) {
+        const ix = await cnxOfflineIndex();
+        if (ix && !ix[m[1]].has(m[2])) return new Response(new ArrayBuffer(0));  // outside the saved strip: an empty piece
+        try { const hit = await (await caches.open(OFFLINE_TILES)).match(new URL(url, location.href).href); if (hit) return hit; } catch (e) {}
+      }
+      return f0(u, opt);
+    };
+  }));
+}
+// 🗺 Paper hills (F1 look, Chu 12/14): real hill heights as stacked green paper, cream roads and name chips (f1map.js).
+// The map while navigating (nav.js); in the map menu for everyone else. Works with no signal for a saved track.
+function cnxPaperMap() {
+  const g = L.layerGroup();
+  let on = null;  // the map it's on: .cnx-paper drops the colour tint the street maps get (f1.css)
+  g.on("remove", () => { if (on) on.getContainer().classList.remove("cnx-paper"); on = null; });
+  g.on("add", async () => {
+    on = g._map; on.getContainer().classList.add("cnx-paper");
+    try {
+      await cnxLoadPM();
+      if (!window.F1Map) await new Promise((ok, bad) => {
+        const sc = document.createElement("script"); sc.src = "f1map.js"; sc.onload = ok; sc.onerror = bad; document.head.appendChild(sc);
+      });
+      if (!g.cnxParts) g.cnxParts = [new F1Map.PaperHills(), F1Map.bigWater(), F1Map.paperRoads(window.protomapsL)];
+      if (g._map) g.cnxParts.forEach(l => { if (!g.hasLayer(l)) g.addLayer(l); });
+    } catch (e) {}
+  });
+  return g;
+}
 function addOffline(map, o) {
   if (!("caches" in window)) return;
-  let index = null, lib = null, pm = null, auto = false, before = null, busy = false, btn = null, sign = null, signT = null;
+  let index = null, pm = null, auto = false, before = null, busy = false, btn = null, sign = null, signT = null;
   const getIndex = async () => index || (index = await (await fetch("offline/tracks.json", { cache: "no-cache" })).json());
-  const loadLib = () => lib || (lib = new Promise((ok, bad) => {
-    if (window.protomapsL) return ok();
-    const sc = document.createElement("script"); sc.src = "vendor/protomaps-leaflet.js"; sc.onload = ok; sc.onerror = bad; document.head.appendChild(sc);
-  }));
+  const loadLib = cnxLoadPM;
   // The map layer itself, made the first time it's needed (the drawing library loads only then).
   const group = L.layerGroup();
+  group.on("remove", () => map.getContainer().classList.remove("cnx-paper"));
   group.on("add", async () => {
+    map.getContainer().classList.add("cnx-paper");  // drawn as Paper hills: no street-map tint (f1.css)
     try {
       await loadLib();
+      // The saved map is drawn as Paper hills too (Chu 12/14): heights and roads both come from the saved pieces.
       if (!pm) {
-        const P = window.protomapsL, brown = "#8a4b14";
-        // Outside the saved strip there's no map piece: the server answers "not found" (a web page), which the
-        // reader would try to read as map data. Treat any piece that can't be read as an empty piece.
-        if (!P.ZxySource.prototype.__cnxSafe) {
-          const get = P.ZxySource.prototype.get;
-          P.ZxySource.prototype.get = async function (c, size) {
-            try { return await get.call(this, c, size); } catch (e) { if (e && e.name === "AbortError") throw e; return new Map(); }
-          };
-          P.ZxySource.prototype.__cnxSafe = true;
-          // Saved pieces are read straight from the phone's store, so the map works with no signal even when the
-          // background helper (sw.js) isn't running yet (first visit, or a phone that stopped it).
-          const f0 = window.fetch.bind(window);
-          window.fetch = async (u, opt) => {
-            const url = typeof u === "string" ? u : (u && u.url) || "";
-            if (url.includes("offline/tiles/")) {
-              try { const hit = await (await caches.open(OFFLINE_TILES)).match(new URL(url, location.href).href); if (hit) return hit; } catch (e) {}
-            }
-            return f0(u, opt);
-          };
-        }
-        pm = P.leafletLayer({ url: "offline/tiles/{z}/{x}/{y}.mvt", flavor: "light", lang: "en", maxDataZoom: 15, maxZoom: 19,
-          attribution: '<a href="https://protomaps.com">Protomaps</a> &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors' });
-        const line = (w, dash, test) => ({ dataLayer: "roads", filter: (z, f) => f.props.kind === "path" && test(f.props.kind_detail),
-          symbolizer: new P.LineSymbolizer({ color: brown, dashColor: brown, width: z => w(z), dashWidth: z => w(z), dash, lineCap: "butt" }) });
-        const wood = { dataLayer: "landuse", filter: (z, f) => ["wood", "forest", "nature_reserve"].includes(f.props.kind),
-          symbolizer: new P.PolygonSymbolizer({ fill: "#b5d39a", opacity: 0.85 }) };
-        const i = pm.paintRules.findIndex(r => r.dataLayer === "roads");
-        pm.paintRules.splice(i < 0 ? pm.paintRules.length : i, 0, wood);
-        pm.paintRules.push(
-          line(z => (z < 13 ? 1.2 : z < 15 ? 1.8 : 2.4), [6, 3], k => k === "track"),                                     // dirt tracks
-          line(z => (z < 14 ? 1 : 1.6), [2, 3], k => ["path", "footway", "bridleway", "cycleway", "steps"].includes(k)));  // paths
+        if (!window.F1Map) await new Promise((ok, bad) => {
+          const sc = document.createElement("script"); sc.src = "f1map.js"; sc.onload = ok; sc.onerror = bad; document.head.appendChild(sc);
+        });
+        pm = L.layerGroup([new F1Map.PaperHills(), F1Map.bigWater(), F1Map.paperRoads(window.protomapsL)]);
       }
       if (map.hasLayer(group) && !group.hasLayer(pm)) group.addLayer(pm);
     } catch (e) { say("The saved map couldn't load", 4000); }
@@ -585,7 +712,7 @@ function addOffline(map, o) {
   if (o.layersCtl) o.layersCtl.addBaseLayer(group, "Saved map (offline)");
   const baseOn = () => Object.values(o.bases).find(b => map.hasLayer(b));
   const toSaved = why => {
-    if (map.hasLayer(group)) return;
+    if (map.hasLayer(group) || (map.cnxPaper && map.hasLayer(map.cnxPaper))) return;  // the paper map works with no signal itself
     before = baseOn() || before; auto = true;
     Object.values(o.bases).forEach(b => map.removeLayer(b));
     map.addLayer(group);
@@ -664,9 +791,10 @@ function addOffline(map, o) {
   };
   map.on("whererefresh", refresh);  // a track opened, or back to the list
   const shellUrls = t => {
-    const u = ["./", "data/tracks.json", "offline/tracks.json", "areas/doi-suthep-pui.geojson", "vendor/protomaps-leaflet.js",
+    const u = ["./", "data/tracks.json", "offline/tracks.json", "areas/doi-suthep-pui.geojson", "areas/water.geojson", "vendor/protomaps-leaflet.js",
       "vendor/images/layers.png", "vendor/images/layers-2x.png", ...(t.mine ? [] : [`gpx/${t.file}`]), ...(t.side ? [`offline/side/${t.id}.json`] : []),
-      ...CNX_VOICE_KEYS.map(k => `audio/voice/${k}.mp3`), "audio/awake.mp4"];  // 🗣 voice works with no signal
+      ...CNX_VOICE_KEYS.map(k => `audio/voice/${k}.mp3`), "audio/awake.mp4",  // 🗣 voice works with no signal
+      "f1map.js", ...[1, 2, 3, 4, 5].map(i => `img/f1/map/tex${i}.webp`)];  // 🗺 the paper-hills map
     document.querySelectorAll("script[src], link[rel=stylesheet][href]").forEach(e => u.push(e.getAttribute("src") || e.getAttribute("href")));
     return [...new Set(u)].filter(x => !/^https?:/.test(x));
   };
@@ -685,7 +813,8 @@ function addOffline(map, o) {
       const cover = t.mine && near.length ? Math.round(near.filter(k => have.has(k)).length / near.length * 100) : 100;
       if (!list.length) { if (t.mine) { busy = false; await refresh(); say("No saved map here yet: this site's offline map only covers the area of its own tracks", 7000); return "failed"; } throw new Error("no map for this track"); }
       const shell = await caches.open(OFFLINE_SHELL), tiles = await caches.open(OFFLINE_TILES);
-      const jobs = [...shellUrls(t).map(u => [shell, u]), ...list.map(k => [tiles, `offline/tiles/${k}.mvt`])];
+      const jobs = [...shellUrls(t).map(u => [shell, u]), ...list.map(k => [tiles, `offline/tiles/${k}.mvt`]),
+        ...((idx.tracks[t.id] || {}).elev || []).map(k => [tiles, `offline/elev/${k}.webp`])];  // hill heights for the paper-hills map
       let done = 0, next = 0;
       const worker = async () => {
         while (next < jobs.length) {
@@ -719,6 +848,9 @@ function addOffline(map, o) {
       for (const req of await tiles.keys()) if (/\/offline\/saved\/my-/.test(req.url)) { const r = await (await tiles.match(req)).json().catch(() => ({})); (r.list || []).forEach(k => keep.add(k)); }
       const mineList = (mineRec && mineRec.list) || [];
       await Promise.all((t.mine ? mineList : (idx.tracks[t.id] || { tiles: [] }).tiles).filter(k => !keep.has(k)).map(k => tiles.delete(`offline/tiles/${k}.mvt`)));
+      const keepE = new Set();
+      for (const id of Object.keys(idx.tracks)) if (id !== t.id && (await tiles.match(marker(id)))) (idx.tracks[id].elev || []).forEach(k => keepE.add(k));
+      await Promise.all(((idx.tracks[t.id] || {}).elev || []).filter(k => !keepE.has(k)).map(k => tiles.delete(`offline/elev/${k}.webp`)));
     }
     await refresh(); say("Removed from the phone", 3000);
   };
@@ -744,7 +876,7 @@ function addOffline(map, o) {
       const t = o.track();
       if (!t) return say("Open a track, then tap here to save its map", 4000);
       const rec = await savedRec(t.id).catch(() => null);
-      if (rec && btn.className !== "update") { if (confirm(`Remove the saved map of ${t.name} from this phone?`)) remove(t); return; }
+      if (rec && btn.className !== "update") { if (await cnxAsk(`Remove the saved map of ${t.name} from this phone?`, "", "Remove")) remove(t); return; }
       save(t);
     });
     show("", "Save a track's map for no signal: open a track first");
@@ -823,6 +955,15 @@ function addRecord(map) {
   let lastBtn = null;
   const lastShow = () => { if (lastBtn) lastBtn.parentElement.style.display = !on && !rec && getLast() ? "" : "none"; };
   const keepLast = r => { try { if (r && r.pts.length > 1) localStorage.setItem(LAST_KEY, JSON.stringify({ start: r.start, name: r.name, pts: r.pts, kept: Date.now() })); } catch (e) {} lastShow(); };
+  // 🏠 "Send to home" tapped with no signal (Chu 12/30, on the Poco): the finished ride waits on the phone for a day, and a
+  // "🏠 Send to home" button on the map opens that step again. Before, closing the window lost it.
+  const HOME_KEY = "cnx-home-wait";
+  const getHome = () => { try { const h = JSON.parse(localStorage.getItem(HOME_KEY));
+    if (h && Array.isArray(h.line) && Date.now() - h.kept < 864e5) return h; localStorage.removeItem(HOME_KEY); } catch (e) {} return null; };
+  let homeBtn = null;
+  const homeShow = () => { if (homeBtn) homeBtn.parentElement.style.display = !on && !rec && !sheet && getHome() ? "" : "none"; };
+  const keepHome = d => { try { if (!d) localStorage.removeItem(HOME_KEY);
+    else { const st = Math.max(1, Math.ceil(d.line.length / 300)); localStorage.setItem(HOME_KEY, JSON.stringify({ ...d, line: d.line.filter((_, j) => j % st === 0 || j === d.line.length - 1), kept: Date.now() })); } } catch (e) {} homeShow(); };
   document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") flush(); });
   addEventListener("pagehide", flush);
   const meters = pts => { let d = 0; for (let i = 1; i < pts.length; i++) d += L.latLng(pts[i - 1][0], pts[i - 1][1]).distanceTo([pts[i][0], pts[i][1]]); return d; };
@@ -846,7 +987,7 @@ function addRecord(map) {
   };
   const undraw = () => { if (line) { map.removeLayer(line); map.removeLayer(casing); line = casing = null; } };
   const show = () => {
-    lastShow();
+    lastShow(); homeShow();
     if (!btn) return;
     btn.classList.toggle("on", on); sign.hidden = !on; btn.classList.toggle("auto", !!(on && rec && rec.auto));
     btn.parentElement.style.display = on ? "" : "none";
@@ -894,19 +1035,21 @@ function addRecord(map) {
     }
     dl(); return "saved";
   };
-  const closeSheet = () => { if (sheet) { sheet.remove(); sheet = null; } };
+  const closeSheet = () => { if (sheet) { sheet.remove(); sheet = null; } homeShow(); };
   // ⏹ After a ride (Chu 11/28): ONE window, three steps, each with Skip, one at a time:
   //   1 Save your ride (GPX file) → 2 How was the track? (only after Navigate on a track) → 3 Tell home you're done.
   // Steps 2 and 3 come from the page (map.cnxEnd, set in app.js): track() → {id, name, km} or null,
   // post(trackId, report) → Promise, home(ride) → Promise<{ url }>, liveOn() → true when home already follows live.
   // A ride stopped earlier and not saved yet ("unfinished") shows only step 1, as before.
-  const openSheet = unfinished => {
+  // kept = a finished ride that found no signal at step 3 (getHome): only that step, again.
+  const openSheet = (unfinished, kept) => {
     closeSheet();
-    const km = meters(rec.pts) / 1000, climb = climbOf(rec.pts), last = rec.pts[rec.pts.length - 1];
-    const end = map.cnxEnd || {}, trk = !unfinished && end.track ? end.track() : null;
-    const steps = unfinished ? ["save"] : ["save", ...(trk && end.post ? ["track"] : []), ...(end.home ? ["home"] : [])];
+    const pts = kept ? [] : rec.pts;
+    const km = kept ? kept.km : meters(pts) / 1000, climb = kept ? null : climbOf(pts), last = pts[pts.length - 1];
+    const end = map.cnxEnd || {}, trk = kept ? kept.track : !unfinished && end.track ? end.track() : null;
+    const steps = kept ? ["home"] : unfinished ? ["save"] : ["save", ...(trk && end.post ? ["track"] : []), ...(end.home ? ["home"] : [])];
     // what steps 2-3 need, kept before the ride itself is let go
-    const done = { start: rec.start, end: last ? last[3] : Date.now(), km, climb, line: rec.pts.map(p => [p[0], p[1]]), track: trk };
+    const done = kept || { start: rec.start, end: last ? last[3] : Date.now(), km, climb, line: rec.pts.map(p => [p[0], p[1]]), track: trk };
     sheet = document.createElement("div"); sheet.className = "recsheet";
     sheet.innerHTML = `<div class="recdim"></div><div class="recbox ef" role="dialog" aria-label="After your ride"></div>`;
     document.body.appendChild(sheet);
@@ -918,7 +1061,7 @@ function addRecord(map) {
     let followed = false;  // step 3: "Keep following me home" was just switched on here
     const next = () => { i++; if (i >= steps.length) { closeSheet(); show(); return; } render(); };
     const letGo = keep => { const r = rec; rec = null; forget(); if (keep) keepLast(r); undraw(); show(); };  // saved or skipped: off the phone (skipped: kept 7 days as "Last ride")
-    const nameRow = () => cnxName.get() ? "" : `<label>Your first name<span class="recname"><input class="ef-name" type="text" maxlength="16" autocomplete="given-name" placeholder="e.g. Ben"></span></label>`;
+    const nameRow = () => cnxName.get() ? "" : `<label>Your name on the map<span class="recname"><input class="ef-name" type="text" maxlength="16" autocomplete="given-name" placeholder="e.g. Ben"></span></label>`;
     const takeName = () => { const f = box.querySelector(".ef-name"); if (f && f.value.trim()) cnxName.set(f.value.trim().slice(0, 16)); return cnxName.get(); };
     const render = () => {
       const k = steps[i];
@@ -927,10 +1070,9 @@ function addRecord(map) {
           <h3 class="ef-h">Save your ride</h3><p class="ef-sub">A GPX file of the way you rode, for your phone or another map app</p>
           <div class="recstats"><span><b>${km.toFixed(1)}</b> km</span><span><b>${dur(done.end - rec.start)}</b></span>${climb != null ? `<span><b>⛰ ${climb}</b> m</span>` : ""}</div>
           <label>File name<span class="recname"><input class="ef-file" type="text" maxlength="80" autocomplete="off" spellcheck="false"><i>.gpx</i></span></label>
-          ${IOS ? `<button type="button" class="btn primary recsave ef-go">📁 Save GPX to Files…</button>
-          <p class="rechint">Next: a list opens. Scroll down and tap <b>📁 Save to Files</b>, then pick a folder and <b>Save</b>.</p>` :
-          window.CNXApp ? `<button type="button" class="btn primary recsave ef-go">💾 Save to Downloads</button><button type="button" class="btn recsave ef-share" data-how="share">📤 Share GPX…</button>` :
-          `<button type="button" class="btn primary recsave ef-go">💾 Save GPX file…</button>`}
+          ${IOS ? `<button type="button" class="btn primary recsave ef-go"><b class="ic" data-ic="folder">📁</b> Save GPX to Files…</button>` :  /* the "Next: a list opens…" help line is gone (Chu 16 Dec) */
+          window.CNXApp ? `<button type="button" class="btn primary recsave ef-go"><b class="ic" data-ic="save">💾</b> Save to Downloads</button><button type="button" class="btn recsave ef-share" data-how="share">📤 Share GPX…</button>` :
+          `<button type="button" class="btn primary recsave ef-go"><b class="ic" data-ic="save">💾</b> Save GPX file…</button>`}
           ${steps.length > 1 ? `<button type="button" class="ef-skip">Skip</button>` : ""}
           <div class="ef-foot"><button type="button" class="reckeep">↩ Keep riding</button><button type="button" class="recdel">Delete ride</button></div>
           <p class="recmsg small" role="status"></p>`;
@@ -952,16 +1094,16 @@ function addRecord(map) {
         const sk = box.querySelector(".ef-skip");
         if (sk) sk.onclick = () => { letGo(true); next(); };
         box.querySelector(".reckeep").onclick = () => { on = true; if (rec) rec.auto = false; store(); closeSheet(); map.cnxLocate && map.cnxLocate.on(); show(); };
-        box.querySelector(".recdel").onclick = () => {
-          if (!confirm("Delete this ride? It can't be brought back.")) return;
+        box.querySelector(".recdel").onclick = async () => {
+          if (!await cnxAsk("Delete this ride?", "It can't be brought back.", "Delete ride")) return;
           letGo(); closeSheet();
         };
       } else if (k === "track") {
         let pick = null;
         box.innerHTML = `${bar(i)}<h3 class="ef-h">How was the track?</h3><p class="ef-sub">Track ${esc(trk.id)} · ${esc(trk.name)} · today</p>
-          <div class="ef-opts"><button type="button" data-k="good">👍 Good</button><button type="button" data-k="muddy">🟤 Muddy</button>
-          <button type="button" class="wide" data-k="closed">🚧 Closed at km <input class="ef-km" inputmode="decimal" maxlength="5" value="${trk.km != null ? trk.km.toFixed(1) : ""}" aria-label="km"></button>
-          <button type="button" class="wide" data-k="other">✏️ Other… <small>type your own</small></button></div>
+          <div class="ef-opts"><button type="button" data-k="good"><i class="efi">👍</i> Good</button><button type="button" data-k="muddy"><i class="efi">🟤</i> Muddy</button>
+          <button type="button" class="wide" data-k="closed"><i class="efi">🚧</i> Closed at km <input class="ef-km" inputmode="decimal" maxlength="5" value="${trk.km != null ? trk.km.toFixed(1) : ""}" aria-label="km"></button>
+          <button type="button" class="wide" data-k="other"><i class="efi">✏️</i> Other… <small>type your own</small></button></div>
           <textarea class="ef-txt" maxlength="140" rows="2" placeholder="What was it like?" hidden></textarea>
           ${nameRow()}
           <button type="button" class="btn primary ef-go" disabled>Post for other riders</button><button type="button" class="ef-skip">Skip</button>
@@ -1007,11 +1149,10 @@ function addRecord(map) {
         box.innerHTML = `${bar(i)}<h3 class="ef-h">${live === "going" ? (followed ? "Home is following you" : "Home is still following you") : "Tell home you're done"}</h3>
           <p class="ef-sub">${live === "going" ? "Their page says you're on the way home. Tap I'm home ✓ when you're there. <button type=\"button\" class=\"ef-again\">Send the link again</button>" : live ? "Home was following you: their page now says ride ended ✓" : "They get your ride on a map"}</p>
           <div class="ef-card">${mini}<div><b>${who} ride · finished ✓</b><small>${trk ? esc(trk.name) + " · " : ""}${km.toFixed(1)} km · ${hm}</small></div></div>
-          ${live === "going" ? `${goHome}<button type="button" class="btn primary ef-go ef-home">🏠 I'm home ✓</button><button type="button" class="ef-skip">Close · keep sharing</button>` :
+          ${live === "going" ? `${goHome}<button type="button" class="btn primary ef-go ef-home"><b class="ic" data-ic="home">🏠</b> I'm home ✓</button><button type="button" class="ef-skip">Close · keep sharing</button>` :
           live ? `${goHome}<button type="button" class="btn primary ef-go ef-done">Done</button>` :
-          `${nameRow()}${canFollow ? `<label class="ef-follow"><input type="checkbox"><span><b>Keep following me home</b><small>Live until you tap I'm home ✓</small></span></label>` : ""}<button type="button" class="btn primary ef-go">🏠 Send to home…</button><div class="ef-linkrow" hidden><input class="ef-link" readonly><button type="button" class="ef-copy">Copy</button></div>
-          ${goHome}<button type="button" class="ef-skip">Skip · Done</button>
-          <p class="ef-small">LINE, WhatsApp, Messages… your phone asks which</p>`}<p class="recmsg small" role="status"></p>`;
+          `${nameRow()}${canFollow ? `<label class="ef-follow"><input type="checkbox"><span><b>Keep following me home</b><small>Live until you tap I'm home ✓</small></span></label>` : ""}<button type="button" class="btn primary ef-go"><b class="ic" data-ic="home">🏠</b> Send to home…</button><div class="ef-linkrow" hidden><input class="ef-link" readonly><button type="button" class="ef-copy">Copy</button></div>
+          <p class="ef-small">LINE, WhatsApp, Messages… your phone asks which</p>${goHome}<button type="button" class="ef-skip">Skip · Done</button>`}<p class="recmsg small" role="status"></p>`;
         const msg = box.querySelector(".recmsg");
         const sendLive = async url => {
           const r = await cnxShareLink(`🏠 ${cnxName.get()} is on the way home: see where I am`, url), m = box.querySelector(".recmsg");
@@ -1023,7 +1164,9 @@ function addRecord(map) {
           box.querySelector(".ef-skip").onclick = next; return;
         }
         if (live) { box.querySelector(".ef-done").onclick = next; return; }
-        box.querySelector(".ef-skip").onclick = next;
+        let waits = false;  // no signal: the ride is kept for later
+        const noSignal = () => { waits = true; keepHome(done); go.after(msg); box.querySelector(".ef-small").style.display = "none"; msg.textContent = "📵 No signal. Your ride is kept: tap 🏠 Send to home on the map when you have signal."; };
+        box.querySelector(".ef-skip").onclick = () => { if (kept && !waits) keepHome(null); next(); };
         const go = box.querySelector(".ef-go"), row = box.querySelector(".ef-linkrow"), link = box.querySelector(".ef-link");
         box.querySelector(".ef-copy").onclick = async () => {
           link.select(); try { await navigator.clipboard.writeText(link.value); } catch (e) { try { document.execCommand("copy"); } catch (e2) {} }
@@ -1031,7 +1174,7 @@ function addRecord(map) {
         };
         let made = null;
         const follow = box.querySelector(".ef-follow input");
-        const label = () => { go.textContent = follow && follow.checked ? "🏠 Send live link…" : "🏠 Send to home…"; };
+        const label = () => { go.innerHTML = follow && follow.checked ? `<b class="ic" data-ic="home">🏠</b> Send live link…` : `<b class="ic" data-ic="home">🏠</b> Send to home…`; };
         if (follow) follow.onchange = label;
         go.onclick = async () => {
           if (!takeName()) { msg.textContent = "Add your first name, so home knows it's you."; return; }
@@ -1039,18 +1182,19 @@ function addRecord(map) {
           if (follow && follow.checked) {  // live until "I'm home ✓": GPS is on before another app comes in front
             go.disabled = follow.disabled = true; go.textContent = "Making the link…";
             let url = null; try { url = (await end.follow(done)).url; } catch (e) {}
-            if (!url) { go.disabled = follow.disabled = false; label(); msg.textContent = "📵 No signal: try again when you have signal."; return; }
-            followed = true; render(); sendLive(url); return;
+            if (!url) { go.disabled = follow.disabled = false; label(); noSignal(); return; }
+            waits = false; keepHome(null); followed = true; render(); sendLive(url); return;
           }
           if (!made) {
             go.disabled = true; go.textContent = "Making the link…";
             try { made = await end.home(done); } catch (e) { made = null; }
-            go.disabled = false; go.textContent = "🏠 Send to home…";
-            if (!made || !made.url) { made = null; msg.textContent = "📵 No signal: try again when you have signal."; return; }
+            go.disabled = false; go.innerHTML = `<b class="ic" data-ic="home">🏠</b> Send to home…`;
+            if (!made || !made.url) { made = null; noSignal(); return; }
             link.value = made.url; row.hidden = false;  // the link stays on screen: copy it by hand if the share list won't open
           }
           const text = `🏠 ${cnxName.get()}: ride finished ✓ ${trk ? trk.name + ", " : ""}${km.toFixed(1)} km`;
           const r = await cnxShareLink(text, made.url);
+          if (r === "shared" || r === "copied") { waits = false; keepHome(null); }
           if (r === "shared") { go.textContent = "✓ Sent · send again"; box.querySelector(".ef-skip").textContent = "Done"; }
           else if (r === "copied") msg.textContent = "The share list didn't open: the link is copied. Paste it in a chat.";
         };
@@ -1092,6 +1236,16 @@ function addRecord(map) {
     return box;
   };
   lastCtl.addTo(map); lastShow();
+  const homeCtl = L.control({ position: "bottomleft" });
+  homeCtl.onAdd = () => {
+    const box = L.DomUtil.create("div", "leaflet-bar reclast");
+    box.innerHTML = `<a href="#" role="button">🏠 Send to home</a>`;
+    L.DomEvent.disableClickPropagation(box);
+    homeBtn = box.querySelector("a");
+    homeBtn.addEventListener("click", e => { e.preventDefault(); const h = getHome(); if (!h || on || rec) return homeShow(); openSheet(false, h); homeShow(); });
+    return box;
+  };
+  homeCtl.addTo(map); homeShow();
   // A reload / closed tab while recording: it just carries on (Chu 11/21: never ask; only ⏹ stops it).
   // A ride that was stopped but not saved yet: draw it and ask what to do with it.
   const left = loadRec();
@@ -1121,7 +1275,8 @@ function addRecord(map) {
 
 // No-ride zones, on every map: Doi Suthep-Pui National Park striped red under the tracks, and a "No-ride zone"
 // label while the cursor is inside it (a tap on a phone). key: true adds the legend in the corner.
-const RESTRICTED = "#ff2a2a";
+// F1 look: dark green instead of red, as in the ChatGPT picture (Chu 15 Dec, review #5)
+const RESTRICTED = "#ff2a2a";  // red everywhere, F1 too (Chu 16 Dec: "it should be red, not green")
 let zoneData = null;
 function addNoRideZones(map, opts = {}) {
   zoneData = zoneData || fetch("areas/doi-suthep-pui.geojson").then(r => r.json());
@@ -1133,6 +1288,12 @@ function addNoRideZones(map, opts = {}) {
     const renderer = L.svg({ pane: "areas" }), patId = "noride" + L.stamp(map);
     L.geoJSON(area, { pane: "areas", renderer, interactive: false,
       style: { color: RESTRICTED, weight: 3, opacity: 1, fillColor: `url(#${patId})`, fillOpacity: 1 } }).addTo(map);
+    {  // town names on the paper map stay off the no-ride zone (f1map.js reads cnxAvoid when it loads)
+      const rings = []; (area.features || [area]).forEach(f => { const g = f.geometry || f;
+        (g.type === "Polygon" ? [g.coordinates] : g.type === "MultiPolygon" ? g.coordinates : []).forEach(poly => rings.push(poly[0].map(([x, y]) => [y, x]))); });
+      window.cnxAvoid = Object.assign(window.cnxAvoid || {}, { zones: rings });
+      if (window.F1Map && F1Map.avoid) F1Map.avoid(window.cnxAvoid);
+    }
     const svg = renderer._container, ns = "http://www.w3.org/2000/svg";
     const pat = document.createElementNS(ns, "pattern");
     Object.entries({ id: patId, width: 8, height: 8, patternUnits: "userSpaceOnUse" }).forEach(([k, v]) => pat.setAttribute(k, v));
@@ -1256,7 +1417,10 @@ function addWalk(map) {
   // back to normal after, so it doesn't stop the rider's music the rest of the time.
   // After it, back to the sound type Navigate uses when it's running (music + voice sharing), else the phone's normal one.
   const loud = on => { map.cnxLoud = on; try { if (!on && map.cnxSoundBack) map.cnxSoundBack(); else if (navigator.audioSession) navigator.audioSession.type = on ? "playback" : "auto"; } catch (e) {} };
-  [status, find, warn].forEach(el => { map.getContainer().appendChild(el); L.DomEvent.disableClickPropagation(el); L.DomEvent.disableScrollPropagation(el); });
+  // F2 (Chu 16 Dec): SOS one tap away while walking or finding the bike too (only Navigate had it); not in the menu
+  const sos = document.createElement("button"); sos.type = "button"; sos.className = "walksos"; sos.textContent = "SOS"; sos.setAttribute("aria-label", "SOS: get help");
+  sos.onclick = () => window.cnxSOS && window.cnxSOS.open(() => map.cnxLocate && map.cnxLocate.where && map.cnxLocate.where());
+  [status, find, warn, sos].forEach(el => { map.getContainer().appendChild(el); L.DomEvent.disableClickPropagation(el); L.DomEvent.disableScrollPropagation(el); });
   if (navigator.getBattery) navigator.getBattery().then(b => { battery = b; }).catch(() => {});
   const bikeIcon = () => L.divIcon({ className: "", iconSize: [44, 44], iconAnchor: [22, 22], html: `<div class="bikepin">${BIKE_SVG}</div>` });
   const ll = p => L.latLng(p[0], p[1]);
@@ -1275,10 +1439,10 @@ function addWalk(map) {
   };
   const draw = () => {
     if (!layers) return;
-    const solid = [[ll(W.bike)]], dashed = [];
+    const solid = [W.bike ? [ll(W.bike)] : []], dashed = [];
     W.pts.forEach(p => {
       const cur = solid[solid.length - 1];
-      if (p[3]) { dashed.push([cur[cur.length - 1], ll(p)]); solid.push([ll(p)]); } else cur.push(ll(p));
+      if (p[3] && cur.length) { dashed.push([cur[cur.length - 1], ll(p)]); solid.push([ll(p)]); } else cur.push(ll(p));
     });
     layers.steps.setLatLngs(solid); layers.gaps.setLatLngs(dashed);
     layers.feet.clearLayers();
@@ -1299,7 +1463,32 @@ function addWalk(map) {
     const nb = status.querySelector(".wnav"); if (nb) nb.onclick = () => end(true);
     find.innerHTML = `${BIKE_SVG}<span>${guiding ? "Finding your bike…" : bat != null && bat < 15 ? "🔋 " + bat + "% · Find my bike" : "Find my bike"}</span>`;
     find.classList.toggle("on", guiding); find.classList.toggle("batlow", bat != null && bat < 15);
-    status.classList.toggle("wide", guiding); document.body.classList.toggle("walkguide", guiding);
+    status.classList.toggle("wide", guiding);
+    const was = document.body.classList.contains("walkguide"); document.body.classList.toggle("walkguide", guiding);
+    // F1 (Chu 16 Dec, gpt_F1_findbike): the map fills the screen; top card "Finding your bike…"; you are a walker in a
+    // glowing circle; the big bottom card points the way: arrow, metres, "Walk this way", Done (a tap ends, as before)
+    if (document.documentElement.classList.contains("f1lay")) {
+      const here = map.cnxLocate && map.cnxLocate.where && map.cnxLocate.where();
+      if (guiding) {
+        let deg = 0;
+        if (here && W.bike) {
+          const r = Math.PI / 180, p1 = here.lat * r, p2 = W.bike[0] * r, dl = (W.bike[1] - here.lng) * r;
+          deg = Math.atan2(Math.sin(dl) * Math.cos(p2), Math.cos(p1) * Math.sin(p2) - Math.sin(p1) * Math.cos(p2) * Math.cos(dl)) / r;
+          if (map.getBearing) deg -= map.getBearing();
+        }
+        status.innerHTML = `<i class="fbc" aria-hidden="true"></i><b>Finding your bike…</b>`;
+        find.innerHTML = `<span class="fb-row"><i class="fb-arrow" style="transform:rotate(${deg.toFixed(0)}deg)" aria-hidden="true"></i><b>${lastM == null ? "…" : fmt(lastM)}</b></span>` +
+          `<small>Walk this way</small><span class="fb-done">Done</span>`;
+      }
+      // you on the map: the glowing walker while finding the bike, GPT's cream walker disc while walking (F2 #17, gpt_F1_walk)
+      if (here && layers && W) {
+        const kind = guiding ? "fbme" : "wkme", sz = guiding ? 58 : 50;
+        const icon = L.divIcon({ className: "", iconSize: [sz, sz], iconAnchor: [sz / 2, sz / 2], html: `<div class="${kind}" aria-hidden="true"></div>` });
+        if (!layers.me) { layers.me = L.marker(here, { interactive: false, keyboard: false, zIndexOffset: 1200, icon }).addTo(layers.g); layers.me._k = kind; }
+        else { layers.me.setLatLng(here); if (layers.me._k !== kind) { layers.me.setIcon(icon); layers.me._k = kind; } }
+      } else if (layers && layers.me) { layers.me.remove(); layers.me = null; }
+      if (was !== guiding) setTimeout(() => map.invalidateSize(), 60);
+    }
   };
   const tick = () => {  // parking-sensor buzz: from 100 m, faster as you get closer
     clearTimeout(buzzT); buzzT = null;
@@ -1350,9 +1539,13 @@ function addWalk(map) {
         steps: L.polyline([], { color: "#ff8a1f", weight: 4, dashArray: "2 8", lineCap: "round", interactive: false }).addTo(g),
         gaps: L.polyline([], { color: "#ff8a1f", weight: 3, dashArray: "10 8", opacity: 0.9, interactive: false }).addTo(g),
         feet: L.layerGroup().addTo(g), bike: null };
+      if (document.documentElement.classList.contains("f1lay")) {  // F1 (gpt_F1_findbike): the way to the bike cream, a soft dark edge
+        layers.guideEdge.setStyle({ color: "#133d24", weight: 12, opacity: 0.35 }); layers.guide.setStyle({ color: "#fbf3d6", weight: 7 });
+      }
     }
     status.hidden = false; find.hidden = false; if (btn) { btn.classList.add("on"); btn.title = "Walk on. Tap twice to end"; }
     draw(); paintStatus(); map.fire("walkchange", { on: true });
+    if (document.documentElement.classList.contains("f1lay")) setTimeout(() => map.invalidateSize(), 60);  // F2 #17: Walk fills the screen
   };
   const start = () => {
     if (map.cnxUnlockSound) map.cnxUnlockSound();
@@ -1372,6 +1565,7 @@ function addWalk(map) {
     status.hidden = true; find.hidden = true; warn.hidden = true;
     if (btn) { btn.classList.remove("on"); btn.title = "Walk: exploring on foot. Pins your bike"; }
     map.fire("walkchange", { on: false });
+    if (document.documentElement.classList.contains("f1lay")) setTimeout(() => map.invalidateSize(), 60);
     if (walkZoom0 != null && map.getZoom() === 18) map.setZoom(walkZoom0);
     walkZoom0 = null;
   }
@@ -1381,7 +1575,7 @@ function addWalk(map) {
     guiding = !guiding; loud(guiding);
     if (!guiding) { clearTimeout(buzzT); buzzT = null; layers.guide.setLatLngs([]); layers.guideEdge.setLatLngs([]); }
     const here = map.cnxLocate && map.cnxLocate.where && map.cnxLocate.where();
-    if (here) { update(here); if (guiding) map.fitBounds(L.latLngBounds([here, ll(W.bike)]).pad(0.3), { animate: true }); }
+    if (here && W.bike) { update(here); if (guiding) map.fitBounds(L.latLngBounds([here, ll(W.bike)]).pad(0.3), { animate: true }); }
     paintStatus();
   };
   const ctl = L.control({ position: "bottomleft" });
@@ -1396,8 +1590,9 @@ function addWalk(map) {
     btn.addEventListener("click", e => {
       e.preventDefault();
       if (!W) return start();
-      if (Date.now() - endAsk < 3000) { end(); if (typeof cnxToast === "function") cnxToast("🚶 Walk ended", 2500); return; }
-      endAsk = Date.now(); if (typeof cnxToast === "function") cnxToast("Tap 🚶 again to end Walk", 3000);
+      const walker = `<span class="twalk">${btn.querySelector(".wink").outerHTML}</span>`;
+      if (Date.now() - endAsk < 6000) { endAsk = 0; end(); if (typeof cnxToast === "function") cnxToast(`${walker} Walk ended`, 2500); return; }
+      endAsk = Date.now(); if (typeof cnxToast === "function") cnxToast(`Tap ${walker} again to end Walk`, 6000);
     });
     return box;
   };

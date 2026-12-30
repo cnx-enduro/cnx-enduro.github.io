@@ -35,6 +35,7 @@ function setupRide(h) {  // h: { map, current(), startNav(), navOn(), count(trac
   const colorOf = uid => RIDE_COLORS[[...uid].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7) % RIDE_COLORS.length];
   const km = m => m >= 1000 ? (m / 1000).toFixed(1) + " km" : Math.round(m / 10) * 10 + " m";
   const mins = ms => Math.max(1, Math.round(ms / 60000)) + " min";
+  let strip = null;  // the rider strip over the map (made with the 🆘 button below)
 
   // ---- Firebase, loaded on first use ----
   async function connect() {
@@ -63,9 +64,9 @@ function setupRide(h) {  // h: { map, current(), startNav(), navOn(), count(trac
   document.body.appendChild(sheet);
   const box = sheet.querySelector(".rs-box");
   sheet.querySelector(".rs-dim").onclick = () => close();
-  const open = html => { box.innerHTML = `<button class="rs-x" type="button" aria-label="Close">✕</button>` + html; sheet.hidden = false;
+  const open = html => { sheet.classList.remove("rs-page"); box.classList.remove("rs-tell"); box.innerHTML = `<button class="rs-x" type="button" aria-label="Close">✕</button>` + html; sheet.hidden = false;
     box.querySelector(".rs-x").onclick = close; };
-  const close = () => { sheet.hidden = true; box.innerHTML = ""; };
+  const close = () => { sheet.hidden = true; sheet.classList.remove("rs-page"); box.innerHTML = ""; };
   const nameField = () => `<label class="rs-l">Your name on the map</label>
     <input class="rs-name" maxlength="16" autocomplete="nickname" placeholder="e.g. Ben" value="${esc(myName.get())}">`;
   const tip = `<p class="rs-tip">No phone mount? 👥 → 👖 Pocket screen, phone in pocket. Bring a power bank: the screen stays on.</p>`;
@@ -89,20 +90,44 @@ function setupRide(h) {  // h: { map, current(), startNav(), navOn(), count(trac
     box.querySelector("[data-go=join]").onclick = () => { const n = readName(); if (n) openJoin(n); };
   }
 
+  // Join a ride (gpt_F1_join, Chu 16 Dec "copy GPT in everything"): one page. The code tiles and your name in one card,
+  // purple Join ride, a map card that names the ride once the 4 numbers are in, "Start a new ride instead";
+  // the pocket-screen tip under Details.
   function openJoin(name, code = "") {
-    open(`<h2>🔢 Join a ride</h2>
-      <input class="rs-code" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="····" value="${esc(code)}" aria-label="Ride code">
-      <button class="rs-b p" data-go="join" type="button">✓ Join</button><p class="rs-msg"></p>${tip}`);
-    const inp = box.querySelector(".rs-code");
-    inp.oninput = () => { inp.value = inp.value.replace(/\D/g, "").slice(0, 4); };
-    box.querySelector("[data-go=join]").onclick = () => join(inp.value, name);
-    if (!code) setTimeout(() => inp.focus(), 50);
+    const t = h.current();
+    open(`<div class="rs-jhead"><button class="rs-jback" type="button">← Track page</button><h2>Join a ride</h2></div>
+      <div class="rs-jcard"><p class="rs-jl">Enter the 4-digit code</p>
+      <span class="rs-codewrap"><span class="rs-tiles" aria-hidden="true"><i></i><i></i><i></i><i></i></span><input class="rs-code" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="····" value="${esc(code)}" aria-label="Ride code"></span>
+      <label class="rs-l">Your name</label><input class="rs-name" maxlength="16" autocomplete="nickname" placeholder="e.g. Ben" value="${esc(name || myName.get())}">
+      <button class="rs-b p" data-go="join" type="button">Join ride</button><p class="rs-msg"></p></div>
+      <div class="rs-jmap"><i class="rs-jpic"></i><p class="rs-jcap">${t ? esc(t.name || "") : ""}</p></div>
+      <button class="rs-b s rs-jnew" data-go="start" type="button">Start a new ride instead</button>
+      <details class="rs-jmore"><summary>Details</summary>${tip}</details>`);
+    sheet.classList.add("rs-page");
+    const inp = box.querySelector(".rs-code"), cap = box.querySelector(".rs-jcap");
+    let asked = "";
+    const peek = async () => {  // 4 numbers in: say how many riders are on that ride (real data; nothing if it can't be read)
+      const c = inp.value; if (c.length !== 4 || c === asked) return; asked = c;
+      try {
+        await connect();
+        const m = (await fb.D.get(fb.r(`groups/${c}/meta`))).val();
+        if (!m || m.ends < Date.now() || inp.value !== c) return;
+        const n = Object.keys((await fb.D.get(fb.r(`groups/${c}/riders`))).val() || {}).length;
+        const on = t && t.id === m.track ? ` on ${t.name}` : "";
+        if (inp.value === c) cap.textContent = `${n} rider${n === 1 ? "" : "s"}${on}`;
+      } catch (e) {}
+    };
+    inp.oninput = () => { inp.value = inp.value.replace(/\D/g, "").slice(0, 4); peek(); };
+    box.querySelector(".rs-jback").onclick = close;
+    box.querySelector("[data-go=join]").onclick = () => { const n = readName(); if (n) join(inp.value, n); };
+    box.querySelector("[data-go=start]").onclick = () => { const n = readName(); if (n) start(n); };
+    if (code) peek(); else setTimeout(() => inp.focus(), 50);
   }
 
   // Opened from the leader's link (…?ride=4827#04): one box, name + Join.
   function openJoinFromLink(code) {
     open(`<h2>👥 Join ride ${esc(code)}?</h2>${nameField()}
-      <button class="rs-b p" data-go="join" type="button">✓ Join</button><p class="rs-msg"></p>${tip}`);
+      <button class="rs-b p" data-go="join" type="button">Join ride</button><p class="rs-msg"></p>${tip}`);
     box.querySelector("[data-go=join]").onclick = () => { const n = readName(); if (n) join(code, n); };
   }
 
@@ -164,7 +189,7 @@ function setupRide(h) {  // h: { map, current(), startNav(), navOn(), count(trac
     sendT = setInterval(() => send(true), RIDE.SEND_MS);
     h.map.on("whereupdate", onWhere);
     document.body.classList.add("inride");
-    chip.hidden = false; paint();
+    chip.hidden = false; paint(); paintSosBtn();
   }
 
   const onWhere = e => { if (e.latlng) { last = e.latlng; send(false); } };
@@ -181,12 +206,13 @@ function setupRide(h) {  // h: { map, current(), startNav(), navOn(), count(trac
     clearInterval(sendT); h.map.off("whereupdate", onWhere);
     Object.values(marks).forEach(m => m.remove()); marks = {}; riders = {}; g = null; sosMine = false; waitShown = false;
     store.set(null); ridersCache.set({}); document.body.classList.remove("inride"); status = null;
-    chip.hidden = true; banner.hidden = true; wait.hidden = true; stat.hidden = true;
+    chip.hidden = true; banner.hidden = true; wait.hidden = true; stat.hidden = true; sosBtn.hidden = true;
+    if (strip) { strip.hidden = true; h.map.getContainer().style.removeProperty("--strip"); }
   }
   function ended(msg) {
     if (!g) return;
     stopLocal(); close();
-    toast(`🏁 ${msg}`, "Locations deleted. Nobody sees you now.");
+    endCard(`🏁 ${msg}`, "Locations deleted. Nobody sees you now.");
   }
   async function leave() {
     if (!g) return;
@@ -196,7 +222,7 @@ function setupRide(h) {  // h: { map, current(), startNav(), navOn(), count(trac
       else await fb.D.remove(fb.r(`groups/${code}/riders/${me}`));
     } catch (e) {}
     stopLocal(); close();
-    toast(lead ? "🏁 Ride ended" : "👋 You left the ride", "Locations deleted. Nobody sees you now.");
+    endCard(lead ? "🏁 Ride ended" : "👋 You left the ride", "Locations deleted. Nobody sees you now.");
   }
 
   // ---- after Start: the code to share ----
@@ -238,22 +264,33 @@ function setupRide(h) {  // h: { map, current(), startNav(), navOn(), count(trac
       const you = id === me, st = !you && isStale(r), d = m != null && meM != null ? m - meM : null;
       const badge = (r.role === "lead" ? "🚩" : "") + (r.role === "sweep" ? "🧹" : "") + (r.sos ? "🆘" : "");
       const right = you ? "you" : d == null ? "" : `${km(Math.abs(d))}<small>${st ? "not updating · " + mins(Date.now() - r.t) : d >= 0 ? "ahead" : "behind"}</small>`;
-      return `<button type="button" class="rs-row${st ? " stale" : ""}" data-id="${esc(id)}"><i style="background:${st ? "#555" : you ? "#2f7cf6" : colorOf(id)}">${esc((r.n || "?")[0].toUpperCase())}</i>
+      return `<button type="button" class="rs-row${st ? " stale" : ""}" data-id="${esc(id)}"><i style="background:${st ? "#555" : you ? "#2f7cf6" : colorOf(id)};--c:${st ? "#8a8f98" : you ? "#2f7cf6" : colorOf(id)}">${esc((r.n || "?")[0].toUpperCase())}</i>
         <span class="n">${esc(you ? "You" : r.n)} ${badge}</span><span class="d">${right}</span></button>`;
     };
     const mineR = riders[me] || {};
-    open(`<h2>👥 Ride ${g.code} · ${rows.length + 1} rider${rows.length ? "s" : ""}</h2><div class="rs-list">${meRow}${rows.map(row).join("")}</div>
-      ${lead ? `<p class="rs-l" style="margin:10px 0 -4px">Tell the group</p><div class="rs-seg stat">${STAT.map(([k, i, t]) =>
-        `<button type="button" data-stat="${k}" class="${status && status.s === k ? "on" : ""}"><b>${i}</b>${t}</button>`).join("")}</div>` : ""}
+    const ic = e => `<b data-ic="${f1Key(e)}">${e}</b>`;  // emoji; F1 draws its own icon over it (f1.css)
+    const listHtml = `<div class="rs-list">${meRow}${rows.map(row).join("")}</div>`;
+    const sosBtn = `<button type="button" class="rs-b r sm rs-sos" data-go="sos" data-words="${sosMine ? "✓ I'm OK now" : "Hold 2 s for help"}">${sosMine ? "✓ I'm OK now" : "🆘 Hold 2 s for help"}${!sosMine && lead && document.documentElement.classList.contains("paper") && !document.documentElement.classList.contains("night") ? `<span class="rs-sosw"><b>Emergency. A rider needs help.</b><i>Hold 2 seconds</i></span>` : ""}</button>`;
+    const waitBtn = `<button type="button" class="rs-b w sm" data-go="wait">${waitMine ? "✓ Found you" : `${ic("😕")} I lost you guys`}</button>`;
+    const f1 = document.documentElement.classList.contains("paper") && (document.documentElement.classList.contains("f1lay") || !document.documentElement.classList.contains("night"));  // F2: F1 look at night too
+    open(`<h2><span data-ic="group">👥</span> Ride ${g.code} · ${rows.length + 1} rider${rows.length ? "s" : ""}</h2>${f1 ? "" : listHtml}
+      ${lead ? `<p class="rs-l tell" style="margin:10px 0 -4px">Tell the group</p><div class="rs-seg stat">${STAT.map(([k, i, t]) =>
+        `<button type="button" data-stat="${k}" class="${status && status.s === k ? "on" : ""}">${ic(i)}${t}</button>`).join("")}${f1 ? sosBtn : ""}</div>` : ""}
       <p class="rs-l" style="margin:10px 0 -4px">Show on my map</p><div class="rs-seg">${[["all", "👥", "Everyone"], ["last", "🧹", "Sweeper"], ["hide", "🙈", "Nobody"]].map(([k, i, t]) =>
-        `<button type="button" data-mode="${k}" class="${mode === k ? "on" : ""}"><b>${i}</b>${t}</button>`).join("")}</div>
-      <div class="rs-two"><button type="button" class="rs-b w sm" data-go="wait">${waitMine ? "✓ Found you" : "😕 I lost you guys"}</button>
-        <button type="button" class="rs-b r sm rs-sos" data-go="sos">${sosMine ? "✓ I'm OK now" : "🆘 Hold 2 s for help"}</button></div>
-      ${mineR.role === "lead" ? "" : `<button type="button" class="rs-b s sm" data-go="sweep">${mineR.role === "sweep" ? "🧹 I'm not the sweeper any more" : "🧹 I'm the sweeper"}</button>`}
-      ${h.map.cnxLock ? `<button type="button" class="rs-b s" data-go="pocket">👖 Pocket screen <small>black, locked, saves battery</small></button>` : ""}
+        `<button type="button" data-mode="${k}" class="${mode === k ? "on" : ""}">${ic(i)}${t}</button>`).join("")}</div>
+      <div class="rs-two">${waitBtn}${f1 && lead ? "" : sosBtn}</div>
+      ${mineR.role === "lead" ? "" : `<button type="button" class="rs-b s sm" data-go="sweep">${ic("🧹")} ${mineR.role === "sweep" ? "I'm not the sweeper any more" : "I'm the sweeper"}</button>`}
+      ${h.map.cnxLock ? `<button type="button" class="rs-b s" data-go="pocket">${ic("👖")} Pocket screen <small>black, locked, saves battery</small></button>` : ""}
       <p class="rs-msg"></p>
       <button type="button" class="rs-b d" data-go="leave">${lead ? "End ride for everyone" : "Leave ride"}</button>
-      <p class="rs-small">Code ${g.code} · <a href="#" data-go="code">show code / QR</a></p>`);
+      <p class="rs-small">Code ${g.code} · <a href="#" data-go="code">show code / QR</a></p>${f1 ? listHtml : ""}`);
+    if (f1 && lead) {  // F2 (gpt_F1_ridestatus): only the title and the four tiles; everything else behind More
+      const more = document.createElement("button"); more.type = "button"; more.className = "rs-more";
+      const paintMore = () => { more.textContent = box.classList.contains("rs-all") ? "Less" : "More"; };
+      more.onclick = () => { box.classList.toggle("rs-all"); paintMore(); }; paintMore();
+      box.querySelector(".rs-seg.stat").after(more);
+    }
+    box.classList.toggle("rs-tell", f1 && lead);
     box.querySelectorAll(".rs-row").forEach(b => b.onclick = () => {
       const r = riders[b.dataset.id]; if (r && r.lat) { close(); h.map.panTo([r.lat, r.lng]); }
     });
@@ -293,7 +330,7 @@ function setupRide(h) {  // h: { map, current(), startNav(), navOn(), count(trac
   function setSos(on) {
     sosMine = on;
     fb.D.update(fb.r(`groups/${g.code}/riders/${me}`), { sos: on ? fb.D.serverTimestamp() : null, ...(last ? { lat: last.lat, lng: last.lng } : {}) }).catch(() => {});
-    close(); paintSos();
+    close(); paintSos(); document.dispatchEvent(new Event("cnxsos"));
     if (on) toast(online ? "🆘 Sent to the group" : "⏳ Waiting for signal…", online ? "Everyone sees where you are. Tap 👥 → ✓ I'm OK now to clear it." : "It's sent when signal comes back. Keep this page open.");
   }
 
@@ -308,6 +345,47 @@ function setupRide(h) {  // h: { map, current(), startNav(), navOn(), count(trac
   h.map.getContainer().appendChild(banner);
   const stat = document.createElement("div"); stat.className = "ridestat"; stat.hidden = true;
   h.map.getContainer().appendChild(stat);
+  // 🆘 on the map beside ■ NAV (F1 layout, Chu 12/14; shown only by f1.css under html.f1lay): the same 🆘 as in the
+  // 👥 list: hold 2 s to send, one tap on "✓ I'm OK now" to clear it.
+  const sosBtn = document.createElement("button");
+  sosBtn.type = "button"; sosBtn.className = "ridesosbtn"; sosBtn.hidden = true;
+  h.map.getContainer().appendChild(sosBtn);
+  // the group at a glance over the map (gpt_F1_ride2): up to 3 riders, front first, km ahead / behind you; tap = the full list
+  strip = document.createElement("button");
+  strip.type = "button"; strip.className = "ridestrip"; strip.hidden = true;
+  h.map.getContainer().appendChild(strip);
+  if (window.L) L.DomEvent.disableClickPropagation(strip);
+  strip.onclick = () => openList();
+  const paintStrip = () => {
+    if (!strip) return;
+    const box = h.map.getContainer(), meM = g ? along(riders[me] || {}) : null;
+    const rows = g ? Object.entries(riders).filter(([id]) => id !== me).map(([id, r]) => ({ id, r, m: along(r) }))
+      .sort((a, b) => (b.m ?? -1) - (a.m ?? -1)).slice(0, 3) : [];
+    strip.hidden = !rows.length || mode === "hide";
+    if (strip.hidden) { box.style.removeProperty("--strip"); return; }
+    strip.innerHTML = rows.map(({ id, r, m }) => {
+      const st = isStale(r), d = m != null && meM != null ? m - meM : null;
+      const right = st ? "not updating · " + mins(Date.now() - r.t) : d == null ? "" : `${km(Math.abs(d))} ${d >= 0 ? "ahead" : "behind"}`;
+      return `<span class="rsr${st ? " stale" : ""}"><i style="--c:${st ? "#8a8f98" : colorOf(id)}">${esc((r.n || "?")[0].toUpperCase())}</i>` +
+        `<b>${esc(r.n || "?")}${r.role === "lead" ? " 🚩" : r.role === "sweep" ? " 🧹" : ""}${r.sos ? " 🆘" : ""}</b><em>${right}</em></span>`;
+    }).join("");
+    box.style.setProperty("--strip", (strip.offsetHeight ? strip.offsetHeight + 8 : 0) + "px");  // lifts the side buttons above it
+  };
+  if (window.L) { L.DomEvent.disableClickPropagation(sosBtn); L.DomEvent.disableScrollPropagation(sosBtn); }
+  let sosHold = null, sosHeldAt = 0;
+  const paintSosBtn = () => {
+    sosBtn.hidden = !g; sosBtn.classList.toggle("mine", sosMine);
+    sosBtn.innerHTML = sosMine ? `✓<small>I'm OK now</small>` : `🆘<small>Hold 2 s</small>`;
+    sosBtn.setAttribute("aria-label", sosMine ? "I'm OK now" : "Hold 2 s for help");
+  };
+  sosBtn.addEventListener("pointerdown", e => {
+    if (sosMine) return; e.preventDefault(); sosBtn.classList.add("holding");
+    sosHold = setTimeout(() => { sosHold = null; sosBtn.classList.remove("holding"); sosHeldAt = Date.now(); setSos(true); }, 2000);
+  });
+  const sosUp = () => { if (sosHold) { clearTimeout(sosHold); sosHold = null; sosBtn.classList.remove("holding"); cnxToast("Hold it for 2 seconds.", 2500); } };
+  sosBtn.addEventListener("pointerup", sosUp); sosBtn.addEventListener("pointerleave", sosUp); sosBtn.addEventListener("pointercancel", sosUp);
+  sosBtn.addEventListener("contextmenu", e => e.preventDefault());
+  sosBtn.onclick = () => { if (sosMine && Date.now() - sosHeldAt > 800) setSos(false); };
   [chip, wait, banner, stat].forEach(el => { L.DomEvent.disableClickPropagation(el); L.DomEvent.disableScrollPropagation(el); });
   function paintStatus() {
     if (!g || !status || !status.s) { stat.hidden = true; document.body.classList.remove("hasridestat"); return; }
@@ -338,13 +416,13 @@ function setupRide(h) {  // h: { map, current(), startNav(), navOn(), count(trac
     for (const id of all) {
       const r = riders[id]; if (!r || !r.lat) continue;
       const st = isStale(r), tag = (r.walk ? "🚶 " : "") + (st ? `${r.n} · ${mins(Date.now() - r.t)}` : r.n);
-      const html = `<div class="rd${st ? " stale" : ""}${r.sos ? " sos" : ""}"><i style="background:${colorOf(id)}">${esc((r.n || "?")[0].toUpperCase())}` +
+      const html = `<div class="rd${st ? " stale" : ""}${r.sos ? " sos" : ""}${r.role === "lead" ? " lead" : r.role === "sweep" ? " sweep" : ""}"><i style="background:${colorOf(id)};--c:${colorOf(id)}">${esc((r.n || "?")[0].toUpperCase())}` +
         `${r.role === "lead" ? "<em>🚩</em>" : r.role === "sweep" ? "<em>🧹</em>" : ""}</i><b>${esc(tag)}</b></div>`;
       if (!marks[id]) marks[id] = L.marker([r.lat, r.lng], { interactive: false, zIndexOffset: 800, icon: L.divIcon({ className: "", iconSize: [90, 44], iconAnchor: [45, 12], html }) }).addTo(h.map);
       else { marks[id].setLatLng([r.lat, r.lng]); if (marks[id]._html !== html) marks[id].setIcon(L.divIcon({ className: "", iconSize: [90, 44], iconAnchor: [45, 12], html })); }
       marks[id]._html = html;
     }
-    paintWait(); paintSos(); paintStatus();
+    paintWait(); paintSos(); paintStatus(); paintStrip();
   }
   function paintWait() {  // leader only: last rider too far back
     if (!g || g.leader !== me) { wait.hidden = true; return; }
@@ -363,6 +441,7 @@ function setupRide(h) {  // h: { map, current(), startNav(), navOn(), count(trac
     else if (quiet) { const t = new Date(quiet[1].t); wait.textContent = `📵 ${quiet[1].n || "A rider"}: no signal since ${String(t.getHours()).padStart(2, "0")}:${String(t.getMinutes()).padStart(2, "0")}`; }
   }
   function paintSos() {
+    paintSosBtn();
     if (!g) return;
     const help = Object.entries(riders).filter(([id, r]) => r.sos && id !== me && !sosSeen[id + r.sos]);
     if (sosMine && !online) { banner.hidden = false; banner.className = "ridesos mine"; banner.innerHTML = `<span>⏳ Waiting for signal…<small>Your 🆘 is sent when signal comes back. Keep this page open.</small></span>`; return; }
@@ -397,6 +476,19 @@ function setupRide(h) {  // h: { map, current(), startNav(), navOn(), count(trac
     const t = document.createElement("div"); t.className = "ridetoast"; t.innerHTML = `${big}<small>${small}</small>`;
     document.body.appendChild(t); setTimeout(() => t.remove(), 5000);
   }
+  // F1 (gpt_F1_rideend): the ride ending is a card in the middle with a flag, same words, and Done
+  function endCard(big, small) {
+    if (!document.documentElement.classList.contains("f1lay")) return toast(big, small);
+    const t = document.createElement("div"); t.className = "rideend";
+    t.innerHTML = `<div class="re-card"><svg viewBox="0 0 64 48" width="120" height="90" aria-hidden="true"><path d="M10 46 20 4" stroke="#1f6f35" stroke-width="5" stroke-linecap="round"/>` +
+      `<defs><clipPath id="reflag"><path d="M19 6c12-5 20 5 34 0l-6 24c-13 5-22-5-34 0z"/></clipPath></defs>` +
+      `<g clip-path="url(#reflag)"><rect x="0" y="0" width="64" height="48" fill="#fbf3d6"/>` +
+      [0, 1, 2, 3, 4].map(c => [0, 1, 2].map(r => (c + r) % 2 ? "" : `<rect x="${12 + c * 8.5 - r * 2}" y="${2 + r * 9}" width="8.5" height="9" fill="#1f6f35"/>`).join("")).join("") +
+      `</g><path d="M19 6c12-5 20 5 34 0l-6 24c-13 5-22-5-34 0z" fill="none" stroke="#1f6f35" stroke-width="3" stroke-linejoin="round"/></svg>` +
+      `<h3>${big.replace(/^\S+\s/, "")}</h3><p>${small}</p><button type="button" class="re-done">Done</button></div>`;
+    document.body.appendChild(t);
+    const done = () => t.remove(); t.querySelector(".re-done").onclick = done; setTimeout(done, 12000);
+  }
 
   // ---- back in after a reload (iPhone can reload a page that was in the background) / from the leader's link ----
   async function resume() {
@@ -421,5 +513,9 @@ function setupRide(h) {  // h: { map, current(), startNav(), navOn(), count(trac
   }
   resume();
 
-  return { open: openChoose, inRide: () => !!g, _dbg: () => ({ riders, marks: Object.keys(marks), g, me, online, mode }) };
+  const _mock = /[?&]cnxtest\b/.test(location.search) ? (grp, rs, id) => { g = grp; riders = rs; me = id; paint(); openList(); } : undefined;
+  if (_mock) Object.assign(_mock, { end: () => endCard("🏁 Ride ended", "Locations deleted. Nobody sees you now."), join: () => openJoin("Chu", "4821") });
+  // for the SOS sheet (sos.js): "Alert my group" is this group's 🆘
+  window.cnxRide = { inRide: () => !!g, sosMine: () => sosMine, setSos: on => { if (g) setSos(on); } };
+  return { _mock, open: openChoose, inRide: () => !!g, _dbg: () => ({ riders, marks: Object.keys(marks), g, me, online, mode }) };
 }
