@@ -657,7 +657,7 @@ html:root.paper .mrow > i { font-size: 30px; width: 44px; transform: scale(1.25)
 html:root.paper .mrow > span { font-size: 21px; font-weight: 900; }
 html:root.paper .rs-box:has(.mrow) h2 { background: none; padding-bottom: 0; }
 /* #22 Tell home (gpt_F1_tellhome): the house on Send to home… as big as the picture's */
-html:root.paper button:has(> .f1ic[data-ic="home"]) .f1ic, html:root.paper button:has([data-ic="home"]) [data-ic="home"] { transform: scale(1.7); margin-right: 8px; }
+html:root.paper button:not(.mrow):has([data-ic="home"]) [data-ic="home"] { transform: scale(1.7); margin-right: 8px; }
 /* #26 Map layers (gpt_F1_layers): opened, each map type is a big cream tile with a condensed name; the chosen one dark green with a tick */
 html:root.paper .leaflet-control-layers-expanded { padding: 8px !important; border-radius: 22px !important; box-shadow: 0 4px 0 rgba(19,61,36,.35), 0 10px 24px rgba(19,61,36,.3) !important; }
 html:root.paper .leaflet-control-layers-expanded .leaflet-control-layers-base { display: grid; gap: 6px; }
