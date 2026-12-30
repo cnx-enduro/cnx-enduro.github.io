@@ -328,8 +328,9 @@ html.paper body.f1p .gn-row.bat small:not(#f1) { display: block; font: 700 17px/
 html.paper body.f1p.guide:has(.gnav) .hero { display: none !important; }
 html.paper body.f1p.guide:has(.gnav):not(.gn-open) > main > :is(.how, .shots, .note, .disc, h2, .oapps, .oapp, footer, section) { display: none !important; }
 html.paper body.f1p.guide:has(.gnav) :is(.how, .shots, .note) { display: revert; }
-html.paper body.f1p.guide.gn-open:has(.gnav) :is(.shots) { display: grid !important; }
-html.paper body.f1p.guide.gn-open:has(.gnav) :is(.how, .note) { display: block !important; }
+html.paper body.f1p.guide.gn-open:has(.gnav) :is(.shots) { display: flex !important; }  /* one card per row (Chu 30 Dec: two squeezed columns "look terrible") */
+html.paper body.f1p.guide.gn-open:has(.gnav) .note { display: block !important; }
+html body.f1p.guide:has(.gnav) .how:not(#f1) { display: none !important; }  /* the same steps are already at the top */
 html.paper body.f1p .gn-more:not(#f1) { display: block; margin: 2px auto 14px; padding: 6px 18px; border: 0; border-radius: 999px; background: #fbf3d6; color: #1d5a30 !important;
   font: 800 15px/1 "Nunito F1", sans-serif !important; box-shadow: 0 2px 0 #d8c690; cursor: pointer; }
 html.paper body.f1p .gn-more::after { content: " ▾"; }
@@ -612,3 +613,14 @@ body.f1p.riders #slides { margin-top: 18px; }
 /* "First time: warning" stays on one line; fit.js shrinks it when the phone's text is bigger */
 html.paper body.f1p.rulespage .f1strikes span:not(#f1) { white-space: nowrap; }
 html.paper body.f1p .gn-row > b:not(#f1) { width: auto; min-width: 34px; }  /* bigger phone text: the number keeps off its line */
+
+/* Details cards (Chu 30 Dec): number, words and a close-up of the real F2 screen, one card per row like the steps above */
+html.paper body.f1p.guide:has(.gnav) .shot { grid-template-columns: 46px minmax(0, 1fr) 35%; gap: 0 9px; min-height: 0; }
+html.paper body.f1p.guide:has(.gnav) .shot img { aspect-ratio: 1; height: auto; max-height: none; object-fit: cover; box-shadow: 0 0 0 1.5px #dccb95; }
+html.paper body.f1p.guide:has(.gnav) .shot .num { font-size: 38px !important; }
+html.paper body.f1p.guide:has(.gnav) .shot b { display: block; font-size: 18px !important; line-height: 1.12; overflow-wrap: normal; }
+html.paper body.f1p.guide:has(.gnav) .shot span:not(.num) { display: block; font-size: 14.5px !important; line-height: 1.3; }
+@media (min-width: 700px) { html.paper body.f1p.guide:has(.gnav) .shot { grid-template-columns: 58px minmax(0, 1fr) 190px; } }
+html.paper body.f1p .oapp .oi { flex: none; }
+html.paper body.f1p .oapp .ot { flex: 1; min-width: 0; }
+html.paper body.f1p .oapp .og { flex: none; white-space: nowrap; }

@@ -20,6 +20,7 @@
     [".sitecard .sc-r", el => [...el.children].every(c => c.getBoundingClientRect().right <= el.parentElement.getBoundingClientRect().right - 10)],
     [".f1strikes", el => end(el.firstElementChild) <= el.firstElementChild.getBoundingClientRect().right - 38 && [...el.children].every(c => inside(c) && c.getBoundingClientRect().right <= el.getBoundingClientRect().right + 1)],
     [".rtile .rn", inside],
+    ["#list .card .num:not(.mylock)", el => { const n = el.nextSibling; if (!n) return true; const r = document.createRange(); r.selectNode(n); return end(el) <= r.getBoundingClientRect().left - 9; }],
     [".lvfold > summary, #readFirst", el => inside(el) && el.lastElementChild.getBoundingClientRect().right <= el.getBoundingClientRect().right - 8 && el.getBoundingClientRect().right <= W() - 8],
   ];
   const fit = (rules = RULES) => {
@@ -37,4 +38,5 @@
   if (document.getElementById("map")) setInterval(() => { if (document.body.classList.contains("navmode") && !document.hidden) fit([NAV]); }, 3000);  // its numbers change as you ride
   const sub = document.getElementById("subtitle");  // its words arrive with the track list
   if (sub) new MutationObserver(soon).observe(sub, { childList: true, characterData: true, subtree: true });
+  const list = document.getElementById("list"); if (list) new MutationObserver(soon).observe(list, { childList: true });
 })();

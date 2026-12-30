@@ -459,7 +459,7 @@ function startNavigate(o) {
   document.body.classList.add("navmode");
   map.cnxLead = document.documentElement.classList.contains("f1lay") && prof.length > 1 ? 0.24 : 0.29;  /* F2: height profile makes the bottom bar taller, dot a bit higher (74%) */  // your dot 79% down the screen: more of the way ahead (Chu 11/21)
   let lowPx = 0;  // how much of the map's bottom the small card covers (kept while the big box is open)
-  map.cnxLow = () => { const c = map.getContainer().querySelector(".navmini"); if (c && c.offsetHeight) lowPx = map.getContainer().getBoundingClientRect().bottom - c.getBoundingClientRect().top; return lowPx; };
+  map.cnxLow = () => { const q = s => map.getContainer().querySelector(s), r = q(".ridestrip"), c = r && r.offsetHeight && innerHeight > innerWidth ? r : q(".navmini"); /* the riders list stands higher */ if (c && c.offsetHeight) lowPx = map.getContainer().getBoundingClientRect().bottom - c.getBoundingClientRect().top; return lowPx; };
   loc.on(); loc.routeUp();
   // Offline map: saved by itself, no question (Chu 11/21). "✓ Offline map saved" for 3 s; a failure stays up
   // as "⚠ Offline map not saved" and keeps retrying every minute while there's signal.

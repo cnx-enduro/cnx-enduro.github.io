@@ -40,7 +40,7 @@ h1 { margin: 12px 0 2px; font-size: 34px; line-height: 1.05; letter-spacing: -.0
 .lv summary::-webkit-details-marker { display: none; }
 .lv summary::after { content: " ›"; }
 .lv details[open] summary::after { content: " ⌄"; }
-.lv dl { display: grid; grid-template-columns: 62px 1fr; gap: 4px 10px; margin: 6px 0 2px; font-size: 14px; }
+.lv dl { display: grid; grid-template-columns: minmax(62px, max-content) 1fr; gap: 4px 10px; margin: 6px 0 2px; font-size: 14px; }
 .lv dt { font: 900 13px/1.5 "Barlow Cond F1", sans-serif; letter-spacing: .08em; text-transform: uppercase; color: var(--green); }
 .lv dd { margin: 0; color: var(--muted); }
 /* wet + bike */
