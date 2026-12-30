@@ -1,0 +1,40 @@
+// 🔎 Bigger text on the phone (Chu 30 Dec, on the Poco: "Share is cut off"). Android's font size setting makes every word
+// in the app bigger than the page was drawn for, and one-line things then ran off the screen or into a picture.
+// Each line below shrinks, only as much as it needs (never under 65 %), until it fits. Nothing changes where it already fits.
+(() => {
+  if (!CSS.supports("zoom", "0.9")) return;
+  const W = () => document.documentElement.clientWidth;
+  const end = el => { const r = document.createRange(); r.selectNodeContents(el); return r.getBoundingClientRect().right; };
+  const inside = el => el.scrollWidth <= el.clientWidth + 1;
+  const upTo = share => el => end(el) <= W() * share;   // share = where the picture beside the title starts
+  const NAV = [".navmini .nm-cells", el => [...el.children].every(inside) && el.lastElementChild.getBoundingClientRect().right <= el.getBoundingClientRect().right + 1];
+  const RULES = [
+    ["#topLinks", el => inside(el) && el.lastElementChild.getBoundingClientRect().right <= W() - 8],
+    ["#subtitle", el => end(el) <= W() - 8],
+    [".topnav", el => inside(el) && el.lastElementChild.getBoundingClientRect().right <= el.getBoundingClientRect().right - 3 && el.getBoundingClientRect().right <= W() - 4],
+    ["body.guide:not(.ride) .f1head h1", upTo(0.835)],
+    ["body.ride .f1head h1", upTo(0.555)],
+    ["body.riders h1, .joinpage h1, body.f1p:has(.pv) h1", el => end(el) <= W() - 10],
+    [".f1head h1:has(.sh-h1)", upTo(0.775)],
+    [".sh-keep", el => end(el) <= W() - 10],
+    [".sitecard .sc-r", el => [...el.children].every(c => c.getBoundingClientRect().right <= el.parentElement.getBoundingClientRect().right - 10)],
+    [".f1strikes", el => end(el.firstElementChild) <= el.firstElementChild.getBoundingClientRect().right - 38 && [...el.children].every(c => inside(c) && c.getBoundingClientRect().right <= el.getBoundingClientRect().right + 1)],
+    [".rtile .rn", inside],
+    [".lvfold > summary, #readFirst", el => inside(el) && el.lastElementChild.getBoundingClientRect().right <= el.getBoundingClientRect().right - 8 && el.getBoundingClientRect().right <= W() - 8],
+  ];
+  const fit = (rules = RULES) => {
+    if (matchMedia("(min-width: 821px)").matches) return;
+    for (const [sel, ok] of rules) for (const el of document.querySelectorAll(sel)) {
+      el.style.zoom = "";
+      if (!el.getClientRects().length) continue;
+      for (let z = 98; z >= 65 && !ok(el); z -= 2) el.style.zoom = z / 100;
+    }
+  };
+  let t = 0;
+  const soon = () => { clearTimeout(t); t = setTimeout(() => fit(), 60); };
+  fit(); addEventListener("load", () => fit()); addEventListener("resize", soon);
+  if (document.fonts) { document.fonts.ready.then(() => fit()); document.fonts.addEventListener("loadingdone", soon); }
+  if (document.getElementById("map")) setInterval(() => { if (document.body.classList.contains("navmode") && !document.hidden) fit([NAV]); }, 3000);  // its numbers change as you ride
+  const sub = document.getElementById("subtitle");  // its words arrive with the track list
+  if (sub) new MutationObserver(soon).observe(sub, { childList: true, characterData: true, subtree: true });
+})();

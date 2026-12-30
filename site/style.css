@@ -1292,3 +1292,4 @@ body.navmode .mapwrap { transition: none; }  /* full size at once, so the dot is
 @media (min-width: 821px) and (max-height: 500px) and (orientation: landscape) {
   body.navmode:not(.reporting) .mapwrap { position: fixed !important; inset: 0 !important; height: auto !important; z-index: 50 !important; }
 }
+.recbox.ef > .recmsg { flex: none; }  /* it was squeezed to one line when the window was full (bigger phone text, Chu 30 Dec) */

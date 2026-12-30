@@ -597,7 +597,7 @@ body.f1p.gj h1 .jbike { width: min(104px, 25.5vw); }
 body.f1p.riders #slides { margin-top: 18px; }
 
 /* Chu 23 Dec: the danger line is never cut on narrow phones */
-@media (max-width: 385px) { html.paper body.f1p:not(.guide) .hero .q p { white-space: normal; text-overflow: clip; } }
+@media (max-width: 600px) { html.paper body.f1p:not(.guide) .hero .q p { white-space: normal; text-overflow: clip; } }
 
 /* Chu 30 Dec: 360 px phones, nothing touches the pin, leaves its card or gets cut */
 @media (max-width: 385px) {
@@ -609,3 +609,6 @@ body.f1p.riders #slides { margin-top: 18px; }
   html.paper body.f1p.rulespage .f1strikes span:not(#f1) { font-size: 16.5px !important; white-space: nowrap; }
   html.paper body.f1p.rulespage .f1strikes span:first-child:not(#f1) { padding-left: 8px; padding-right: 28px; }
 }
+/* "First time: warning" stays on one line; fit.js shrinks it when the phone's text is bigger */
+html.paper body.f1p.rulespage .f1strikes span:not(#f1) { white-space: nowrap; }
+html.paper body.f1p .gn-row > b:not(#f1) { width: auto; min-width: 34px; }  /* bigger phone text: the number keeps off its line */

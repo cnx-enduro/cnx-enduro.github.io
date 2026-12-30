@@ -1165,7 +1165,8 @@ function addRecord(map) {
         }
         if (live) { box.querySelector(".ef-done").onclick = next; return; }
         let waits = false;  // no signal: the ride is kept for later
-        const noSignal = () => { waits = true; keepHome(done); go.after(msg); box.querySelector(".ef-small").style.display = "none"; msg.textContent = "📵 No signal. Your ride is kept: tap 🏠 Send to home on the map when you have signal."; };
+        const noSignal = () => { waits = true; keepHome(done); go.after(msg); box.querySelector(".ef-small").style.display = "none"; msg.textContent = "📵 No signal. Your ride is kept: tap 🏠 Send to home on the map when you have signal.";
+          const pic = box.querySelector(".ef-mini"); if (pic && box.scrollHeight > box.clientHeight + 1) pic.style.display = "none"; /* bigger phone text: the message comes first */ };
         box.querySelector(".ef-skip").onclick = () => { if (kept && !waits) keepHome(null); next(); };
         const go = box.querySelector(".ef-go"), row = box.querySelector(".ef-linkrow"), link = box.querySelector(".ef-link");
         box.querySelector(".ef-copy").onclick = async () => {
