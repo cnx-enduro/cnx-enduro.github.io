@@ -20,7 +20,7 @@
     [".sitecard .sc-r", el => [...el.children].every(c => c.getBoundingClientRect().right <= el.parentElement.getBoundingClientRect().right - 10)],
     [".f1strikes", el => end(el.firstElementChild) <= el.firstElementChild.getBoundingClientRect().right - 38 && [...el.children].every(c => inside(c) && c.getBoundingClientRect().right <= el.getBoundingClientRect().right + 1)],
     [".rtile .rn", inside],
-    ["#list .card .num:not(.mylock)", el => { const n = el.nextSibling; if (!n) return true; const r = document.createRange(); r.selectNode(n); return end(el) <= r.getBoundingClientRect().left - 9; }],
+    ["#list .card .num:not(.mylock)", el => { const n = el.nextSibling; if (!n) return true; const r = document.createRange(); r.selectNode(n); return end(el) <= r.getBoundingClientRect().left - 12; }],
     [".lvfold > summary, #readFirst", el => inside(el) && el.lastElementChild.getBoundingClientRect().right <= el.getBoundingClientRect().right - 8 && el.getBoundingClientRect().right <= W() - 8],
   ];
   const fit = (rules = RULES) => {
@@ -31,10 +31,19 @@
       for (let z = 98; z >= 65 && !ok(el); z -= 2) el.style.zoom = z / 100;
     }
   };
+  // the facts under each track name (km · hours · climb · one way) stay on one row; one size for every card
+  const facts = () => {
+    const L = document.getElementById("list"); if (!L) return;
+    L.style.removeProperty("--sz");
+    if (matchMedia("(min-width: 821px)").matches) return;
+    const rows = [...L.querySelectorAll(".card .stats")].map(r => [...r.children].slice(1).filter(e => e.getClientRects().length)).filter(r => r.length > 1);
+    const one = () => rows.every(r => r[r.length - 1].getBoundingClientRect().top - r[0].getBoundingClientRect().top < 8);
+    for (let z = 98; z >= 75 && !one(); z -= 2) L.style.setProperty("--sz", z / 100);
+  };
   let t = 0;
-  const soon = () => { clearTimeout(t); t = setTimeout(() => fit(), 60); };
-  fit(); addEventListener("load", () => fit()); addEventListener("resize", soon);
-  if (document.fonts) { document.fonts.ready.then(() => fit()); document.fonts.addEventListener("loadingdone", soon); }
+  const all = () => { fit(); facts(); }, soon = () => { clearTimeout(t); t = setTimeout(all, 60); };
+  all(); addEventListener("load", all); addEventListener("resize", soon);
+  if (document.fonts) { document.fonts.ready.then(all); document.fonts.addEventListener("loadingdone", soon); }
   if (document.getElementById("map")) setInterval(() => { if (document.body.classList.contains("navmode") && !document.hidden) fit([NAV]); }, 3000);  // its numbers change as you ride
   const sub = document.getElementById("subtitle");  // its words arrive with the track list
   if (sub) new MutationObserver(soon).observe(sub, { childList: true, characterData: true, subtree: true });

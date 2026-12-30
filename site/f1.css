@@ -1202,3 +1202,13 @@ html:root.paper .top p.muted:not(#subtitle) { white-space: normal; }
 html:root.paper .page { box-sizing: border-box; width: 100%; min-width: 0; }
 html:root.paper .page :is(code, .btn, a) { white-space: normal; overflow-wrap: anywhere; }
 html:root.paper .page :is(select, input, pre, img) { max-width: 100%; box-sizing: border-box; }
+/* Track cards (Chu 30 Dec, on the Poco: "they touch numbers from the title and L1 L2"), spaced as in gpt_F1_tracklist: the two digits
+   close but apart, a clear gap to the name and the level tag, tighter letters in the name, even dots, the facts on one row (fit.js --sz) */
+html:root.paper #list .card .num:not(.mylock) { font-size: 56px; letter-spacing: -.04em !important; }
+html:root.paper #list .card > span:not(.swatch) { padding-left: 76px; }
+html:root.paper #list .card:has(.thumb) .stats > span:first-child { margin-left: 76px; }
+html:root.paper #list .stats, html:root.paper #list .card .chips, html:root.paper #list .card .ver, html:root.paper #list .card .card-news { margin-left: -76px; }
+html:root.paper #list .card h3 { letter-spacing: -.025em; }
+html:root.paper #list .stats .lvtag { display: inline-block; margin-top: 2px; }
+html:root.paper #list .stats > span:not(:first-child) { zoom: var(--sz, 1); }
+html:root.paper #list .stats > span:not(:first-child):not(:nth-child(2))::before { margin: 0 3px 0 6px; }
