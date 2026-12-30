@@ -28,7 +28,7 @@ html.night:root.paper .brand::before { background: url("data:image/svg+xml,%3Csv
 html.night:root.paper #profile svg line:not(#cursor) { stroke: #3b5750; }
 html.night.f1lay:root.paper #overview .readfirst.readfirst b, html.night.f1lay:root.paper #overview .readfirst.readfirst { color: #f3c64f !important; }
 html.night:root.paper .toplinks { padding-bottom: 4px; margin-bottom: -4px; }
-html.night .nb-bar { background: #0f1c1b !important; } html.night :is(.nb-bar, .nm-bar) i { background: #79bd89 !important; }
+html.night .nb-bar { background: #0f1c1b !important; } html.night.f1lay:root.paper body.navmode .navui.navui :is(.nb-bar, .nm-bar) i { background: #79bd89 !important; }
 /* level colours keep their meaning: grey, green, blue, red, black */
 html.night.f1lay:root.paper .lvf-dots i:nth-child(1) { background: #a3a69c !important; color: #1b2a22 !important; } html.night.f1lay:root.paper .lvf-dots i:nth-child(2) { background: #1a7637 !important; }
 html.night.f1lay:root.paper .lvf-dots i:nth-child(3) { background: #1b5fb4 !important; } html.night.f1lay:root.paper .lvf-dots i:nth-child(4) { background: #c0282a !important; }
@@ -49,3 +49,8 @@ html.night[data-p] body.f1p .f1head::after { background-image: url("data:image/s
 /* a QR code must stay dark on white, or no phone can read it */
 html.night[data-p] #siteQr { background: #fff !important; } html.night[data-p] #siteQr svg rect { fill: #fff !important; } html.night[data-p] #siteQr svg path { fill: #103819 !important; }
 html.night[data-p] body.f1p .f1strikes span:not(#x):first-child { background: #3d6f4c !important; }
+/* family page: the rider's dot, the live light, the route and the progress stay bright */
+html.night[data-p="home"] .live i { background: #f0ebd6; } html.night[data-p="home"] .bar i { background: #5b8dff; }
+html.night[data-p="home"] .dot { background: #2f63d6; border-color: #f0ebd6; } html.night[data-p="home"] .dot.lost { background: #8a8f98; } html.night[data-p="home"] .dot.end { background: #2f8f4a; }
+html.night[data-p="home"] .leaflet-overlay-pane path[stroke="#1446c8"] { stroke: #ff962f; } html.night[data-p="home"] .leaflet-overlay-pane path[stroke="#fbf8f1"] { stroke: #cfd3b2; }
+html.night[data-p] .leaflet-control-attribution { background: rgba(28,48,47,.85); color: #b7c8be; } html.night[data-p] .leaflet-control-attribution a { color: #b7c8be; }

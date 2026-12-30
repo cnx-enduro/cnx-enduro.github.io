@@ -75,7 +75,7 @@ def night(tok, role):
     h, l, s = colorsys.rgb_to_hls(r / 255, g / 255, b / 255)
     h *= 360
     chroma = (max(r, g, b) - min(r, g, b)) / 255
-    cream = l > .72 and (chroma < .13 or (25 <= h <= 72 and chroma < .32 and not (chroma > .3 and l < .8)))
+    cream = l > .72 and (chroma < .13 or (25 <= h <= 72 and chroma < (.32 if h > 50 else .36) and not (chroma > .3 and l < .8)))
     mint = l > .72 and 73 <= h <= 190 and not cream or (l > .8 and 80 <= h <= 175 and chroma >= .05)
     grey = chroma < .1 and not cream
     warm = 28 <= h < 66 and chroma >= .3
@@ -332,7 +332,7 @@ def convert(css):
                 keep.append(f"{p}:{convert_value(p, v, role)}"); continue
             keep.append(f"{p}:{convert_value(p, v, 'ink' if letters and p.startswith('background') else None)}")
         if "layers-toggle" in pre:                             # the map-type stack is cream in the design
-            keep = [re.sub(r"%23(8fc79c|a5d8ae)", "%23f0ebd6", k) for k in keep]
+            keep = [re.sub(r"%23(?:[0-9a-f]{6})(?=')", "%23f0ebd6", k) for k in keep]
         if keep:
             res.append(",".join(sels) + "{" + ";".join(keep) + "}")
     return res

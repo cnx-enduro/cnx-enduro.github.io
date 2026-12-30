@@ -1037,3 +1037,8 @@ html.night[data-p] body.f1p .f1head::after { background-image: url("data:image/s
 
 html.night[data-p] #siteQr { background: #fff !important; } html.night[data-p] #siteQr svg rect { fill: #fff !important; } html.night[data-p] #siteQr svg path { fill: #103819 !important; }
 html.night[data-p] body.f1p .f1strikes span:not(#x):first-child { background: #3d6f4c !important; }
+
+html.night[data-p="home"] .live i { background: #f0ebd6; } html.night[data-p="home"] .bar i { background: #5b8dff; }
+html.night[data-p="home"] .dot { background: #2f63d6; border-color: #f0ebd6; } html.night[data-p="home"] .dot.lost { background: #8a8f98; } html.night[data-p="home"] .dot.end { background: #2f8f4a; }
+html.night[data-p="home"] .leaflet-overlay-pane path[stroke="#1446c8"] { stroke: #ff962f; } html.night[data-p="home"] .leaflet-overlay-pane path[stroke="#fbf8f1"] { stroke: #cfd3b2; }
+html.night[data-p] .leaflet-control-attribution { background: rgba(28,48,47,.85); color: #b7c8be; } html.night[data-p] .leaflet-control-attribution a { color: #b7c8be; }

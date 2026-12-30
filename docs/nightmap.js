@@ -52,7 +52,7 @@
   function attach(layer) {
     const day = layer.createTile, drop = t => { if (t.cnxBlob) { URL.revokeObjectURL(t.cnxBlob); t.cnxBlob = null; } };
     const fill = (t, url, ok, bad, cors = true) => {
-      const run = t.cnxRun = (t.cnxRun || 0) + 1, im = new Image(), dark = isNight(); if (cors) im.crossOrigin = "anonymous";
+      const run = t.cnxRun = (t.cnxRun || 0) + 1, im = new Image(), dark = isNight(); if (cors) im.crossOrigin = "anonymous"; t.cnxIm = im;
       im.onload = () => {
         if (t.cnxRun !== run) return;
         const plain = () => { t.width = im.naturalWidth; t.height = im.naturalHeight; t.getContext("2d").drawImage(im, 0, 0); };
@@ -69,7 +69,9 @@
       fill(t, this.getTileUrl(coords), () => done(null, t), () => done(new Error("map piece"), t));
       return t;
     };
-    layer.on("tileunload", e => { e.tile.cnxRun = (e.tile.cnxRun || 0) + 1; drop(e.tile); });
+    const EMPTY = "data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==";
+    // a piece no longer needed (zoomed on): stop its download too, or it holds up the pieces that are needed
+    layer.on("tileunload tileabort", e => { const t = e.tile; t.cnxRun = (t.cnxRun || 0) + 1; drop(t); if (t.cnxIm) { t.cnxIm.src = EMPTY; t.cnxIm = null; } });
     addEventListener("cnxnight", () => {
       for (const k in layer._tiles || {}) {
         const { el, coords } = layer._tiles[k], url = layer.getTileUrl(coords), no = () => {};

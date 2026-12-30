@@ -631,7 +631,7 @@ html.night:root.paper .leaflet-bottom.leaflet-right .compass.leaflet-control{bor
 html.night:root.paper .leaflet-bar.compass a:not(.route){background:#1f3432}
 html.night:root.paper .compass .c{fill:#f0ebd6}
 html.night:root.paper .leaflet-control-layers{background:#1f3432;border:2.5px solid #49635a !important;box-shadow:inset 0 0 0 1.2px #49635a, 0 3px 0 rgba(0,0,0,0.595), 0 5px 12px rgba(0,0,0,0.34) !important}
-html.night:root.paper .leaflet-control-layers-toggle{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23f0ebd6' stroke-width='1.8' stroke-linejoin='round'%3E%3Cpath d='M12 3 2 8l10 5 10-5z' fill='%2396cf6b'/%3E%3Cpath d='m2 12 10 5 10-5' fill='%235fae45'/%3E%3Cpath d='m2 16 10 5 10-5' fill='%23f0ebd6'/%3E%3C/svg%3E") center / 32px no-repeat !important}
+html.night:root.paper .leaflet-control-layers-toggle{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23f0ebd6' stroke-width='1.8' stroke-linejoin='round'%3E%3Cpath d='M12 3 2 8l10 5 10-5z' fill='%23f0ebd6'/%3E%3Cpath d='m2 12 10 5 10-5' fill='%23f0ebd6'/%3E%3Cpath d='m2 16 10 5 10-5' fill='%23f0ebd6'/%3E%3C/svg%3E") center / 32px no-repeat !important}
 html.night:root.paper .locate .locsign{border:2px solid #49635a;background:#1f3432;color:#f0ebd6}
 html.night:root.paper .locate .locsign.on{background:#1039a4;color:#f0ebd6}
 html.night:root.paper .tstart span{border:2.5px solid #49635a !important;box-shadow:0 0 0 1.5px #0a1413, 0 2px 4px rgba(0,0,0,0.68)}
@@ -1101,7 +1101,7 @@ html.night.f1lay body.navmode .nbf-name svg{color:#f0ebd6}
 html.night.f1lay body.navmode .nbf-close{background:#1f3432;box-shadow:inset 0 0 0 1.2px #49635a, 0 3px 0 rgba(0,0,0,0.425);color:#f0ebd6}
 html.night.f1lay body.navmode .navahead .na.turn > span{border-left-width:4px}
 html.night.f1lay body.navmode .navui .navmenu{border:0 !important;background:#263432 !important;color:#f0ebd6 !important;box-shadow:var(--nv-shadow)}
-html.night.f1lay body.navmode .navmini{background:#6f4f1a !important}
+html.night.f1lay body.navmode .navmini{background:#192c2b !important}
 html.night.f1lay body.navmode .navmini .nm-bar{background:#1f3533;box-shadow:inset 0 1px 2px rgba(0,0,0,0.255)}
 html.night.f1lay body.navmode .navmini .nm-bar i{background:linear-gradient(#285c44, #23523d)}
 html.night.f1lay body.navmode .navstop{background:linear-gradient(#265842, #224f3b) !important}
@@ -1232,7 +1232,7 @@ html.night:root.paper .brand::before { background: url("data:image/svg+xml,%3Csv
 html.night:root.paper #profile svg line:not(#cursor) { stroke: #3b5750; }
 html.night.f1lay:root.paper #overview .readfirst.readfirst b, html.night.f1lay:root.paper #overview .readfirst.readfirst { color: #f3c64f !important; }
 html.night:root.paper .toplinks { padding-bottom: 4px; margin-bottom: -4px; }
-html.night .nb-bar { background: #0f1c1b !important; } html.night :is(.nb-bar, .nm-bar) i { background: #79bd89 !important; }
+html.night .nb-bar { background: #0f1c1b !important; } html.night.f1lay:root.paper body.navmode .navui.navui :is(.nb-bar, .nm-bar) i { background: #79bd89 !important; }
 
 html.night.f1lay:root.paper .lvf-dots i:nth-child(1) { background: #a3a69c !important; color: #1b2a22 !important; } html.night.f1lay:root.paper .lvf-dots i:nth-child(2) { background: #1a7637 !important; }
 html.night.f1lay:root.paper .lvf-dots i:nth-child(3) { background: #1b5fb4 !important; } html.night.f1lay:root.paper .lvf-dots i:nth-child(4) { background: #c0282a !important; }
