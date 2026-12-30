@@ -196,7 +196,8 @@ function startNavigate(o) {
   // the ridden part grey and as fat. Our white arrows stay. Every Navigate screen (Ride together uses this same line).
   if (document.documentElement.classList.contains("f1lay")) {
     aEdge.setStyle({ color: "#0d2a0a", weight: 13, opacity: 0.55 }); aLine.setStyle({ color: "#f39a1e", weight: 12 });
-    rCase.setStyle({ color: "#0d2a0a", weight: 13, opacity: 0.45 }); ridden.setStyle({ color: "#a9aca3", weight: 12 });
+    rCase.setStyle({ color: "#0d2a0a", weight: 13, opacity: 0.45 }); const riddenLook = () => ridden.setStyle({ color: document.documentElement.classList.contains("night") ? "#6f6b5e" : "#a9aca3", weight: 12 });  // 🌙 a quieter grey
+    riddenLook(); addEventListener("cnxnight", () => { if (g._map) riddenLook(); });
   }
   const chev = L.featureGroup().addTo(g);
   const stray = L.polyline([], { color: "#ff2d2d", weight: 4, opacity: 1, dashArray: "1 9", lineCap: "round", interactive: false }).addTo(g);

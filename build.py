@@ -577,6 +577,7 @@ def main():
 
     # Night look CSS is made from the Paper CSS (tools/night.py), so the two never drift apart
     subprocess.run([sys.executable, os.path.join(ROOT, "tools", "night.py")], check=True)
+    subprocess.run([sys.executable, os.path.join(ROOT, "tools", "night2.py")], check=True)  # the F2 night look (Chu 31 Dec)
     # Stop here if any style sheet is broken (Chu 11/26: one bad line in night.css silently dropped every rule after it,
     # and the map stayed light at night). Checks every .css in site/ and every page's <style> block.
     css_problems = check_styles(SRC)
@@ -608,13 +609,29 @@ def main():
     shutil.copy2(notes_path, os.path.join(OUT, "gpx", "IMPORTANT NOTES.txt"))
     open(os.path.join(OUT, ".nojekyll"), "w").close()
 
+    # 🌙 Night on every page: the switch goes inside <head> (no bright flash), the pages' night colours at the end of it
+    night_js = "<script>\n" + open(os.path.join(SRC, "night-on.js"), encoding="utf-8").read() + "</script>\n"
+    os.remove(os.path.join(OUT, "night-on.js")); os.remove(os.path.join(OUT, "f2-night-extra.css"))
+    import hashlib as _h
+    nv = _h.sha1(open(os.path.join(SRC, "f2-night-pages.css"), "rb").read()).hexdigest()[:8]
+    for page in ["index.html"] + sorted(d + "/index.html" for d in os.listdir(SRC) if os.path.exists(os.path.join(SRC, d, "index.html"))) + ["difficulty/photos/index.html"]:
+        path = os.path.join(OUT, page)
+        with open(path, encoding="utf-8") as f:
+            html = f.read()
+        html = html.replace("<title>", night_js + "<title>", 1)
+        if page != "index.html":
+            html = re.sub(r"<html\b", f'<html data-p="{os.path.dirname(page)}" data-css="{" ".join(n for n in ("paper-pages", "f1-pages") if n + ".css" in html)}"', html, count=1)
+            html = html.replace("</head>", f'<link rel="stylesheet" href="{"../" * page.count("/")}f2-night-pages.css?v={nv}">\n</head>', 1)
+        with open(path, "w", encoding="utf-8") as f:
+            f.write(html)
+
     # Stamp the CSS/JS links with a content hash so phones never mix an old cached script with new data.
     import hashlib
     for page in ("index.html", "editors.html"):
         path = os.path.join(OUT, page)
         with open(path, encoding="utf-8") as f:
             html = f.read()
-        for asset in ("style.css", "night.css", "f1.css", "f1-sos.css", "f1-nav.css", "f1-ride.css", "sos.js", "common.js", "nav.js", "ride.js", "firebase-config.js", "app.js", "editors.js", "mytracks.js", "fit.js"):
+        for asset in ("style.css", "night.css", "f1.css", "f1-sos.css", "f1-nav.css", "f1-ride.css", "f2-night.css", "nightmap.js", "sos.js", "common.js", "nav.js", "ride.js", "firebase-config.js", "app.js", "editors.js", "mytracks.js", "fit.js"):
             if not os.path.exists(os.path.join(SRC, asset)):
                 continue
             with open(os.path.join(SRC, asset), "rb") as f:

@@ -1,7 +1,30 @@
 <!doctype html>
-<html lang="en" class="paper"><head><meta charset="utf-8">
+<html data-p="home" data-css="" lang="en" class="paper"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
+<script>
+// 🌙 Night look on every page (Chu 31 Dec): phones, from 30 min before sunset to 30 min after sunrise. build.py puts this inside
+// each page's <head>, so a page opens dark at once (no bright flash). ?night=1 always on, ?night=0 never, ?night=auto normal.
+// The sun's times: Chiang Mai's latitude on the phone's own clock. While navigating, app.js uses the rider's exact place.
+(() => {
+  const h = document.documentElement, get = () => { try { return localStorage.getItem("cnx-night") || "auto"; } catch (e) { return "auto"; } };
+  try { const q = new URLSearchParams(location.search); if (q.has("night")) localStorage.setItem("cnx-night", q.get("night") || "1"); } catch (e) {}
+  window.cnxDark = (now = new Date()) => {
+    const day = Math.floor((now - new Date(now.getFullYear(), 0, 0)) / 864e5), B = 2 * Math.PI * (day - 81) / 364, rad = Math.PI / 180;
+    const eot = (9.87 * Math.sin(2 * B) - 7.53 * Math.cos(B) - 1.5 * Math.sin(B)) / 60, dec = 23.45 * rad * Math.sin(2 * Math.PI * (284 + day) / 365);
+    const half = Math.acos((Math.sin(-.833 * rad) - Math.sin(18.8 * rad) * Math.sin(dec)) / (Math.cos(18.8 * rad) * Math.cos(dec))) / rad / 15;
+    const noon = 12.4 - eot, t = now.getHours() + now.getMinutes() / 60;
+    return t >= noon + half - .5 || t < noon - half + .5;
+  };
+  window.cnxNightWant = dark => { const s = get(); return s === "1" || (s !== "0" && matchMedia("(pointer: coarse)").matches && (dark === undefined ? cnxDark() : dark)); };
+  const go = () => {
+    if (window.cnxNightOwn) return;  // Navigate is running: app.js decides, from where the rider is
+    const want = cnxNightWant(); if (want === h.classList.contains("night")) return;
+    h.classList.toggle("night", want); dispatchEvent(new Event("cnxnight"));
+  };
+  go(); setInterval(go, 60000); addEventListener("pageshow", go); document.addEventListener("visibilitychange", () => { if (!document.hidden) go(); });
+})();
+</script>
 <title>Riding · CNX Enduro</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23111'/%3E%3Cpath d='M5 24 L12 12 L17 19 L21 14 L27 24 Z' fill='%23f5a524'/%3E%3C/svg%3E">
 <!-- 🏠 What family see from "Send home a link" (Chu 11/28). Opened from the link the rider sends: home/?id=<long random id>.
@@ -73,11 +96,13 @@ header { padding: 12px 16px 10px; background: var(--card); border-bottom: 1px so
   .leaflet-overlay-pane path[stroke="#fbf8f1"] { stroke: #fdf3cf; }
   .leaflet-tile-pane { filter: saturate(1.35) hue-rotate(-12deg) brightness(.97); }
 }
-</style></head><body>
+</style><link rel="stylesheet" href="../f2-night-pages.css?v=1bef2b55">
+</head><body>
 <header><div class="who"><div class="ava" id="ava">·</div><div><h1 id="h1">Loading…</h1><div class="sub" id="sub"></div></div><span class="live" id="live" hidden></span></div></header>
 <div id="map"></div>
 <section class="card" id="card"></section>
 <script src="../vendor/leaflet.min.js"></script>
+<script src="../nightmap.js"></script>
 <script src="../firebase-config.js"></script>
 <script>
 (() => {
@@ -107,7 +132,7 @@ header { padding: 12px 16px 10px; background: var(--card); border-bottom: 1px so
     // map
     if (!map) {
       map = L.map("map", { zoomControl: false, attributionControl: true });
-      L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19, attribution: "© OpenStreetMap" }).addTo(map);
+      const tiles = L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19, attribution: "© OpenStreetMap" }); if (window.CnxNightMap) CnxNightMap.attach(tiles); tiles.addTo(map);
     }
     layers.forEach(l => l.remove()); layers = [];
     const add = l => { layers.push(l.addTo(map)); return l; };

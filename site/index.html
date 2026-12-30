@@ -15,11 +15,7 @@
 (() => { try { const q = new URLSearchParams(location.search);
   localStorage.removeItem("cnx-look");  // the old dark look is gone (Chu 11/27): Paper for everyone, Night on phones in dark mode
   document.documentElement.classList.add("paper");
-  // 🌙 Night look: only while Navigate runs, from 30 min before sunset to 30 min after sunrise where you are (Chu 11/28:
-  // the mountains get dark early; the phone's own dark mode no longer counts: it gave Night at noon). app.js switches it.
-  // Test switch: ?night=1 on everywhere · ?night=0 never · ?night=auto (normal)
-  if (q.has("night")) localStorage.setItem("cnx-night", q.get("night") || "1");
-  if ((localStorage.getItem("cnx-night") || "auto") === "1") document.documentElement.classList.add("night");
+  // 🌙 Night look: night-on.js (build.py puts it here)
   // F1 button layout (Chu 12/14: buttons where the ChatGPT mockups put them). ?layout=old brings back the old places,
   // ?layout=f1 the new ones (remembered on this phone).
   if (q.has("layout")) localStorage.setItem("cnx-layout", q.get("layout") || "f1");
@@ -32,6 +28,7 @@
 <link rel="stylesheet" href="f1-sos.css">
 <link rel="stylesheet" href="f1-nav.css">
 <link rel="stylesheet" href="f1-ride.css">
+<link rel="stylesheet" href="f2-night.css">
 </head>
 <body>
 <header class="top">
@@ -109,6 +106,7 @@
 
 <script src="vendor/leaflet.min.js"></script>
 <script src="vendor/leaflet-rotate.js"></script>
+<script src="nightmap.js"></script>
 <script src="common.js"></script>
 <script src="mytracks.js"></script>
 <script src="nav.js"></script>

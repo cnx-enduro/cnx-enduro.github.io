@@ -78,6 +78,7 @@ header { padding: 12px 16px 10px; background: var(--card); border-bottom: 1px so
 <div id="map"></div>
 <section class="card" id="card"></section>
 <script src="../vendor/leaflet.min.js"></script>
+<script src="../nightmap.js"></script>
 <script src="../firebase-config.js"></script>
 <script>
 (() => {
@@ -107,7 +108,7 @@ header { padding: 12px 16px 10px; background: var(--card); border-bottom: 1px so
     // map
     if (!map) {
       map = L.map("map", { zoomControl: false, attributionControl: true });
-      L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19, attribution: "© OpenStreetMap" }).addTo(map);
+      const tiles = L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19, attribution: "© OpenStreetMap" }); if (window.CnxNightMap) CnxNightMap.attach(tiles); tiles.addTo(map);
     }
     layers.forEach(l => l.remove()); layers = [];
     const add = l => { layers.push(l.addTo(map)); return l; };

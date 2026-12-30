@@ -5,10 +5,17 @@
 // On top: rivers, roads and village names from the saved offline map pieces (offline/tiles), drawn in the
 // F1 palette (cream roads with a brown edge, cream name chips).
 (function () {
-  const PAL = {
-    water: "#65BCBA", roadFill: "#FBF0C4", roadEdge: "#A8873E", small: "#FFF1BC", smallEdge: "#C9A96A",
-    town: "#ECD7AD", chip: "#FFF2CB", chipEdge: "#BFA86A", chipText: "#073D20",
+  const isNight = () => document.documentElement.classList.contains("night");
+  // 🌙 the same paper hills at night (Chu 31 Dec, ChatGPT's night palette): deep greens, tan roads, light names
+  const NPAL = {
+    water: "#28506a", roadFill: "#b8b69e", roadEdge: "#0f201c", small: "#8f8f7c", smallEdge: "#14261f",
+    town: "#3a5450", chip: "#1c302f", chipEdge: "#49635a", chipText: "#f0ebd6", shore: "#3c6a80",
   };
+  const DPAL = {
+    water: "#65BCBA", roadFill: "#FBF0C4", roadEdge: "#A8873E", small: "#FFF1BC", smallEdge: "#C9A96A",
+    town: "#ECD7AD", chip: "#FFF2CB", chipEdge: "#BFA86A", chipText: "#073D20", shore: "#3f8f8c",
+  };
+  const PAL = new Proxy({}, { get: (_, k) => (isNight() ? NPAL : DPAL)[k] }), col = k => () => PAL[k];
   const DPR = 2;                                          // drawn at 2x for sharp phones (from zoom 12)
   const ELEV = "https://elevation-tiles-prod.s3.amazonaws.com/terrarium/{z}/{x}/{y}.png";
 
@@ -50,16 +57,22 @@
   // overview (home map, zoom 10 and out): pale, narrow greens, few wide layers, light shadows
   // whole track (track page, ~12.5): forest greens, many thin layers, medium contrast
   // close-up (Navigate, Ride together, Walk, 14.5 and in): bright lime, cream cut edges, mid contrast
-  const LOOKS = [
+  const DAY_LOOKS = [
     // overview: mid greens only, a few steps apart (sampled from gpt_phone_F1_paperhills), soft shadows, grain showing
     { z: 10,   shades: ["#9ccf56", "#8dc34e", "#7eb848", "#6fac42", "#61a13a"], shadow: 0.14, rim: [244, 240, 196, 0.24], edge: 0.91, grain: 1.7 },
     // whole track: a little softer (Chu 12/14): darkest greens lifted so flat valley floors don't read as water or holes
     { z: 12.5, shades: ["#9ed656", "#84c64b", "#6bb444", "#56a238", "#418c2f"], shadow: 0.25, rim: [200, 236, 130, 0.22], edge: 0.89, grain: 1.2 },
     { z: 14.5, shades: ["#c2dc45", "#a1c934", "#74b72b", "#46a227", "#25801d"], shadow: 0.26, rim: [246, 237, 192, 0.55], edge: 0.86, grain: 1 },
   ];
+  const NIGHT_LOOKS = [
+    { z: 10,   shades: ["#2c5148", "#284b41", "#24453b", "#203e35", "#1c372f"], shadow: 0.3, rim: [150, 180, 150, 0.12], edge: 0.88, grain: 1.2 },
+    { z: 12.5, shades: ["#305a4d", "#294f43", "#23453a", "#1d3a31", "#183129"], shadow: 0.34, rim: [150, 185, 150, 0.14], edge: 0.86, grain: 1 },
+    { z: 14.5, shades: ["#345f4f", "#2b5345", "#23473a", "#1c3a30", "#162f27"], shadow: 0.36, rim: [160, 190, 155, 0.2], edge: 0.84, grain: 0.9 },
+  ];
   const hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
-  LOOKS.forEach(l => { l.rgb = l.shades.map(hex); });
+  DAY_LOOKS.concat(NIGHT_LOOKS).forEach(l => { l.rgb = l.shades.map(hex); });
   const lookAt = z => {
+    const LOOKS = isNight() ? NIGHT_LOOKS : DAY_LOOKS;
     let a = LOOKS[0], b = LOOKS[0];
     for (let i = 0; i < LOOKS.length; i++) if (z >= LOOKS[i].z) { a = LOOKS[i]; b = LOOKS[Math.min(i + 1, LOOKS.length - 1)]; }
     const t = b === a ? 0 : Math.min(1, Math.max(0, (z - a.z) / (b.z - a.z))), m = (u, v) => u + (v - u) * t;
@@ -74,7 +87,9 @@
   // green patches from small bumps (Chu's phone, 12/15). Layers start above it.
   const LOW = 340;
 
+  const hills = new Set();
   const PaperHills = L.GridLayer.extend({
+    onAdd(m) { hills.add(this); return L.GridLayer.prototype.onAdd.call(this, m); },
     options: { tileSize: 256, maxZoom: 19, updateWhenZooming: false, keepBuffer: 2, className: "f1hills" },
     createTile(coords, done) {
       const c = document.createElement("canvas");
@@ -185,18 +200,18 @@
       { dataLayer: "roads", filter: (z, f) => kinds.includes(f.props.kind), symbolizer: new P.LineSymbolizer({ color: fill, width: z => w(z), lineCap: "round", lineJoin: "round", ...extra }) },
     ];
     const paint = [
-      { dataLayer: "landuse", filter: (z, f) => ["residential", "urban_area"].includes(f.props.kind), symbolizer: new P.PolygonSymbolizer({ fill: PAL.town, opacity: 0.55 }) },
-      { dataLayer: "water", filter: (z, f) => f.geomType === 3, symbolizer: new P.PolygonSymbolizer({ fill: PAL.water, stroke: "#3f8f8c", width: 1.2 }) },
-      { dataLayer: "water", filter: (z, f) => f.geomType === 2, symbolizer: new P.LineSymbolizer({ color: PAL.water, width: z => (z < 13 ? 1.5 : 2.5) }) },
-      { dataLayer: "roads", filter: (z, f) => z >= 12 && f.props.kind === "path", symbolizer: new P.LineSymbolizer({ color: PAL.small, width: z => (z < 14 ? 1.2 : 2), dash: [5, 4], lineCap: "round" }) },
-      ...roads(["minor_road", "other"], z => (z < 13 ? 0.9 : z < 14 ? 1.5 : z < 15 ? 2.4 : 4), PAL.small, PAL.smallEdge).map(r => ({ ...r, filter: (z, f) => z >= 12 && r.filter(z, f) })),
-      ...roads(["major_road", "highway"], z => (z < 10 ? 1.8 : z < 11 ? 2.2 : z < 13 ? 2.6 : z < 15 ? 4 : 6.5), PAL.roadFill, PAL.roadEdge),
+      { dataLayer: "landuse", filter: (z, f) => ["residential", "urban_area"].includes(f.props.kind), symbolizer: new P.PolygonSymbolizer({ fill: col("town"), opacity: 0.55 }) },
+      { dataLayer: "water", filter: (z, f) => f.geomType === 3, symbolizer: new P.PolygonSymbolizer({ fill: col("water"), stroke: col("shore"), width: 1.2 }) },
+      { dataLayer: "water", filter: (z, f) => f.geomType === 2, symbolizer: new P.LineSymbolizer({ color: col("water"), width: z => (z < 13 ? 1.5 : 2.5) }) },
+      { dataLayer: "roads", filter: (z, f) => z >= 12 && f.props.kind === "path", symbolizer: new P.LineSymbolizer({ color: col("small"), width: z => (z < 14 ? 1.2 : 2), dash: [5, 4], lineCap: "round" }) },
+      ...roads(["minor_road", "other"], z => (z < 13 ? 0.9 : z < 14 ? 1.5 : z < 15 ? 2.4 : 4), col("small"), col("smallEdge")).map(r => ({ ...r, filter: (z, f) => z >= 12 && r.filter(z, f) })),
+      ...roads(["major_road", "highway"], z => (z < 10 ? 1.8 : z < 11 ? 2.2 : z < 13 ? 2.6 : z < 15 ? 4 : 6.5), col("roadFill"), col("roadEdge")),
     ];
     // town names in big cream chips (condensed capitals) when zoomed out; village names from zoom 12
     const town = f => f.props.kind === "locality" && (["city", "town"].includes(f.props.kind_detail) || f.props.population >= 20000);
     const font = (z, f) => z <= 11 ? `900 ${f.props.population > 100000 ? 17 : 15}px "Barlow Cond F1", "Arial Narrow", sans-serif`
       : `800 ${town(f) ? 14 : 12}px "Nunito F1", ui-rounded, sans-serif`;
-    const text = new P.CenteredTextSymbolizer({ labelProps: ["name:en", "name"], font, fill: PAL.chipText, maxLineChars: 40,
+    const text = new P.CenteredTextSymbolizer({ labelProps: ["name:en", "name"], font, fill: col("chipText"), maxLineChars: 40,
       textTransform: z => (z <= 11 ? "uppercase" : "none") });
     const chip = {
       place(layout, geom, feature) {
@@ -220,7 +235,7 @@
           const x0 = bb.minX - a.x - 7, y0 = bb.minY - a.y - 3, w = bb.maxX - bb.minX + 14, h = bb.maxY - bb.minY + 6;
           return { ...l, bboxes: [{ minX: a.x + x0, minY: a.y + y0, maxX: a.x + x0 + w, maxY: a.y + y0 + h }], draw: ctx => {
             ctx.save();
-            ctx.fillStyle = "rgba(19,61,36,.25)"; ctx.beginPath(); ctx.roundRect(x0 + 1, y0 + 2, w, h, h / 2); ctx.fill();
+            ctx.fillStyle = isNight() ? "rgba(0,0,0,.4)" : "rgba(19,61,36,.25)"; ctx.beginPath(); ctx.roundRect(x0 + 1, y0 + 2, w, h, h / 2); ctx.fill();
             ctx.fillStyle = PAL.chip; ctx.strokeStyle = PAL.chipEdge; ctx.lineWidth = 1.2;
             ctx.beginPath(); ctx.roundRect(x0, y0, w, h, h / 2); ctx.fill(); ctx.stroke(); ctx.restore();
             draw(ctx);
@@ -279,18 +294,24 @@
   // so these are drawn on top of the paper, in their own layer under the tracks.
   let waterP = null;
   function bigWater() {
-    const grp = L.layerGroup();
+    const grp = L.layerGroup(), waterLook = () => ({ color: PAL.shore, weight: 1.2, opacity: 1, fillColor: PAL.water, fillOpacity: 1 });
+    addEventListener("cnxnight", () => grp.eachLayer(l => l.setStyle && l.setStyle(waterLook)));
     grp.on("add", () => {
       const m = grp._map;
       if (!m.getPane("f1water")) m.createPane("f1water", m.getPane("rotatePane") || undefined).style.zIndex = 250;
       (waterP = waterP || fetch("areas/water.geojson").then(r => r.json())).then(d => {
         if (grp.cnxDone || !grp._map) return; grp.cnxDone = true;
         grp.addLayer(L.geoJSON(d, { pane: "f1water", interactive: false, renderer: L.svg({ pane: "f1water" }),
-          style: { color: "#3f8f8c", weight: 1.2, opacity: 1, fillColor: PAL.water, fillOpacity: 1 } }));
+          style: waterLook }));
       }).catch(() => { waterP = null; });
     });
     return grp;
   }
 
+  // 🌙 night comes or goes while the map is open: draw it again in the other colours
+  addEventListener("cnxnight", () => {
+    hills.forEach(h => { if (h._map) h.redraw(); });
+    roadLayers.forEach(l => { try { l.clearLayout(); l.rerenderTiles(); } catch (e) {} });
+  });
   window.F1Map = { PaperHills, paperRoads, bigWater, avoid };
 })();

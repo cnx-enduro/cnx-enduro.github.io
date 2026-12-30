@@ -92,6 +92,7 @@ function baseMap(el, opts = {}) {
   const osm = L.tileLayer("https://tile.openstreetmap.de/{z}/{x}/{y}.png", {
     maxZoom: 19, maxNativeZoom: 18, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
   });
+  if (window.CnxNightMap) CnxNightMap.attach(osm);  // 🌙 at night its pieces are repainted dark (nightmap.js)
   const topo = L.tileLayer("https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png", {
     maxZoom: 17, subdomains: "abc",
     attribution: 'Map data &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors, SRTM | Style &copy; <a href="https://opentopomap.org">OpenTopoMap</a> (CC-BY-SA)',
@@ -103,7 +104,7 @@ function baseMap(el, opts = {}) {
   // F2 (Chu 20 Dec): the map opens on Streets. A map type the rider picked before (☰ Map type or the corner picker) is
   // kept on the phone (cnx-basemap) and opens next time instead.
   const paper = cnxPaperMap(), root = document.documentElement;
-  const paperFirst = () => root.classList.contains("paper") && !root.classList.contains("night");
+  const paperFirst = () => root.classList.contains("paper") && (root.classList.contains("f1lay") || !root.classList.contains("night"));  // F2: Paper hills has a night look too
   const BASE_KEY = "cnx-basemap", saved = (() => { try { return localStorage.getItem(BASE_KEY) || ""; } catch (e) { return ""; } })();
   const map = L.map(el, { layers: [saved === "Paper hills" && paperFirst() ? paper : osm], zoomControl: true, preferCanvas: true,
     ...(turns ? { rotate: true, bearing: 0, rotateControl: false, touchRotate: false, shiftKeyRotate: false, compassBearing: false } : {}) }).setView([18.85, 98.98], 9);
@@ -140,6 +141,9 @@ function baseMap(el, opts = {}) {
   }
   map.cnxLayersCtl = layersCtl;  // Navigate shows the map types inside ☰ instead (app.js, Chu 11/27)
   map.cnxPaper = paper;
+  // 🌙 which map is showing, for the night colours (f2-night-extra.css): Streets repaints itself, Topo and Satellite get a filter
+  const mapBox = map.getContainer(), base = (n, l) => { l.on("add", () => { mapBox.dataset.base = n; }); if (map.hasLayer(l)) mapBox.dataset.base = n; };
+  Object.entries({ "Paper hills": paper, ...bases }).forEach(([n, l]) => base(n.split(" ")[0].toLowerCase(), l));
   let nightSwap = saved === "Paper hills" && !paperFirst();  // picked Paper hills, opened at Night: back to it when Night ends
   addEventListener("cnxnight", () => {
     if (!paperFirst() && map.hasLayer(paper)) { map.removeLayer(paper); map.addLayer(osm); nightSwap = true; }

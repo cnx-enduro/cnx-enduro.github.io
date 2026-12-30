@@ -4,6 +4,29 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
+<script>
+// 🌙 Night look on every page (Chu 31 Dec): phones, from 30 min before sunset to 30 min after sunrise. build.py puts this inside
+// each page's <head>, so a page opens dark at once (no bright flash). ?night=1 always on, ?night=0 never, ?night=auto normal.
+// The sun's times: Chiang Mai's latitude on the phone's own clock. While navigating, app.js uses the rider's exact place.
+(() => {
+  const h = document.documentElement, get = () => { try { return localStorage.getItem("cnx-night") || "auto"; } catch (e) { return "auto"; } };
+  try { const q = new URLSearchParams(location.search); if (q.has("night")) localStorage.setItem("cnx-night", q.get("night") || "1"); } catch (e) {}
+  window.cnxDark = (now = new Date()) => {
+    const day = Math.floor((now - new Date(now.getFullYear(), 0, 0)) / 864e5), B = 2 * Math.PI * (day - 81) / 364, rad = Math.PI / 180;
+    const eot = (9.87 * Math.sin(2 * B) - 7.53 * Math.cos(B) - 1.5 * Math.sin(B)) / 60, dec = 23.45 * rad * Math.sin(2 * Math.PI * (284 + day) / 365);
+    const half = Math.acos((Math.sin(-.833 * rad) - Math.sin(18.8 * rad) * Math.sin(dec)) / (Math.cos(18.8 * rad) * Math.cos(dec))) / rad / 15;
+    const noon = 12.4 - eot, t = now.getHours() + now.getMinutes() / 60;
+    return t >= noon + half - .5 || t < noon - half + .5;
+  };
+  window.cnxNightWant = dark => { const s = get(); return s === "1" || (s !== "0" && matchMedia("(pointer: coarse)").matches && (dark === undefined ? cnxDark() : dark)); };
+  const go = () => {
+    if (window.cnxNightOwn) return;  // Navigate is running: app.js decides, from where the rider is
+    const want = cnxNightWant(); if (want === h.classList.contains("night")) return;
+    h.classList.toggle("night", want); dispatchEvent(new Event("cnxnight"));
+  };
+  go(); setInterval(go, 60000); addEventListener("pageshow", go); document.addEventListener("visibilitychange", () => { if (!document.hidden) go(); });
+})();
+</script>
 <title>Chiang Mai Enduro Riders Tracks</title>
 <meta name="description" content="Beginner-friendly enduro GPX routes around Chiang Mai, with notes and downloads.">
 <link rel="manifest" href="manifest.json">
@@ -15,11 +38,7 @@
 (() => { try { const q = new URLSearchParams(location.search);
   localStorage.removeItem("cnx-look");  // the old dark look is gone (Chu 11/27): Paper for everyone, Night on phones in dark mode
   document.documentElement.classList.add("paper");
-  // 🌙 Night look: only while Navigate runs, from 30 min before sunset to 30 min after sunrise where you are (Chu 11/28:
-  // the mountains get dark early; the phone's own dark mode no longer counts: it gave Night at noon). app.js switches it.
-  // Test switch: ?night=1 on everywhere · ?night=0 never · ?night=auto (normal)
-  if (q.has("night")) localStorage.setItem("cnx-night", q.get("night") || "1");
-  if ((localStorage.getItem("cnx-night") || "auto") === "1") document.documentElement.classList.add("night");
+  // 🌙 Night look: night-on.js (build.py puts it here)
   // F1 button layout (Chu 12/14: buttons where the ChatGPT mockups put them). ?layout=old brings back the old places,
   // ?layout=f1 the new ones (remembered on this phone).
   if (q.has("layout")) localStorage.setItem("cnx-layout", q.get("layout") || "f1");
@@ -32,6 +51,7 @@
 <link rel="stylesheet" href="f1-sos.css?v=929ba3b2">
 <link rel="stylesheet" href="f1-nav.css?v=bfda46b1">
 <link rel="stylesheet" href="f1-ride.css?v=aba27758">
+<link rel="stylesheet" href="f2-night.css?v=cb5b2283">
 </head>
 <body>
 <header class="top">
@@ -109,13 +129,14 @@
 
 <script src="vendor/leaflet.min.js"></script>
 <script src="vendor/leaflet-rotate.js"></script>
-<script src="common.js?v=b7973f6d"></script>
+<script src="nightmap.js?v=bc584acb"></script>
+<script src="common.js?v=1a092ffd"></script>
 <script src="mytracks.js?v=9ae9c2a7"></script>
-<script src="nav.js?v=93e072c8"></script>
+<script src="nav.js?v=15782236"></script>
 <script src="firebase-config.js?v=6fb37bcf"></script>
 <script src="ride.js?v=a1b9d073"></script>
 <script src="sos.js?v=2ef6325b"></script>
-<script src="app.js?v=7b917418"></script>
+<script src="app.js?v=87214b7a"></script>
 <script src="fit.js?v=17068cf2"></script>
 </body>
 </html>

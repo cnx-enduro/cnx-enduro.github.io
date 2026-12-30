@@ -333,8 +333,10 @@
     if (t.mine) color = night ? "#c77dff" : "#8e24aa";  // 🔒 my tracks: their own violet, never a level colour
     else if (paper && lv) color = (night ? { L1: "#35c46b", L2: "#5b8dff" } : { L1: "#1e9e4a", L2: "#1446c8" })[lv.l] || color;  // one green: the darker L1 badge green on lines too
     // F1 day map: a cream casing (2.5 px each side) and a thin dark-green rim outside it, so the L1 green doesn't sink into the green hills
-    const edge = night ? { color: "#0d0c0b", weight: 8 } : paper ? { color: "#fbf3d6", weight: 10 } : { color: "#000", weight: 7 };
-    const rim = paper && !night ? 0.6 : 0;
+    const f2n = night && document.documentElement.classList.contains("f1lay");  // F2 night (ChatGPT): pale edge, thin dark rim
+    if (f2n && lv) color = { L1: "#249a4c", L2: "#2f63d6" }[lv.l] || color;
+    const edge = f2n ? { color: "#cfd3b2", weight: 9 } : night ? { color: "#0d0c0b", weight: 8 } : paper ? { color: "#fbf3d6", weight: 10 } : { color: "#000", weight: 7 };
+    const rim = paper && (!night || f2n) ? 0.6 : 0;
     return { color, edge, rim, edgeOpacity: night ? 0.85 : paper ? 1 : 0.55, overOpacity: night ? 0.85 : paper ? 1 : 0.55 };
   };
   // 🔒 a small white lock instead of a number on my tracks' start pin
@@ -374,11 +376,10 @@
     return now >= s.set - 30 * 60000 || now < s.rise.getTime() + 30 * 60000;
   };
   let nightT = 0;
-  const nightNav = () => {
-    const h = document.documentElement, set = localStorage.getItem("cnx-night") || "auto";
-    clearInterval(nightT); if (nav) nightT = setInterval(nightNav, 60000);
-    if (set === "1") return;  // test switch: Night everywhere
-    const want = !!(nav && set !== "0" && matchMedia("(pointer: coarse)").matches && isDark());
+  const nightNav = () => {  // Chu 31 Dec: night on every screen after dark (night-on.js); while Navigate runs, by the sun where the rider is
+    const h = document.documentElement;
+    clearInterval(nightT); window.cnxNightOwn = !!nav; if (nav) nightT = setInterval(nightNav, 60000);
+    const want = nav ? cnxNightWant(isDark()) : cnxNightWant();
     if (want === h.classList.contains("night")) return;
     h.classList.toggle("night", want); dispatchEvent(new Event("cnxnight"));
   };
@@ -593,7 +594,7 @@
   const paperMap = () => document.documentElement.classList.contains("paper") && !document.documentElement.classList.contains("night");
   let SURFACES = [], surfaceColor = {};
   const setSurfaceColors = () => {
-    SURFACES = SURF.map(([k, label, pc, bc]) => [k, label, paperMap() ? pc : bc]);
+    SURFACES = SURF.map(([k, label, pc, bc]) => [k, label, paperMap() ? pc : k === "paved" && document.documentElement.classList.contains("f1lay") ? "#8d8573" : bc]);  // F2 night: paved = stone, as in the design
     surfaceColor = Object.fromEntries(SURFACES.map(([k, , c]) => [k, c]));
   };
   setSurfaceColors();
